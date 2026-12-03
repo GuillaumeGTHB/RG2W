@@ -478,7 +478,7 @@ class Book:
                'short presentation; <strong>the guide is the book</strong>.</p></blockquote>' + zip_table(zip_first))
         body = body.replace('</blockquote>', '</blockquote>' + box, 1)
         css = (HERE / 'book.css').read_text(encoding='utf-8')
-        css += "@page{margin:16mm 17mm 20mm} img[src*='pg-00-overview']{max-width:80%} h1{font-size:21pt;margin:0 0 10pt;padding-bottom:8pt;border-bottom:3pt solid var(--navy)}"
+        css += "@page{margin:16mm 17mm 20mm} img[src*='pg-00-overview']{max-width:60%} h1{font-size:21pt;margin:0 0 10pt;padding-bottom:8pt;border-bottom:3pt solid var(--navy)}"
         return ('<!doctype html><html lang="en"><meta charset="utf-8"><title>RG2W - README</title><style>%s</style><body>%s</body></html>'
                 % (css, body))
 
