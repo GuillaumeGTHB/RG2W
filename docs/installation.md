@@ -116,6 +116,18 @@ sudo python3 tools/deploy.py --dry-run          # read-only: lists what would be
 sudo python3 tools/deploy.py --first-install
 ```
 
+**No git, or no Internet access to GitHub?** The release zip (`RG2W-<version>.zip`) holds the same `src/` and `tools/` folders.
+Copy the zip to the Pi (for example with `scp` from your PC), then replace `git clone` and `cd RG2W` above with:
+
+```bash
+sudo apt install -y unzip
+unzip ~/RG2W-*.zip -d ~/RG2W
+cd ~/RG2W
+```
+
+The two `deploy.py` commands are the same. Everything else in this guide (packages, `mod-host`, ToobAmp) is downloaded
+by the Pi itself during the installation, so the Pi needs Internet access for those steps.
+
 In addition to copying the files from `src/`, `--first-install`:
 
 - adds (if missing) the `config.txt` lines (I²S, WM8960, I²C, USB host) and `isolcpus=3 rcu_nocbs=3` to
