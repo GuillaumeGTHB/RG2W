@@ -1,7 +1,3 @@
-<div align="center">
-
-<img src="docs/images/logo.png" width="120" alt="The RG2W logo: a round badge with RG in cyan above 2W in orange">
-
 # RG2W — a smart electric guitar built on a Raspberry Pi Zero 2 W
 
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
