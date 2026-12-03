@@ -355,8 +355,10 @@ def t_terminal(c):
     r = js(post('/api/terminal', {'cmd': 'echo hi', 'pwd': 'nothing'}))
     c.eq(r['output'], 'Terminal disabled', 'even with a password: disabled')
 
-    write(web.TERMINAL_PW_FILE, 'short\n')
-    c.eq(js(get('/api/terminal/status'))['enabled'], False, 'password shorter than 8 characters: disabled')
+    write(web.TERMINAL_PW_FILE, 'abc\n')
+    c.eq(js(get('/api/terminal/status'))['enabled'], False, 'password shorter than 4 characters: disabled')
+    write(web.TERMINAL_PW_FILE, 'abcd\n')
+    c.eq(js(get('/api/terminal/status'))['enabled'], True, 'a 4-character password is enough')
     write(web.TERMINAL_PW_FILE, '        \n')
     c.eq(js(get('/api/terminal/status'))['enabled'], False, 'spaces only: disabled')
 

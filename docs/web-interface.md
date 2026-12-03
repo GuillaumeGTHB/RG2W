@@ -891,7 +891,7 @@ can reach the page could otherwise run commands on the guitar (see [`security.md
 <img src="images/web/tm-01-disabled.png" width="430" alt="The notice shown when the terminal is disabled">
 
 *The web terminal is disabled. To enable it, run on the guitar:* `sudo python3 tools/deploy.py --random-terminal-password`.
-The password is created on the guitar and shown **once**. A password of fewer than 8 characters keeps the terminal disabled.
+The password is created on the guitar and shown **once**. A password of fewer than 4 characters keeps the terminal disabled.
 
 ### 8.2 Password
 

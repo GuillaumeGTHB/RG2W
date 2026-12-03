@@ -446,7 +446,7 @@ def t_terminal_password(c):
     c.check(not os.path.exists(p), 'terminal: dry run writes nothing')
     # set (interactive) with a fake getpass
     import getpass as gp
-    answers = iter(['short', 'short'])
+    answers = iter(['abc', 'abc'])
     orig = gp.getpass
     gp.getpass = lambda prompt='': next(answers)
     try:
@@ -458,6 +458,10 @@ def t_terminal_password(c):
         except deploy.DeployError:
             raised = True
         c.check(raised, 'terminal: password too short refused')
+        answers = iter(['abcd', 'abcd'])
+        gp.getpass = lambda prompt='': next(answers)
+        d.terminal_password()
+        c.eq(read(p), 'abcd\n', 'terminal: a 4-character password is accepted')
         answers = iter(['a good password', 'a good password'])
         gp.getpass = lambda prompt='': next(answers)
         d = deploy.Deployer(args)

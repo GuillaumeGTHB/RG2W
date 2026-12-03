@@ -75,7 +75,7 @@ BOOT_CONFIG_LINES = (
 CMDLINE_TOKENS = ('isolcpus=3', 'rcu_nocbs=3')
 
 TERMINAL_PW_FILE = 'etc/guitarfx/terminal_password'
-TERMINAL_PW_MIN = 8
+TERMINAL_PW_MIN = 4
 
 
 # ------------------------------------------------------------------ helpers

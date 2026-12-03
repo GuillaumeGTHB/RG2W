@@ -45,7 +45,7 @@ HOME_DIR        = '/home/rg2w'
 AUDIO_DIR       = f'{HOME_DIR}/Audio Backup'
 WIFI_FILE       = '/boot/firmware/wifi.txt'
 TERMINAL_PW_FILE = '/etc/guitarfx/terminal_password'   # missing or too short = terminal disabled
-TERMINAL_PW_MIN  = 8
+TERMINAL_PW_MIN  = 4
 HEADPHONE_FLAG  = '/tmp/guitarfx_headphone'       # written by gpio: '1' = headphone mode
 SHUTDOWN_FLAG   = '/tmp/guitarfx_shutdown_web'    # read by gpio before the shutdown
 REC_STATE_FILE  = '/tmp/guitarfx_recording'       # pid + file of the recording in progress

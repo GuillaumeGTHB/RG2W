@@ -31,7 +31,7 @@ The tab as it looks, and the notice shown while it is disabled ([step by step](w
 How it is protected:
 
 - **disabled by default**: as long as the file `/etc/guitarfx/terminal_password` does not exist (or contains fewer than
-  8 characters), the server refuses every command and the page shows how to enable it;
+  4 characters), the server refuses every command and the page shows how to enable it;
 - the password is **re-read on every request**: enabling, changing or removing it does not require a restart;
 - it is compared in constant time; after 5 wrong attempts in a row, the terminal locks for 60 seconds; each wrong attempt is slowed down by one second;
 - the file belongs to `rg2w`, mode `0600`, and is **not** included in backups made from the page.
@@ -46,6 +46,9 @@ Limits to be aware of:
 
 - traffic is **unencrypted HTTP**: the password and the commands travel in clear over the network; only enable the
   terminal on a trusted network, and disable it when you no longer need it;
+- the minimum length of the password is only 4 characters, for convenience: the lock slows guessing down to 5 attempts per
+  minute, but a short password remains easy to guess for someone who can reach the page; choose a longer one if the network
+  is not strictly yours;
 - the protection against repeated attempts is in memory (it starts again from zero when the service restarts);
 - the password typed in the page stays in the field as long as the page is open.
 
