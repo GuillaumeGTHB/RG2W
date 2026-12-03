@@ -252,7 +252,7 @@ def t_procedure(c, b):
     b.page.evaluate('toggleProcedure()')
     b.page.wait_for_function("document.getElementById('procedurePanel').innerText.includes('STEP 1')", timeout=5000)
     text = b.page.locator('#procedurePanel').inner_text()
-    c.contains(text, 'git clone https://github.com/GuillaumeGTHB/RG2W.git', 'the built-in procedure cites the repository')
+    c.contains(text, 'git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W', 'the built-in procedure cites the repository')
     cmds = b.page.locator('#procedurePanel div[onclick^="termSendCmd"]')
     c.check(cmds.count() >= 15, 'the commands are clickable (%d)' % cmds.count())
     c.check(b.page.locator('#procedurePanel div[onclick^="termSendCmd"]:has-text("git clone https://github.com/GuillaumeGTHB")').count() >= 1,

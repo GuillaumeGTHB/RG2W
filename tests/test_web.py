@@ -98,7 +98,7 @@ def t_page_and_state(c):
 
     d = js(get('/api/procedure'))
     c.check(d['ok'] and 'STEP 1' in d['content'], 'the built-in procedure is served')
-    c.check('git clone https://github.com/GuillaumeGTHB/RG2W.git' in d['content'], 'the procedure cites the repository')
+    c.check('git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W' in d['content'], 'the procedure cites the repository')
 
 
 def t_ip(c):

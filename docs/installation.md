@@ -141,11 +141,13 @@ version), and this build has not been replayed on a blank card. If it fails, cop
 
 ```bash
 cd ~
-git clone https://github.com/GuillaumeGTHB/RG2W.git
+git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W
 cd RG2W
 sudo python3 tools/deploy.py --dry-run          # read-only: lists what would be installed
 sudo python3 tools/deploy.py --first-install
 ```
+
+The last word of the `git clone` line, `RG2W`, is the name of the folder that git creates: the rest of this guide calls it `~/RG2W`.
 
 **No git, or no Internet access to GitHub?** The release zip (`RG2W-<version>.zip`) holds the same `src/` and `tools/` folders.
 Copy the zip to the Pi (for example with `scp` from your PC), then replace `git clone` and `cd RG2W` above with:

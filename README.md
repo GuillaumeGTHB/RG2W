@@ -119,7 +119,7 @@ The step-by-step screenshots look like this:
 Quick install, once the base system is ready (Raspberry Pi OS Lite 64-bit, user `rg2w`):
 
 ```bash
-git clone https://github.com/GuillaumeGTHB/RG2W.git
+git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W
 cd RG2W
 sudo python3 tools/deploy.py --dry-run          # shows what would be copied, changes nothing
 sudo python3 tools/deploy.py --first-install    # copies the files, sets up the system, enables the services

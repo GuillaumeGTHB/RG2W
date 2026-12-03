@@ -228,7 +228,7 @@ FORBIDDEN = [
 ]
 LOCAL_PATTERNS = os.path.join(HERE, 'forbidden.local.txt')    # never committed (.gitignore): your own secrets, one regex per line
 ALLOWED_LINES = (
-    'https://github.com/GuillaumeGTHB/RG2W',
+    'https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar',
 )
 AUTHOR = 'Guillaume HAOUY'
 AUTHOR_FILES = ('LICENSE', 'README.md')      # the author's name is public in these two files, and nowhere else

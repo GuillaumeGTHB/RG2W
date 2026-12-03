@@ -1,5 +1,5 @@
 RG2W - INSTALLATION PROCEDURE FROM SCRATCH
-(full, up-to-date version: docs/installation.md in the repository https://github.com/GuillaumeGTHB/RG2W)
+(full, up-to-date version: docs/installation.md in the repository https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar)
 
 Status: the deployment script is tested on a simulated file system; the whole procedure has not been replayed end to end on a blank SD card.
 No file to copy by hand: you clone the repository on the Pi and run a script.
@@ -49,7 +49,7 @@ which mod-host
 STEP 5 — REPOSITORY AND DEPLOYMENT
 ================================================================
 cd ~
-git clone https://github.com/GuillaumeGTHB/RG2W.git
+git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W
 cd RG2W
 sudo python3 tools/deploy.py --dry-run
 sudo python3 tools/deploy.py --first-install
