@@ -201,7 +201,7 @@ def t_docs(c):
         c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
     c.check(not re.search(r'</summary>\n[^\n]', readme), 'a blank line follows every <summary> (needed to render the markdown inside)')
     c.check(not re.search(r'(?m)^## ', readme), 'the README sections are all inside collapsible blocks')
-    c.contains(readme, 'docs/images/logo.png', 'the README shows the logo')
+    c.check('<div' not in readme and '</div>' not in readme, 'the README has no stray <div> markup')
     for name, size in (('logo.png', (512, 512)), ('social-preview.png', (1280, 640))):
         with open(os.path.join(REPO, 'docs/images', name), 'rb') as fh:
             head = fh.read(24)

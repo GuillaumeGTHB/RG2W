@@ -14,8 +14,6 @@
 
 </details>
 
-</div>
-
 <details open>
 <summary><h2>What RG2W is</h2></summary>
 
