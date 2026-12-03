@@ -114,9 +114,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 
 <script>
-// ── Traductions ─────────────────────────────────────────────────────────────
-// Les textes de l'interface sont en anglais ; une langue = un fichier web/lang/<Nom>.txt
-// (une ligne « texte anglais = traduction » par entrée). t(clé) renvoie la clé si rien n'est traduit.
+// ── Translations ────────────────────────────────────────────────────────────
+// The interface texts are in English; one language = one file web/lang/<Name>.txt
+// (one line "English text = translation" per entry). t(key) returns the key if nothing is translated.
 let TRANSLATIONS = {};
 let _lang = '';
 try { _lang = localStorage.getItem('lang') || ''; } catch (e) {}
@@ -363,13 +363,13 @@ function setLang(lang) {
       <button class="set-btn" onclick="saveSinkHP()" data-i18n="Apply">Apply</button>
     </div>
 
-    </div><!-- fin acc-audio -->
+    </div><!-- end acc-audio -->
 
-    <!-- RESEAU -->
-    <div class="acc-header" onclick="toggleAcc('acc-reseau')">
-      <span data-i18n="Network">Network</span><span class="acc-arrow" id="arr-reseau">▼</span>
+    <!-- NETWORK -->
+    <div class="acc-header" onclick="toggleAcc('acc-network')">
+      <span data-i18n="Network">Network</span><span class="acc-arrow" id="arr-network">▼</span>
     </div>
-    <div class="acc-body" id="acc-reseau">
+    <div class="acc-body" id="acc-network">
     <div class="sec" data-i18n="WiFi">WiFi</div>
     <div class="set-card">
       <div class="set-title" data-i18n="Current WiFi network">Current WiFi network</div>
@@ -382,7 +382,7 @@ function setLang(lang) {
       </div>
     </div>
 
-    </div><!-- fin acc-reseau -->
+    </div><!-- end acc-network -->
 
     <!-- BLUETOOTH -->
     <div class="acc-header" onclick="toggleAcc('acc-bt')">
@@ -445,9 +445,9 @@ function setLang(lang) {
         <button onclick="uploadBtSound('disconnect')" style="background:var(--accent);color:#000;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Send">Send</button>
       </div>
     </div>
-    </div><!-- fin acc-bt -->
+    </div><!-- end acc-bt -->
 
-    <!-- SAUVEGARDE -->
+    <!-- BACKUP -->
     <div class="acc-header" onclick="toggleAcc('acc-save')">
       <span data-i18n="Backup">Backup</span><span class="acc-arrow" id="arr-save">▼</span>
     </div>
@@ -494,14 +494,14 @@ function setLang(lang) {
           <button class="set-btn danger" onclick="deleteCustomPresets()" data-i18n="Delete">Delete</button>
         </div>
       </div>
-      </div><!-- fin acc-save -->
+      </div><!-- end acc-save -->
 
 
-    <!-- ENREGISTREMENTS & LOGS -->
-    <div class="acc-header" onclick="toggleAcc('acc-enreg')">
-      <span data-i18n="Recordings &amp; Logs">Recordings &amp; Logs</span><span class="acc-arrow" id="arr-enreg">▼</span>
+    <!-- RECORDINGS & LOGS -->
+    <div class="acc-header" onclick="toggleAcc('acc-recordings')">
+      <span data-i18n="Recordings &amp; Logs">Recordings &amp; Logs</span><span class="acc-arrow" id="arr-recordings">▼</span>
     </div>
-    <div class="acc-body" id="acc-enreg">
+    <div class="acc-body" id="acc-recordings">
     <div class="set-card">
       <div class="set-title" data-i18n="Saved recordings">Saved recordings</div>
       <div class="set-desc" data-i18n="Manually recorded audio files">Manually recorded audio files</div>
@@ -514,7 +514,7 @@ function setLang(lang) {
       <div id="logFiles" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
       <button onclick="loadLogFiles()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer" data-i18n="Refresh">Refresh</button>
     </div>
-    </div><!-- fin acc-enreg -->
+    </div><!-- end acc-recordings -->
     <div style="padding:12px 16px;display:flex;gap:8px">
       <button onclick="shutdownDevice()" style="padding:6px 14px;background:none;color:var(--red);border:1px solid var(--red);border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Shutdown">Shutdown</button>
       <button onclick="restartService()" style="padding:6px 14px;background:none;color:var(--yellow);border:1px solid var(--yellow);border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Restart GuitarFX">Restart GuitarFX</button>
@@ -544,21 +544,21 @@ function setLang(lang) {
 const CSS_LED={cyan:'#00ffff',blue:'#1144ff',violet:'#cc00ff',red:'#ff2200',green:'#00ee44',white:'#ffffff',yellow:'#ffee00',orange:'#ff6600'};
 function ledCss(c){return c&&c.startsWith('#')?c:(CSS_LED[c]||'#888')}
 
-// ── État de l'interface ─────────────────────────────────────────────────────
+// ── Interface state ─────────────────────────────────────────────────────────
 let state={chain:[]}, plugins={}, pluginsUI={}, openP={}, lastInstant={};
 let allPresets=[], activePicker=-1, _selectedPluginUri=null, _selectedPluginName='';
 let _blockColorUpdate=false, _presetModified=false;
 let _tunerOn=false, _tunerTimer=null;
 const TABS=['chain','presets','recordings','tuner','settings','terminal','stats'];
 
-// ── Utilitaires ─────────────────────────────────────────────────────────────
+// ── Utilities ───────────────────────────────────────────────────────────────
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const fmtSize=b=>b>1048576?(Math.round(b/1048576*10)/10)+' MB':Math.round(b/1024)+' KB';
 const fmtMin=m=>{m=Math.round(m);return m<60?m+'min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');};
 const fmtAuto=m=>m>0?(m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')+'min':m+'min'):'--';
-// POST JSON ; renvoie la réponse décodée, ou null si le serveur ne répond pas
+// POST JSON; returns the decoded response, or null if the server does not answer
 async function api(url,body){
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
@@ -566,7 +566,7 @@ async function api(url,body){
   }catch(e){return null;}
 }
 async function getJson(url){try{return await(await fetch(url)).json();}catch(e){return null;}}
-// Message d'erreur d'une réponse d'API (le serveur répond en anglais : traduit si possible)
+// Error message of an API response (the server answers in English: translated if possible)
 const errText=r=>r&&r.error?t(String(r.error)):t('Error');
 function showToast(msg, color){
   const el=document.createElement('div');
@@ -576,12 +576,12 @@ function showToast(msg, color){
   setTimeout(()=>el.remove(),2000);
 }
 
-// ── Onglets ─────────────────────────────────────────────────────────────────
+// ── Tabs ────────────────────────────────────────────────────────────────────
 function switchTab(name){
   if(!TABS.includes(name)) name='chain';
   try{sessionStorage.setItem('activeTab', name);}catch(e){}
   openP={};
-  // Refermer tous les tiroirs
+  // Close all the drawers
   document.querySelectorAll('.acc-body').forEach(b=>{
     b.classList.remove('open');
     const arr=$('arr-'+b.id.replace('acc-',''));
@@ -600,7 +600,7 @@ function switchTab(name){
   if(name!=='tuner'&&_tunerOn) stopTuner();
 }
 
-// ── Rafraîchissements périodiques de l'en-tête ──────────────────────────────
+// ── Periodic refreshes of the header ────────────────────────────────────────
 let _batHistory=[];
 async function pollBattery(){
   try{
@@ -614,7 +614,7 @@ async function pollBattery(){
     const amin=Math.round(avg('autonomy_min'));
     lastInstant.autonomy_min=amin;
     const el=$('batPill');
-    if(d.power<0){           // puissance négative = la batterie se charge
+    if(d.power<0){           // negative power = the battery is charging
       const whLeft=(100-pct)/100*(d.battery_wh||21.5);
       const chargePw=Math.abs(pw);
       const chMin=chargePw>0.05?Math.round(whLeft/chargePw*60):0;
@@ -639,7 +639,7 @@ async function pollBT(){
   el.className=d.connected?'pill bt-on':'pill';
   el.textContent='BT';
 }
-// Adresse IP actuelle du Pi (elle peut changer d'un démarrage à l'autre)
+// Current IP address of the Pi (it can change from one boot to the next)
 async function pollIp(){
   const el=$('ipTag');
   if(!el) return;
@@ -664,7 +664,7 @@ function updateVolPill(d){
   vp.style.color=pct<20?'var(--red)':pct<40?'var(--yellow)':'var(--green)';
 }
 
-// ── Preset en cours ─────────────────────────────────────────────────────────
+// ── Current preset ──────────────────────────────────────────────────────────
 async function pollState(){
   try{
     const d=await(await fetch('/api/state')).json();
@@ -674,8 +674,8 @@ async function pollState(){
       const nm=d.preset_name||'--';
       $('hdrName').textContent=_presetModified?nm+' *':nm;
     }
-    // Le preset a changé (boutons de la guitare, autre navigateur) : tout recharger,
-    // sinon Min/Max volume et Buffer resteraient ceux de l'ancien preset et un « Save » les écraserait.
+    // The preset changed (guitar buttons, another browser): reload everything,
+    // otherwise Min/Max volume and Buffer would keep the old preset's values and a "Save" would overwrite them.
     if(d.preset_name!==state.preset_name) await fetchState();
     updateVolPill(d);
   }catch(e){}
@@ -714,11 +714,11 @@ function updateVolRange(){
   state.vol_max=parseInt($('volMax').value)||127;
 }
 
-// ── Catégories de plugins ───────────────────────────────────────────────────
+// ── Plugin categories ───────────────────────────────────────────────────────
 function categoryKey(uri, name, params){
   const u=uri.toLowerCase(), n=name.toLowerCase();
   params=params||{};
-  // ── AMPLI ──────────────────────────────────────────────────
+  // ── AMP ────────────────────────────────────────────────────
   if(u.includes('toob-tone-stack')){
     const m=params['ampmodel']!=null?Math.round(params['ampmodel']):-1;
     if(m===0) return 'Transistor amp (Fender Twin Reverb)';
@@ -752,7 +752,7 @@ function categoryKey(uri, name, params){
   if(n.includes('multiband limiter')||n.includes('sidechain limiter')) return 'Multiband limiter';
   if(n.includes('limiter')||n.includes('zamaximx')) return 'Limiter';
   if(n.includes('dynamics')) return 'Dynamics (compression+expansion)';
-  // ── DISTORSION / OVERDRIVE ──────────────────────────────────
+  // ── DISTORTION / OVERDRIVE ──────────────────────────────────
   if(n.includes('tube screamer')||u.includes('gxts9')) return 'Overdrive (Ibanez Tube Screamer TS9)';
   if(n.includes('boss ds1')||n.includes('gxboss')) return 'Distortion (Boss DS-1)';
   if(n.includes('big muff')||u.includes('muff')) return 'Fuzz (Electro-Harmonix Big Muff)';
@@ -773,7 +773,7 @@ function categoryKey(uri, name, params){
   if(n.includes('zamautosat')) return 'Auto saturation';
   if(n.includes('exciter')||n.includes('enhancer')) return 'Harmonic exciter';
   if(n.includes('overdrive')||n.includes('distortion')) return 'Overdrive / distortion pedal';
-  // ── WAH / MODULATION SPÉCIALE ───────────────────────────────
+  // ── SPECIAL WAH / MODULATION ────────────────────────────────
   if(n.includes('gcb-95')||u.includes('gcb_95')) return 'Wah-wah (Cry Baby GCB-95)';
   if(n.includes('wah')) return 'Wah-wah pedal';
   if(n.includes('range master')||n.includes('rangemaster')) return 'Treble booster (Dallas Rangemaster)';
@@ -816,7 +816,7 @@ function categoryKey(uri, name, params){
   if(n.includes('ambience')) return 'Ambience / light reverb';
   if(n.includes('zamverb')) return 'Stereo reverb';
   if(n.includes('reverb')) return 'Reverb pedal';
-  // ── EQ / FILTRE ─────────────────────────────────────────────
+  // ── EQ / FILTER ─────────────────────────────────────────────
   if(n.includes('parametric eq')||n.includes('parametric-eq')) return 'Parametric EQ';
   if(n.includes('3 band eq')||n.includes('3band')) return '3-band EQ';
   if(n.includes('graphic eq')||n.includes('graphiceq')) return 'Graphic EQ';
@@ -833,13 +833,13 @@ function categoryKey(uri, name, params){
   if(n.includes('filterclavier')) return 'Keyboard filter';
   if(n.includes('filter')) return 'Low-pass/high-pass filter';
   if(n.includes('emphasis')) return 'Pre/de-emphasis filter';
-  // ── SIMULATION LAMPE ────────────────────────────────────────
+  // ── TUBE SIMULATION ─────────────────────────────────────────
   if(n.includes('zamtube')||n.includes('tube')) return 'Tube simulation (preamp)';
   if(n.includes('tape')) return 'Tape simulation';
   if(n.includes('vinyl')) return 'Vinyl simulation (lo-fi)';
   // ── LOOPER ──────────────────────────────────────────────────
   if(n.includes('looper')||n.includes('livelooper')) return 'Looper (loop recording)';
-  // ── OUTILS ──────────────────────────────────────────────────
+  // ── TOOLS ───────────────────────────────────────────────────
   if(n.includes('tuner')||n.includes('gxtuner')) return 'Chromatic tuner';
   if(n.includes('spectrum')||n.includes('analyzer')) return 'Spectrum analyzer';
   if(n.includes('volume')) return 'Volume control';
@@ -847,7 +847,7 @@ function categoryKey(uri, name, params){
   if(n.includes('record input')||n.includes('file player')) return 'Playback / recording';
   if(n.includes('x-over')||n.includes('crossover')) return 'Crossover (frequency splitter)';
   if(n.includes('mono input')||n.includes('stereo tools')) return 'Stereo/mono tool';
-  // ── INSTRUMENTS (inutiles pour guitare) ─────────────────────
+  // ── INSTRUMENTS (useless for guitar) ────────────────────────
   if(n.includes('organ')||n.includes('monosynth')||n.includes('wavetable')||n.includes('fluidsynth')) return 'Synthesizer (instrument)';
   if(n.includes('piano')||n.includes('epiano')||n.includes('dx10')||n.includes('jx10')) return 'Digital piano (instrument)';
   if(n.includes('beatbox')||n.includes('subsynth')) return 'Bass synthesizer';
@@ -855,7 +855,7 @@ function categoryKey(uri, name, params){
   return 'Audio effect';
 }
 
-// ── Liste des plugins ───────────────────────────────────────────────────────
+// ── Plugin list ─────────────────────────────────────────────────────────────
 async function fetchPlugins(){
   plugins=await(await fetch('/api/plugins')).json();
   buildAccordion();
@@ -864,10 +864,10 @@ function toggleAccordion(){
   const w=$('pluginAccordionWrap');
   w.style.display=w.style.display==='none'?'block':'none';
 }
-// Catégorie lisible d'un plugin, traduite
+// Readable category of a plugin, translated
 function getCategory(uri, name, params){ return t(categoryKey(uri, name, params)); }
 
-// Charge CPU estimée : 1 = légère, 2 = moyenne, 3 = lourde
+// Estimated CPU load: 1 = light, 2 = medium, 3 = heavy
 function cpuLevel(uri, name){
   const u=uri.toLowerCase(), n=name.toLowerCase();
   if(n.includes('neural amp')||n.includes('ml amplifier')||u.includes('neural-amp')||u.includes('ml_amp')) return 3;
@@ -916,7 +916,7 @@ function buildAccordion(){
     cat.innerHTML=esc(t(grp))+'<span style="font-size:10px">&#9660;</span>';
     const itemsDiv=document.createElement('div');
     itemsDiv.className='acc-items';
-    // Plugins légers d'abord, puis par ordre alphabétique
+    // Light plugins first, then alphabetical order
     items.sort((a,b)=>cpuLevel(a[0],a[1])-cpuLevel(b[0],b[1])||a[1].localeCompare(b[1])).forEach(([uri,name])=>{
       const it=document.createElement('div');
       it.className='acc-item';
@@ -936,7 +936,7 @@ function buildAccordion(){
         const sd=$('selectedPlugin');
         sd.style.display='block';
         sd.textContent='✓ '+name;
-        // Refermer les tiroirs et la liste
+        // Close the drawers and the list
         document.querySelectorAll('.acc-items').forEach(x=>x.classList.remove('open'));
         document.querySelectorAll('.acc-cat').forEach(x=>x.classList.remove('open'));
         $('pluginAccordionWrap').style.display='none';
@@ -953,19 +953,19 @@ function buildAccordion(){
   });
 }
 
-// ── Interface des plugins (plugins_ui.json décrit libellés, unités, échelles, boutons radio) ──
+// ── Plugin interface (plugins_ui.json describes labels, units, scales, radio buttons) ─────────
 function loadPluginsUI(){
   return fetch('/api/plugins_ui')
     .then(r=>r.json())
     .then(d=>{ pluginsUI=d; })
     .catch(()=>{ pluginsUI={}; });
 }
-// Définition UI d'un paramètre, ou null
+// UI definition of a parameter, or null
 function getPUI(uri, sym){
   return (pluginsUI[uri]&&pluginsUI[uri].params&&pluginsUI[uri].params[sym])||null;
 }
 const paramValue=(p,pr)=>(p.param_values&&p.param_values[pr.symbol]!=null)?p.param_values[pr.symbol]:(pr.default||0);
-// Paramètres sans widget dans plugins_ui.json qui sont quand même des choix de modèle d'ampli
+// Parameters without a widget in plugins_ui.json that are nevertheless amp-model choices
 const AMP_MODELS={0:'Fender',1:'Marshall JCM800',2:'Vox AC30'};
 const IMPLICIT_RADIO={ampmodel:AMP_MODELS,model:AMP_MODELS};
 
@@ -986,20 +986,20 @@ async function resetTechParams(idx){
   showToast(t('↺ Advanced settings reset'));
 }
 
-// ── Conversion valeur réelle <-> échelle affichée (0-10) ────────────────────
+// ── Conversion real value <-> displayed scale (0-10) ────────────────────────
 function realToDisp0to10(val, m){
   return ((val - m.r0) / (m.r1 - m.r0)) * (m.d1 - m.d0) + m.d0;
 }
 function disp0to10ToReal(disp, m){
   return ((disp - m.d0) / (m.d1 - m.d0)) * (m.r1 - m.r0) + m.r0;
 }
-// Texte d'un potard : la valeur exacte (3 décimales au plus), pour que l'affichage soit toujours ce qui est envoyé
+// Text of a knob: the exact value (3 decimals at most), so that the display is always what is sent
 function fmtKnobVal(v, unit){
   return (+Number(v).toFixed(3))+(unit?' '+unit:'');
 }
 
-// ── Boutons radio ───────────────────────────────────────────────────────────
-// Un choix de l'utilisateur : envoi au serveur + mémorisation locale
+// ── Radio buttons ───────────────────────────────────────────────────────────
+// A user choice: sent to the server + remembered locally
 function setRadio(i, sym, v){
   api('/api/chain/param',{index:i,symbol:sym,value:v});
   const c=state.chain[i];
@@ -1013,9 +1013,9 @@ function radioButtons(i, sym, prefix, cur, opts){
     +' onchange="setRadio('+i+',\''+sym+'\','+Number(v)+')" style="accent-color:var(--accent)"> '+esc(lbl)+'</label>').join('');
 }
 
-// ── Potards ─────────────────────────────────────────────────────────────────
-// Un potard (canvas + libellé + valeur) pour le paramètre `pr` du plugin n°i.
-// Les attributs data-* décrivent l'échelle affichée ; data-0to10 : conversion vers la valeur réelle à l'envoi.
+// ── Knobs ───────────────────────────────────────────────────────────────────
+// A knob (canvas + label + value) for parameter `pr` of plugin no. i.
+// The data-* attributes describe the displayed scale; data-0to10: conversion to the real value when sending.
 function knobHtml(i, p, pr){
   const pui=getPUI(p.uri||'', pr.symbol);
   const cur=paramValue(p,pr);
@@ -1044,12 +1044,12 @@ function knobHtml(i, p, pr){
     +'<div class="knob-val" id="kv_'+i+'_'+pr.symbol+'" onclick="editKnobVal(this,'+i+',\''+pr.symbol+'\','+dMin+','+dMax+')" style="cursor:pointer" title="'+esc(t('Click to edit'))+'">'+esc(fmtKnobVal(val,unit))+'</div>'
     +'</div>';
 }
-// Valeur réelle (celle du plugin) d'après la valeur affichée d'un potard
+// Real value (the plugin's) from the displayed value of a knob
 function knobRealValue(w, val){
   if(w.dataset['0to10']!=='1') return val;
   return disp0to10ToReal(val,{d0:+w.dataset.d0,d1:+w.dataset.d1,r0:+w.dataset.r0,r1:+w.dataset.r1});
 }
-// Met à jour le dessin et le texte d'un potard
+// Update a knob's drawing and text
 function knobRefresh(w, val){
   w.dataset.val=val;
   const canvas=w.querySelector('canvas');
@@ -1057,13 +1057,13 @@ function knobRefresh(w, val){
   const el=w.querySelector('.knob-val');
   if(el&&el.tagName!=='INPUT') el.textContent=fmtKnobVal(val,w.dataset.unit||'');
 }
-// Envoi au serveur, regroupé : un seul appel 300 ms après le dernier mouvement
+// Sent to the server, batched: a single call 300 ms after the last movement
 function knobSend(w, val){
   clearTimeout(w._knobTimer);
   const pi=parseInt(w.dataset.pi), sym=w.dataset.sym, real=knobRealValue(w,val);
   w._knobTimer=setTimeout(()=>{api('/api/chain/param',{index:pi,symbol:sym,value:real});setPresetModified(true);},300);
 }
-// Saisie directe d'une valeur en cliquant sur le texte du potard
+// Direct entry of a value by clicking on the knob's text
 function editKnobVal(el, pi, sym, mn, mx){
   const w=el.closest('.knob-wrap');
   const inp=document.createElement('input');
@@ -1092,14 +1092,14 @@ function editKnobVal(el, pi, sym, mn, mx){
 function drawKnob(canvas, val, mn, mx, ticks){
   const ctx=canvas.getContext('2d');
   const sz=canvas.width, cx=sz/2, cy=sz/2;
-  // Si ticks, laisser de l'espace autour du potard
+  // If ticks, leave room around the knob
   const r = ticks && ticks.length ? 28 : sz/2-5;
   ctx.clearRect(0,0,sz,sz);
   const sa=0.75*Math.PI, ea=2.25*Math.PI, sweep=ea-sa;
   const pct=Math.max(0,Math.min(1,(val-mn)/(mx-mn)));
   const va=sa+pct*sweep;
   const cs=getComputedStyle(document.documentElement);
-  // Graduations autour du potard
+  // Ticks around the knob
   if(ticks && ticks.length){
     ctx.font='8px -apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle='#fff';
@@ -1113,22 +1113,22 @@ function drawKnob(canvas, val, mn, mx, ticks){
       ctx.fillText(String(tk), cx+(r+14)*Math.cos(ta), cy+(r+14)*Math.sin(ta));
     });
   }
-  // Arc de fond
+  // Background arc
   ctx.beginPath(); ctx.arc(cx,cy,r,sa,ea);
   ctx.strokeStyle=cs.getPropertyValue('--border').trim()||'#333'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
-  // Arc de valeur
+  // Value arc
   if(pct>0){
     ctx.beginPath(); ctx.arc(cx,cy,r,sa,va);
     ctx.strokeStyle=cs.getPropertyValue('--accent').trim()||'#00c870'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
   }
-  // Corps du potard
+  // Knob body
   ctx.beginPath(); ctx.arc(cx,cy,r-7,0,2*Math.PI);
   const grad=ctx.createRadialGradient(cx-3,cy-3,2,cx,cy,r-7);
   grad.addColorStop(0,cs.getPropertyValue('--knob-top').trim()||'#3a3a3a'); grad.addColorStop(1,cs.getPropertyValue('--knob-bot').trim()||'#1a1a1a');
   ctx.fillStyle=grad; ctx.fill();
   ctx.beginPath(); ctx.arc(cx,cy,r-7,0,2*Math.PI);
   ctx.strokeStyle='#444'; ctx.lineWidth=1; ctx.stroke();
-  // Repère
+  // Marker
   ctx.beginPath();
   ctx.moveTo(cx+5*Math.cos(va), cy+5*Math.sin(va));
   ctx.lineTo(cx+(r-12)*Math.cos(va), cy+(r-12)*Math.sin(va));
@@ -1144,16 +1144,16 @@ function drawAllKnobs(){
     drawKnob(canvas,parseFloat(w.dataset.val),parseFloat(w.dataset.min),parseFloat(w.dataset.max),ticks);
   });
 }
-// Glisser verticalement sur un potard (souris ou doigt) : écouteurs posés une seule fois sur le document
+// Vertical drag on a knob (mouse or finger): listeners set only once on the document
 let _knobDrag=null;
 function knobDragStart(e,y){
   const c=e.target.closest&&e.target.closest('.knob-canvas');
   if(!c) return false;
   const w=c.closest('.knob-wrap');
-  _knobDrag={canvas:c,lastY:y,raw:parseFloat(w.dataset.val)};   // raw : position continue, non arrondie
+  _knobDrag={canvas:c,lastY:y,raw:parseFloat(w.dataset.val)};   // raw: continuous position, not rounded
   return true;
 }
-// Pleine course = 150 px de glisser, quelle que soit l'échelle ; la valeur affichée est alignée sur le pas.
+// Full travel = 150 px of drag, whatever the scale; the displayed value is aligned to the step.
 function knobDragMove(y){
   if(!_knobDrag) return;
   const w=_knobDrag.canvas.closest('.knob-wrap');
@@ -1173,7 +1173,7 @@ document.addEventListener('mousemove',e=>knobDragMove(e.clientY));
 document.addEventListener('touchmove',e=>{ if(_knobDrag){ knobDragMove(e.touches[0].clientY); e.preventDefault(); } },{passive:false});
 ['mouseup','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{_knobDrag=null;}));
 
-// ── Réglages avancés d'un plugin ────────────────────────────────────────────
+// ── Advanced plugin settings ────────────────────────────────────────────────
 function renderTechParams(p,i,info){
   const techParams=(info.params||[]).filter(pr=>{
     if(!pr.symbol) return false;
@@ -1190,7 +1190,7 @@ function renderTechParams(p,i,info){
       return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+esc(pui.label||pr.symbol)+'</span>'
         +radioButtons(i,pr.symbol,'bp_',cur,pui.options)+'</div>';
     }
-    // Bypass standard 0/1
+    // Standard bypass 0/1
     return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+esc((pui&&pui.label)||pr.symbol)+' (default='+(pr.default!=null?pr.default:'?')+')</span>'
       +radioButtons(i,pr.symbol,'bp_',cur,{0:'0',1:'1'})+'</div>';
   }).join('');
@@ -1204,7 +1204,7 @@ function renderTechParams(p,i,info){
     +'</div>';
 }
 
-// ── Plugins à présentation groupée (ex. GxAmplifier-X : préampli / égalisation / cabinet) ──
+// ── Plugins with a grouped presentation (e.g. GxAmplifier-X: preamp / equalisation / cabinet) ───
 function renderGroupedPlugin(i, p, params){
   const puiP=pluginsUI[p.uri||''];
   if(!puiP||!puiP.no_radio_group) return null;
@@ -1235,7 +1235,7 @@ function renderGroupedPlugin(i, p, params){
   });
   return html||null;
 }
-// Choix (boutons radio) d'un plugin ordinaire
+// Choice (radio buttons) of an ordinary plugin
 function renderRadioSection(i, p, params){
   const uri=p.uri||'';
   if(pluginsUI[uri]&&pluginsUI[uri].no_radio_group) return '';
@@ -1257,7 +1257,7 @@ function renderChain(){
   }
   w.innerHTML=state.chain.map((p,i)=>{
     const info=plugins[p.uri]||{};
-    // Paramètres affichés dans la zone principale (les « avancés » vont dans leur tiroir)
+    // Parameters shown in the main area (the "advanced" ones go into their drawer)
     const params=(info.params||[]).filter(pr=>{
       if(!pr.symbol) return false;
       if(pr.symbol.startsWith('clip')||pr.symbol.startsWith('meter')) return false;
@@ -1290,7 +1290,7 @@ function renderChain(){
 }
 function toggleP(i){
   const opening=!openP[i];
-  // Fermer tous les autres
+  // Close all the others
   Object.keys(openP).forEach(k=>{
     if(parseInt(k)!==i&&openP[k]){
       openP[k]=false;
@@ -1327,7 +1327,7 @@ async function mvPlugin(i,d){
 async function addPlugin(){
   if(!_selectedPluginUri){alert(t('Choose a plugin first'));return;}
   const uri=_selectedPluginUri, pname=_selectedPluginName||uri.split('/').pop();
-  // Affichage immédiat, le serveur suit en arrière-plan
+  // Immediate display, the server follows in the background
   _selectedPluginUri=null; _selectedPluginName='';
   $('selectedPlugin').style.display='none';
   document.querySelectorAll('.acc-item').forEach(x=>x.classList.remove('selected'));
@@ -1338,16 +1338,16 @@ async function addPlugin(){
   setPresetModified(true);
   const r=await api('/api/chain/add',{uri});
   if(!r||!r.ok) alert(t('Error')+': '+(r&&r.error?t(String(r.error)):t('Could not add the plugin')));
-  fetchState();     // resynchronise avec le serveur dans tous les cas
+  fetchState();     // resynchronise with the server in every case
 }
 
-// ── Accordeur : cordes et accordages ────────────────────────────────────────
+// ── Tuner: strings and tunings ──────────────────────────────────────────────
 const TUNINGS={
-  standard:[{n:'Mi2',f:82.41},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Mi4',f:329.63}],
-  dropd:   [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Mi4',f:329.63}],
-  openg:   [{n:'Re2',f:73.42},{n:'Sol2',f:98.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Re4',f:293.66}],
-  dadgad:  [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'La3',f:220.00},{n:'Re4',f:293.66}],
-  opend:   [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Fa#3',f:185.00},{n:'La3',f:220.00},{n:'Re4',f:293.66}],
+  standard:[{n:'E2',f:82.41},{n:'A2',f:110.00},{n:'D3',f:146.83},{n:'G3',f:196.00},{n:'B3',f:246.94},{n:'E4',f:329.63}],
+  dropd:   [{n:'D2',f:73.42},{n:'A2',f:110.00},{n:'D3',f:146.83},{n:'G3',f:196.00},{n:'B3',f:246.94},{n:'E4',f:329.63}],
+  openg:   [{n:'D2',f:73.42},{n:'G2',f:98.00},{n:'D3',f:146.83},{n:'G3',f:196.00},{n:'B3',f:246.94},{n:'D4',f:293.66}],
+  dadgad:  [{n:'D2',f:73.42},{n:'A2',f:110.00},{n:'D3',f:146.83},{n:'G3',f:196.00},{n:'A3',f:220.00},{n:'D4',f:293.66}],
+  opend:   [{n:'D2',f:73.42},{n:'A2',f:110.00},{n:'D3',f:146.83},{n:'F#3',f:185.00},{n:'A3',f:220.00},{n:'D4',f:293.66}],
   halfdown:[{n:'Eb2',f:77.78},{n:'Ab2',f:103.83},{n:'Db3',f:138.59},{n:'Gb3',f:185.00},{n:'Bb3',f:233.08},{n:'Eb4',f:311.13}],
 };
 
@@ -1355,7 +1355,7 @@ function updateTuningDisplay(){
   const key=document.getElementById('tnTuning').value;
   const strings=TUNINGS[key]||TUNINGS.standard;
   document.getElementById('tnStrings').innerHTML=strings.map(s=>
-    '<span style="font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 7px;border-radius:8px">'+s.n+'</span>'
+    '<span style="font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 7px;border-radius:8px">'+t(s.n)+'</span>'
   ).join('');
 }
 
@@ -1371,7 +1371,7 @@ function findClosestString(freq){
 }
 
 
-// ── Liste des presets ───────────────────────────────────────────────────────
+// ── Preset list ─────────────────────────────────────────────────────────────
 const fileOf=el=>el.closest('[data-file]').dataset.file;
 async function loadPresets(){
   allPresets=await(await fetch('/api/presets')).json();
@@ -1397,7 +1397,7 @@ function pCard(p){
     +Object.entries(CSS_LED).map(([c,hex])=>'<div class="cpick'+(p.color===c?' sel':'')+'" style="background:'+hex+'" onclick="setColor(fileOf(this),\''+c+'\')"></div>').join('')
     +'</div>';
 }
-// Palette rapide des couleurs de la LED (un seul tiroir ouvert à la fois)
+// Quick palette of the LED colours (only one drawer open at a time)
 function closeColorPicker(){
   if(activePicker===-1) return;
   const el=$('cp_'+activePicker);
@@ -1451,7 +1451,7 @@ async function savePreset(){
   else alert(t('Error')+': '+errText(d));
 }
 
-// ── Fenêtre « Edit preset » : nom + couleur de la LED (sélecteur teinte / saturation / luminosité) ──
+// ── "Edit preset" window: name + LED colour (hue / saturation / brightness selector) ────────────────
 let _popupCustomHex='#00ffff', _pickerHue=180, _pickerX=1, _pickerY=0;
 let _editTargetFile=null, _editTargetName='', _editTargetColor='';
 let _cpBound=false, _cpDrag=false;
@@ -1553,7 +1553,7 @@ async function applyPresetEdit(){
   if(!_editTargetFile){alert(t('No preset loaded'));return;}
   const isActivePreset=state.preset_name===oldName;
   let targetFile=_editTargetFile;
-  // Renommer si nécessaire — n'affecte jamais le preset en cours de lecture
+  // Rename if needed — never affects the preset currently playing
   if(newName!==oldName){
     const r=await api('/api/presets/rename',{file:_editTargetFile,name:newName});
     if(!r||!r.ok){alert(t('Rename failed')+': '+errText(r));return;}
@@ -1563,7 +1563,7 @@ async function applyPresetEdit(){
       $('hdrName').textContent=newName;
     }
   }
-  // Changer la couleur — sans recharger le preset actif
+  // Change the colour — without reloading the active preset
   await api('/api/presets/color',{file:targetFile,color:_popupCustomHex,hex:_popupCustomHex});
   if(isActivePreset){
     state.led_color=_popupCustomHex;
@@ -1573,8 +1573,8 @@ async function applyPresetEdit(){
   _blockColorUpdate=true; closePresetEditPopup(); await loadPresets(); _blockColorUpdate=false;
 }
 
-// ── Accordeur ───────────────────────────────────────────────────────────────
-// (TUNINGS, updateTuningDisplay, findClosestString : repris tels quels du fichier d'origine)
+// ── Tuner ───────────────────────────────────────────────────────────────────
+// Note names are English letters (E2, A2, ...); the language file translates them (Mi2, La2, ...).
 function tnReset(){
   $('tnNote').textContent='--';
   $('tnNote').style.color='var(--accent)';
@@ -1609,9 +1609,9 @@ async function updateTuner(){
   if(!d) return;
   if(d.freq>50){
     const{string,cents}=findClosestString(d.freq);
-    $('tnNote').textContent=string?string.n:'--';
+    $('tnNote').textContent=string?t(string.n):'--';
     $('tnFreq').textContent=Math.round(d.freq*10)/10+' Hz';
-    $('tnString').textContent=string?t('String:')+' '+string.n:'--';
+    $('tnString').textContent=string?t('String:')+' '+t(string.n):'--';
     $('tnCents').textContent=(cents>=0?'+':'')+cents+' cents';
     const col=Math.abs(cents)<=5?'var(--green)':Math.abs(cents)<=15?'var(--yellow)':'var(--red)';
     $('tnBar').style.width=Math.max(2,Math.min(98,50+cents))+'%';
@@ -1654,7 +1654,7 @@ async function saveWifi(){
   }else alert(t('WiFi updated — restart to apply'));
 }
 
-// ── Sauvegardes de presets, batterie, statistiques ──────────────────────────
+// ── Preset backups, battery, statistics ─────────────────────────────────────
 async function saveBackup(){
   if(!confirm(t('Save current configuration?'))) return;
   const r=await api('/api/presets/save_backup',{});
@@ -1784,9 +1784,9 @@ document.addEventListener('keydown',e=>{
   }
 });
 
-// ── Tiroirs des réglages, procédure de restauration ─────────────────────────
+// ── Settings drawers, restore procedure ─────────────────────────────────────
 function toggleSubAcc(id){
-  // Fermer tous les autres sous-dossiers
+  // Close all the other sub-folders
   document.querySelectorAll('.sub-acc-body').forEach(b=>{
     if(b.id!==id){
       b.classList.remove('open');
@@ -1801,7 +1801,7 @@ function toggleSubAcc(id){
   }
 }
 function toggleAcc(id){
-  // Fermer tous les autres
+  // Close all the others
   document.querySelectorAll('.acc-body').forEach(b=>{
     if(b.id!==id){
       b.classList.remove('open');
@@ -1826,7 +1826,7 @@ async function toggleProcedure(){
       const s=l.trim();
       if(PROCEDURE_CMDS.some(c=>s.startsWith(c)))
         return '<div onclick="termSendCmd(this)" style="cursor:pointer;background:#2a2a2a;border-radius:4px;padding:3px 6px;margin:1px 0;color:#7ee787;font-family:monospace;font-size:11px" title="'+esc(t('Click to send to the terminal'))+'">'+esc(l)+'</div>';
-      if(l.startsWith('===')||l.startsWith('ETAPE')||l.startsWith('FICHIER')||l.startsWith('A NE'))
+      if(l.startsWith('===')||l.startsWith('STEP')||l.startsWith('NEVER'))
         return '<div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:8px">'+esc(l)+'</div>';
       return '<div style="color:#aaa;font-size:11px;font-family:monospace">'+esc(l)+'</div>';
     }).join('');
@@ -1834,7 +1834,7 @@ async function toggleProcedure(){
   panel.style.display='block';
 }
 
-// ── Éditeur de plugins_ui.json ──────────────────────────────────────────────
+// ── plugins_ui.json editor ──────────────────────────────────────────────────
 async function loadPluginsUiEditor(){
   const d=await getJson('/api/plugins_ui');
   if(d) $('pluginsUiEditor').value=JSON.stringify(d,null,2);
@@ -1848,14 +1848,14 @@ async function savePluginsUiEditor(){
   else alert(t('Error')+': '+errText(r));
 }
 
-// ── Enregistrements, sauvegardes système, journaux ──────────────────────────
+// ── Recordings, system backups, logs ────────────────────────────────────────
 const FILE_BTN='font-size:11px;text-decoration:none;padding:4px 8px;border-radius:6px;';
 const ROW_STYLE='background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:4px;';
 const delBtn=attr=>'<button onclick="deleteFile(this)" '+attr+' style="'+FILE_BTN+'color:var(--red);background:none;border:1px solid var(--red);cursor:pointer">&#10005;</button>';
 const dlLink=href=>'<a href="'+href+'" download style="'+FILE_BTN+'color:var(--accent);border:1px solid var(--accent)">&#8659;</a>';
 const emptyMsg=txt=>'<div style="color:var(--muted);font-size:12px">'+esc(txt)+'</div>';
 
-// Supprime des fichiers par lots ; ceux qui sont cochés, sinon celui dont on a cliqué la croix
+// Delete files in batches; the ticked ones, otherwise the one whose cross was clicked
 async function deleteFile(btn){
   const kind=btn.dataset.kind, name=btn.dataset.name;
   const selected=[...new Set([...document.querySelectorAll('.sel-item.is-sel[data-kind="'+kind+'"]')].map(el=>el.dataset.name))];
@@ -1963,7 +1963,7 @@ async function uploadBtSound(type){
   else alert(t('Error')+': '+errText(d));
 }
 
-// ── Enregistreur (le même processus que le potard push-pull de la guitare) ───
+// ── Recorder (the same process as the guitar's push-pull pot) ────────────────
 const _rec={active:false,busy:false,t0:0,timer:null};
 function recTick(){
   const s=Math.max(0,Math.floor((Date.now()-_rec.t0)/1000));
@@ -1990,7 +1990,7 @@ function setRecUi(active){
     if(el) el.textContent='00:00';
   }
 }
-// Reprend l'état réel du serveur : enregistrement lancé depuis la guitare, page rechargée, arrêt ailleurs
+// Pick up the real state of the server: recording started from the guitar, page reloaded, stopped elsewhere
 async function syncRecorder(){
   if(_rec.busy) return;
   const d=await getJson('/api/recorder/status');
@@ -1998,7 +1998,7 @@ async function syncRecorder(){
   if(d.recording){
     const t0=Date.now()-(d.elapsed||0)*1000;
     if(!_rec.active){ _rec.t0=t0; setRecUi(true); }
-    else if(Math.abs(t0-_rec.t0)>1500){ _rec.t0=t0; recTick(); }     // dérive de plus de 1,5 s : on se recale sur le serveur
+    else if(Math.abs(t0-_rec.t0)>1500){ _rec.t0=t0; recTick(); }     // drift of more than 1.5 s: re-sync on the server
   } else if(_rec.active){
     setRecUi(false);
     $('recStatus').textContent=t('Recording saved');
@@ -2026,11 +2026,11 @@ async function toggleRecording(){
   } finally {
     _rec.busy=false;
   }
-  if(!_rec.active) syncRecorder();     // un enregistrement déjà en cours côté guitare : on le reprend
+  if(!_rec.active) syncRecorder();     // a recording already in progress on the guitar side: pick it up
 }
 
-// ── Réglages ────────────────────────────────────────────────────────────────
-const HW_VOL_MIN=25, HW_VOL_MAX=127;     // échelle matérielle du volume (stable, contrairement aux bornes d'un preset)
+// ── Settings ────────────────────────────────────────────────────────────────
+const HW_VOL_MIN=25, HW_VOL_MAX=127;     // hardware volume scale (stable, unlike a preset's bounds)
 async function saveBtSoundVol(){
   const pct=parseInt($('setBtSoundVol').value);
   await api('/api/settings/bt_sound_vol',{percent:pct});
@@ -2097,7 +2097,7 @@ function setSlider(id, value, suffix){
   el.value=value;
   $(id+'Val').textContent=value+suffix;
 }
-// Valeurs enregistrées -> curseurs de l'onglet Settings
+// Saved values -> sliders of the Settings tab
 async function loadSettings(){
   const [dv,sink,sinkHP,btVol,btGain,btBuf]=await Promise.all(
     ['/api/settings/defvol/get','/api/settings/sink/get','/api/settings/sink_headphone/get',
@@ -2111,7 +2111,7 @@ async function loadSettings(){
     setSlider('setDefVol',Math.max(0,Math.min(100,Math.round((dv.value-HW_VOL_MIN)/(HW_VOL_MAX-HW_VOL_MIN)*100))),'%');
 }
 
-// ── Langues ─────────────────────────────────────────────────────────────────
+// ── Languages ───────────────────────────────────────────────────────────────
 async function loadLangs(){
   const d=await getJson('/api/langs');
   const sel=$('langSelect');
@@ -2141,7 +2141,7 @@ async function loadLang(lang){
   }
   applyLang();
 }
-// Après un changement de langue : refaire les textes construits en JavaScript
+// After a language change: redo the texts built in JavaScript
 function refreshTexts(){
   buildAccordion();
   renderChain();
@@ -2155,12 +2155,12 @@ function refreshTexts(){
   if($('pane-stats').classList.contains('active')) loadStats();
 }
 
-// ── Démarrage ───────────────────────────────────────────────────────────────
+// ── Startup ─────────────────────────────────────────────────────────────────
 async function init(){
   try{ setTheme(localStorage.getItem('theme')||'dark'); }catch(e){ setTheme('dark'); }
   termClear();
   termCheck();
-  // En-tête : tout de suite, sans attendre le chargement des plugins
+  // Header: right away, without waiting for the plugins to load
   pollIp(); pollBattery(); pollSystem(); pollBT();
   setInterval(pollIp,15000);
   setInterval(pollBattery,3000);

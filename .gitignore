@@ -4,7 +4,7 @@ terminal_password
 *.nmconnection
 Backup_*.tar.gz
 guitarfx-backup-*.tar.gz
-Log_probleme_*.txt
+Log_problem*.txt
 *.wav
 !src/usr/local/share/guitarfx/bt_connect.wav
 !src/usr/local/share/guitarfx/bt_disconnect.wav
@@ -37,5 +37,5 @@ Thumbs.db
 /src/usr/local/bin/mod-host
 /src/boot/
 
-# motifs de détection de secrets propres à chaque développeur
+# each developer's own secret-detection patterns (used by tests/test_content.py)
 tests/forbidden.local.txt

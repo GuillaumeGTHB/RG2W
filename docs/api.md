@@ -1,12 +1,12 @@
-# API HTTP
+# HTTP API
 
-Le serveur (`guitarfx-web.py`, Flask, port 80) sert la page et une API JSON : la page n'utilise rien d'autre, vous pouvez
-donc piloter la guitare avec `curl`. **Il n'y a aucune authentification** (sauf le mot de passe du terminal) : voir
-[`securite.md`](securite.md).
+The server (`guitarfx-web.py`, Flask, port 80) serves the page and a JSON API: the page uses nothing else, so you can
+drive the guitar with `curl`. **There is no authentication** (except the terminal password): see
+[`security.md`](security.md).
 
-Conventions : les réponses sont du JSON ; les erreurs ont la forme `{"ok": false, "error": "message en anglais"}` (la page
-les traduit). Les requêtes `POST` envoient un corps JSON (`Content-Type: application/json`). Le détail des paramètres se lit
-dans le code : une fonction par route, dans `src/usr/local/bin/guitarfx-web.py`.
+Conventions: responses are JSON; errors have the form `{"ok": false, "error": "message in English"}` (the page translates
+them). `POST` requests send a JSON body (`Content-Type: application/json`). The details of the parameters are in the code:
+one function per route, in `src/usr/local/bin/guitarfx-web.py`.
 
 ```bash
 curl -s http://rg2w.local/api/state
@@ -14,76 +14,76 @@ curl -s -X POST http://rg2w.local/api/presets/load -H 'Content-Type: application
      -d '{"file": "/usr/local/share/guitarfx/presets/1_clean.json"}'
 ```
 
-## État et système
+## State and system
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /` | la page |
-| `GET /api/state` | chaîne en cours, preset actif, couleur, bornes de volume, volume matériel |
-| `GET /api/ip` | adresses IPv4 de la guitare (affichées sous le logo de la page) |
-| `GET /api/cpu`, `/api/temp` | charge et température du processeur |
-| `GET /api/instant` | tension, courant, puissance, énergie (INA219) |
-| `GET /api/bt_status` | un appareil Bluetooth est-il connecté ? |
-| `POST /api/restart_service` | redémarre le service `guitarfx` |
-| `POST /api/shutdown` | éteint la guitare proprement (amplis coupés, statistiques sauvegardées) |
+| `GET /` | the page |
+| `GET /api/state` | current chain, active preset, colour, volume limits, hardware volume |
+| `GET /api/ip` | the guitar's IPv4 addresses (shown under the logo of the page) |
+| `GET /api/cpu`, `/api/temp` | processor load and temperature |
+| `GET /api/instant` | voltage, current, power, energy (INA219) |
+| `GET /api/bt_status` | is a Bluetooth device connected? |
+| `POST /api/restart_service` | restarts the `guitarfx` service |
+| `POST /api/shutdown` | shuts the guitar down cleanly (amplifiers muted, statistics saved) |
 
-## Presets et chaîne d'effets
+## Presets and effects chain
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /api/presets` | liste des presets (nom, fichier, couleur, ordre, volumes, `on_button`, `is_custom`) |
-| `POST /api/presets/load` | charge un preset (`file`) ; `origin` : `web` (défaut), `gpio` (déjà chargé par la guitare : statistiques seulement) |
-| `POST /api/presets/color`, `move`, `on_button`, `rename`, `create`, `delete` | gestion de la liste |
-| `POST /api/preset/save` | enregistre la chaîne actuelle dans un preset |
-| `POST /api/presets/save_backup`, `restore_backup`, `save_factory`, `factory_reset`, `reset` | copies de sécurité des presets ; `reset` supprime les presets `custom_*` |
-| `GET /api/plugins`, `GET/POST /api/plugins_ui` | catalogue de plugins, présentation des plugins dans la page |
-| `POST /api/plugin/bypass` | active / désactive un plugin de la chaîne |
-| `POST /api/chain/add`, `remove`, `move`, `param` | modifie la chaîne en direct |
+| `GET /api/presets` | list of presets (name, file, colour, order, volumes, `on_button`, `is_custom`) |
+| `POST /api/presets/load` | loads a preset (`file`); `origin`: `web` (default), `gpio` (already loaded by the guitar: statistics only) |
+| `POST /api/presets/color`, `move`, `on_button`, `rename`, `create`, `delete` | list management |
+| `POST /api/preset/save` | saves the current chain into a preset |
+| `POST /api/presets/save_backup`, `restore_backup`, `save_factory`, `factory_reset`, `reset` | safety copies of the presets; `reset` deletes the `custom_*` presets |
+| `GET /api/plugins`, `GET/POST /api/plugins_ui` | plugin catalogue, presentation of the plugins in the page |
+| `POST /api/plugin/bypass` | enables / disables a plugin in the chain |
+| `POST /api/chain/add`, `remove`, `move`, `param` | edits the chain live |
 
-## Réglages
+## Settings
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `POST /api/settings/defvol`, `GET …/get` | volume par défaut au démarrage |
-| `POST /api/settings/sink`, `sink_headphone`, `GET …/get` | niveaux de sortie (haut-parleurs / casque) |
-| `POST /api/settings/quantum` | taille de buffer PipeWire |
-| `GET/POST /api/settings/sleep` | veille automatique |
+| `POST /api/settings/defvol`, `GET …/get` | default volume at startup |
+| `POST /api/settings/sink`, `sink_headphone`, `GET …/get` | output levels (speakers / headphones) |
+| `POST /api/settings/quantum` | PipeWire buffer size |
+| `GET/POST /api/settings/sleep` | automatic sleep |
 | `POST /api/settings/bt_gain`, `bt_sound_vol`, `bt-buffer`, `GET …/get` | Bluetooth |
-| `GET /bt/<fichier>`, `POST /api/bt/sound` | téléchargement / remplacement des sons de connexion (fichier WAV) |
+| `GET /bt/<file>`, `POST /api/bt/sound` | download / replacement of the connection sounds (WAV file) |
 
 ## WiFi
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /api/wifi/config` | `{"ok", "ssid", "has_password"}` — **jamais le mot de passe** |
-| `POST /api/wifi/save` | `{"ssid", "password"?}` ; sans `password`, le mot de passe actuel est gardé (réseau inchangé) |
-| `POST /api/wifi/apply` | relance le service WiFi (la connexion peut être coupée) |
+| `GET /api/wifi/config` | `{"ok", "ssid", "has_password"}`: **never the password** |
+| `POST /api/wifi/save` | `{"ssid", "password"?}`; without `password`, the current password is kept (network unchanged) |
+| `POST /api/wifi/apply` | restarts the WiFi service (the connection may drop) |
 
-## Batterie, statistiques, accordeur
+## Battery, statistics, tuner
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /api/stats`, `POST /api/stats/save`, `/api/stats/reset` | statistiques d'usage et historique de consommation |
-| `POST /api/battery/reset` | recale l'estimation du niveau sur la tension et efface l'historique |
-| `GET /api/tuner/start`, `/api/tuner/stop`, `/api/tuner` | accordeur de la page |
+| `GET /api/stats`, `POST /api/stats/save`, `/api/stats/reset` | usage statistics and consumption history |
+| `POST /api/battery/reset` | re-synchronises the level estimate on the voltage and clears the history |
+| `GET /api/tuner/start`, `/api/tuner/stop`, `/api/tuner` | the page's tuner |
 
-## Enregistrements, sauvegardes, fichiers
+## Recordings, backups, files
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /api/recorder/status`, `POST /api/recorder/start`, `/api/recorder/stop` | enregistreur |
-| `GET /api/recordings`, `GET /recordings/<fichier>` | liste, téléchargement |
-| `GET /api/backups/list`, `POST /api/backups/create`, `GET /backups/<fichier>` | sauvegardes (voir [`securite.md`](securite.md)) |
-| `GET /api/logs/list`, `GET /logs/<fichier>` | journaux de problèmes (`Log_probleme_*.txt`) |
-| `POST /api/files/delete` | supprime une sauvegarde, un journal ou un enregistrement (`type`, `name`) |
-| `GET /api/procedure` | texte de la procédure d'installation intégrée à la page |
-| `GET /api/langs`, `GET /lang/<fichier>` | langues disponibles et fichiers de traduction |
+| `GET /api/recorder/status`, `POST /api/recorder/start`, `/api/recorder/stop` | recorder |
+| `GET /api/recordings`, `GET /recordings/<file>` | list, download |
+| `GET /api/backups/list`, `POST /api/backups/create`, `GET /backups/<file>` | backups (see [`security.md`](security.md)) |
+| `GET /api/logs/list`, `GET /logs/<file>` | problem logs (`Log_problem_*.txt`, and the older `Log_probleme_*.txt`) |
+| `POST /api/files/delete` | deletes a backup, a log or a recording (`type`, `name`) |
+| `GET /api/procedure` | text of the installation procedure built into the page |
+| `GET /api/langs`, `GET /lang/<file>` | available languages and translation files |
 
 ## Terminal
 
-| Route | Rôle |
+| Route | Purpose |
 |---|---|
-| `GET /api/terminal/status` | `{"ok": true, "enabled": bool}` : le mot de passe est-il défini ? |
-| `POST /api/terminal` | `{"cmd", "pwd"}` → `{"ok", "output"}` ; `ok: false` avec `output` = `Terminal disabled`, `Access denied`, `Too many attempts…` ou `Timeout (15s)` |
+| `GET /api/terminal/status` | `{"ok": true, "enabled": bool}`: is the password set? |
+| `POST /api/terminal` | `{"cmd", "pwd"}` → `{"ok", "output"}`; `ok: false` with `output` = `Terminal disabled`, `Access denied`, `Too many attempts…` or `Timeout (15s)` |
 
-Voir [`securite.md`](securite.md) pour les protections et leurs limites.
+See [`security.md`](security.md) for the protections and their limits.

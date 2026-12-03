@@ -69,6 +69,25 @@ DADGAD - D A D G A D = DADGAD - Re La Re Sol La Re
 Open D - D A D F# A D = Open D - Re La Re Fa# La Re
 Half step down - Eb Ab Db Gb Bb Eb = Demi-ton plus bas - Mib Lab Réb Solb Sib Mib
 
+# Tuner notes
+E2 = Mi2
+A2 = La2
+D2 = Re2
+D3 = Re3
+G2 = Sol2
+G3 = Sol3
+B3 = Si3
+E4 = Mi4
+D4 = Re4
+A3 = La3
+F#3 = Fa#3
+Eb2 = Mib2
+Ab2 = Lab2
+Db3 = Réb3
+Gb3 = Solb3
+Bb3 = Sib3
+Eb4 = Mib4
+
 # Statistiques
 Reset = Réinitialiser
 Loading... = Chargement...

@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""RG2W - supervision du WiFi (service systemd guitarfx-wifi).
+"""RG2W - WiFi supervision (systemd service guitarfx-wifi).
 
-Réglages : /boot/firmware/wifi.txt (partition boot FAT, modifiable depuis un PC ou depuis la page web)
+Settings: /boot/firmware/wifi.txt (FAT boot partition, editable from a PC or from the web page)
 
-    SSID=MonReseau
-    PASSWORD=MonMotDePasse        (8 à 63 caractères ; vide = réseau ouvert)
-    # facultatif :
-    HIDDEN=1                      (réseau caché)
-    AP_SSID=RG2W                  (nom du point d'accès de secours)
-    AP_PASSWORD=rg2w-guitar       (8 à 63 caractères)
+    SSID=MyNetwork
+    PASSWORD=MyPassword           (8 to 63 characters; empty = open network)
+    # optional:
+    HIDDEN=1                      (hidden network)
+    AP_SSID=RG2W                  (name of the fallback access point)
+    AP_PASSWORD=rg2w-guitar       (8 to 63 characters)
 
-Ce que fait le service :
-  1. au démarrage, connecte le Pi au réseau de wifi.txt (si ce réseau est à portée) ;
-  2. à défaut, garde / reprend un réseau déjà connu de NetworkManager ;
-  3. à défaut, crée le point d'accès de secours (WPA2) pour pouvoir régler le WiFi depuis la page web ;
-  4. ensuite, surveille : réseau perdu -> nouvelle tentative ; point d'accès sans client -> retente le réseau
-     (le partage de connexion d'un téléphone peut être allumé après le Pi) ; un point d'accès utilisé n'est jamais coupé.
+What the service does:
+  1. at startup, connects the Pi to the wifi.txt network (if that network is in range);
+  2. failing that, keeps / resumes a network already known to NetworkManager;
+  3. failing that, creates the fallback access point (WPA2) so the WiFi can be set from the web page;
+  4. then watches: network lost -> new attempt; access point without clients -> retries the network
+     (a phone's hotspot may be switched on after the Pi); an access point in use is never shut down.
 
-Principes : aucun réglage n'est écrit durablement dans NetworkManager (son dossier de profils est un overlay en RAM,
-le profil golden reste la valeur sûre) ; wifi.txt est lu au démarrage du service seulement (systemctl restart
-guitarfx-wifi pour appliquer) ; le mot de passe n'est jamais écrit dans le journal.
+Principles: no setting is written permanently into NetworkManager (its profile folder is a RAM overlay,
+the golden profile stays the safe value); wifi.txt is only read when the service starts (systemctl restart
+guitarfx-wifi to apply); the password is never written to the log.
 """
 import os
 import re
@@ -32,22 +32,22 @@ import traceback
 
 WIFI_FILE = '/boot/firmware/wifi.txt'
 IFACE = 'wlan0'
-PROFILE = 'rg2w-wifi'          # réseau demandé par wifi.txt
-AP_PROFILE = 'rg2w-ap'         # point d'accès de secours
+PROFILE = 'rg2w-wifi'          # network requested by wifi.txt
+AP_PROFILE = 'rg2w-ap'         # fallback access point
 DEFAULT_AP_SSID = 'RG2W'
 DEFAULT_AP_PASSWORD = 'rg2w-guitar'
 AP_ADDRESS = '192.168.4.1/24'
 
-SETTLE_S = 45                  # attente maximale de l'auto-connexion de NetworkManager au démarrage
-CHECK_S = 20                   # période de surveillance
-LOST_S = 60                    # réseau perdu depuis ce temps -> on intervient
-AP_RETRY_S = 120               # point d'accès sans client : on retente le réseau toutes les 2 minutes
+SETTLE_S = 45                  # maximum wait for NetworkManager's auto-connection at startup
+CHECK_S = 20                   # monitoring period
+LOST_S = 60                    # network lost for this long -> we step in
+AP_RETRY_S = 120               # access point without clients: retry the network every 2 minutes
 CONNECT_WAIT_S = 30
 AP_WAIT_S = 25
 
-_now = time.monotonic          # remplaçables par les tests
+_now = time.monotonic          # replaceable by the tests
 _sleep = time.sleep
-_secrets = []                  # valeurs masquées dans le journal
+_secrets = []                  # values masked in the log
 
 
 def log(msg):
@@ -59,7 +59,7 @@ KEYS = ('SSID', 'PASSWORD', 'HIDDEN', 'AP_SSID', 'AP_PASSWORD')
 
 
 def parse_config(raw):
-    """Texte de wifi.txt -> dict. Tolère BOM (Bloc-notes), fins de ligne Windows, commentaires, espaces autour des clés."""
+    """Text of wifi.txt -> dict. Tolerates BOM (Notepad), Windows line endings, comments, spaces around keys."""
     text = raw.decode('utf-8-sig', errors='replace') if isinstance(raw, bytes) else raw.lstrip('﻿')
     cfg = {k: '' for k in KEYS}
     for line in re.split(r'\r\n|\n|\r', text):
@@ -86,15 +86,15 @@ def _psk_ok(pw):
 
 
 def target_from(cfg):
-    """Réseau demandé : {'ssid','psk','hidden'} ou None (rien demandé / réglage inutilisable)."""
+    """Requested network: {'ssid','psk','hidden'} or None (nothing requested / unusable setting)."""
     ssid, pw = cfg['SSID'], cfg['PASSWORD']
     if not ssid:
         return None
     if len(ssid.encode('utf-8')) > 32:
-        log('wifi.txt : SSID trop long (32 octets maximum), réglage ignoré')
+        log('wifi.txt: SSID too long (32 bytes maximum), setting ignored')
         return None
     if pw and not _psk_ok(pw):
-        log('wifi.txt : mot de passe invalide (8 à 63 caractères), réglage ignoré')
+        log('wifi.txt: invalid password (8 to 63 characters), setting ignored')
         return None
     return {'ssid': ssid, 'psk': pw, 'hidden': cfg['HIDDEN'].lower() in ('1', 'yes', 'true', 'oui', 'on')}
 
@@ -106,7 +106,7 @@ def ap_from(cfg):
     pw = cfg['AP_PASSWORD']
     if not _psk_ok(pw):
         if pw:
-            log('wifi.txt : AP_PASSWORD invalide (8 à 63 caractères), mot de passe par défaut utilisé')
+            log('wifi.txt: invalid AP_PASSWORD (8 to 63 characters), default password used')
         pw = DEFAULT_AP_PASSWORD
     return {'ssid': ssid, 'psk': pw}
 
@@ -120,19 +120,19 @@ def mask(text):
 
 
 def run(args, timeout=60):
-    """(code, sortie, erreur). LC_ALL=C : on analyse des textes de nmcli (états, « yes »), ils ne doivent pas être traduits."""
+    """(code, output, error). LC_ALL=C: nmcli texts are parsed (states, "yes"), they must not be translated."""
     env = dict(os.environ, LC_ALL='C', LANG='C')
     try:
         p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, env=env)
         return p.returncode, (p.stdout or '').strip(), mask((p.stderr or '').strip())
     except subprocess.TimeoutExpired:
-        return 124, '', 'délai dépassé : ' + ' '.join(args[:3])
+        return 124, '', 'timeout: ' + ' '.join(args[:3])
     except OSError as e:
         return 127, '', str(e)
 
 
 def split_terse(line):
-    """Découpe une ligne « nmcli -t -e yes » : séparateur ':' ; '\\:' et '\\\\' sont des caractères ordinaires."""
+    """Split an "nmcli -t -e yes" line: separator ':'; '\\:' and '\\\\' are ordinary characters."""
     out, cur, esc = [], '', False
     for ch in line:
         if esc:
@@ -154,7 +154,7 @@ def nm(*args, timeout=60):
 
 
 def device_state():
-    """(état, profil actif) : connected | connecting | disconnected | unavailable | unmanaged | missing | error."""
+    """(state, active profile): connected | connecting | disconnected | unavailable | unmanaged | missing | error."""
     rc, out, _ = nm('-t', '-e', 'yes', '-f', 'DEVICE,TYPE,STATE,CONNECTION', 'device', 'status', timeout=20)
     if rc != 0:
         return 'error', ''
@@ -170,19 +170,19 @@ def device_state():
 
 
 def profile_ssid(name):
-    """SSID d'un profil. « connection show » est en mode multiligne : la valeur n'est pas forcément échappée."""
+    """SSID of a profile. "connection show" is in multiline mode: the value is not necessarily escaped."""
     rc, out, _ = nm('-t', '-f', '802-11-wireless.ssid', 'connection', 'show', 'id', name, timeout=20)
     for line in out.splitlines():
         key, sep, value = line.partition(':')
         if sep and key == '802-11-wireless.ssid':
-            if re.search(r'\\[:\\]', value):          # valeur échappée (« \: » ou « \\ »)
+            if re.search(r'\\[:\\]', value):          # escaped value ("\:" or "\\")
                 value = re.sub(r'\\([:\\])', r'\1', value)
             return value
     return ''
 
 
 def client_profiles():
-    """Profils WiFi (hors point d'accès de secours) connus de NetworkManager."""
+    """WiFi profiles (other than the fallback access point) known to NetworkManager."""
     rc, out, _ = nm('-t', '-e', 'yes', '-f', 'NAME,TYPE', 'connection', 'show', timeout=20)
     names = []
     for line in out.splitlines():
@@ -193,7 +193,7 @@ def client_profiles():
 
 
 def scan_ssids():
-    """Ensemble des SSID visibles, ou None si le scan est impossible."""
+    """Set of visible SSIDs, or None if scanning is impossible."""
     rc, out, _ = nm('-t', '-e', 'yes', '-f', 'SSID', 'device', 'wifi', 'list', '--rescan', 'yes', 'ifname', IFACE,
                     timeout=45)
     if rc != 0:
@@ -202,7 +202,7 @@ def scan_ssids():
 
 
 def ap_clients():
-    """Nombre d'appareils connectés au point d'accès, ou None si on ne peut pas le savoir."""
+    """Number of devices connected to the access point, or None if it cannot be known."""
     rc, out, _ = run(['iw', 'dev', IFACE, 'station', 'dump'], 15)
     if rc != 0:
         return None
@@ -228,10 +228,10 @@ class Supervisor:
         self.next_ap_retry = 0
         self.warned_no_iw = False
         self.last_status = None
-        self.quiet = False             # nouvelle tentative périodique depuis le point d'accès : pas de messages répétés
+        self.quiet = False             # periodic retry from the access point: no repeated messages
 
     def say(self, status, msg):
-        """Un message par changement d'état (le journal ne doit pas se remplir toutes les 20 s)."""
+        """One message per state change (the log must not fill up every 20 s)."""
         if status != self.last_status:
             log(msg)
             self.last_status = status
@@ -240,9 +240,9 @@ class Supervisor:
         if not self.quiet:
             log(msg)
 
-    # --- étapes élémentaires
+    # --- elementary steps
     def settle(self):
-        """Laisse NetworkManager finir son auto-connexion (le Pi Zero 2W démarre lentement)."""
+        """Let NetworkManager finish its auto-connection (the Pi Zero 2W boots slowly)."""
         deadline = _now() + SETTLE_S
         idle_since = None
         while _now() < deadline:
@@ -255,13 +255,13 @@ class Supervisor:
             elif state == 'disconnected':
                 idle_since = idle_since if idle_since is not None else _now()
                 if _now() - idle_since >= 20:
-                    return                # NetworkManager n'essaie plus rien
+                    return                # NetworkManager is no longer trying anything
             else:
                 idle_since = None
             _sleep(3)
 
     def wait_idle(self, limit=25):
-        """Si NetworkManager est en train de se connecter, lui laisse le temps de finir."""
+        """If NetworkManager is in the middle of connecting, give it time to finish."""
         deadline = _now() + limit
         state, conn = device_state()
         while state == 'connecting' and _now() < deadline:
@@ -274,14 +274,14 @@ class Supervisor:
             return True
         ssids = scan_ssids()
         if ssids is None:
-            return True                   # scan impossible : on tente quand même
+            return True                   # scan impossible: try anyway
         return self.target['ssid'] in ssids
 
     def try_target(self):
         t = self.target
-        self.info('Connexion au réseau de wifi.txt : ' + t['ssid'])
+        self.info('Connecting to the wifi.txt network: ' + t['ssid'])
         delete_profile(PROFILE)
-        # 'save no' : profil en mémoire seulement (jamais écrit sur disque, ni dans /etc/netplan ni ailleurs)
+        # 'save no': profile in memory only (never written to disk, neither in /etc/netplan nor elsewhere)
         args = ['connection', 'add', 'save', 'no', 'type', 'wifi', 'ifname', IFACE, 'con-name', PROFILE, 'ssid', t['ssid'],
                 'connection.autoconnect', 'yes', 'connection.autoconnect-priority', '10']
         if t['hidden']:
@@ -290,23 +290,23 @@ class Supervisor:
             args += ['wifi-sec.key-mgmt', 'wpa-psk', 'wifi-sec.psk', t['psk']]
         rc, _, err = nm(*args)
         if rc != 0:
-            self.info('  profil non créé : ' + (err or 'erreur inconnue'))
+            self.info('  profile not created: ' + (err or 'unknown error'))
             return False
         rc, _, err = nm('--wait', str(CONNECT_WAIT_S), 'connection', 'up', 'id', PROFILE, 'ifname', IFACE,
                         timeout=CONNECT_WAIT_S + 20)
         state, conn = device_state()
         if rc == 0 and state == 'connected' and conn == PROFILE:
-            self.info('  connecté')
+            self.info('  connected')
             return True
-        self.info('  échec : ' + (err.splitlines()[0] if err else 'réseau injoignable ou mot de passe refusé'))
-        delete_profile(PROFILE)           # un profil en échec ne doit pas gêner les autres réseaux
+        self.info('  failed: ' + (err.splitlines()[0] if err else 'network unreachable or password refused'))
+        delete_profile(PROFILE)           # a failed profile must not get in the way of the other networks
         return False
 
     def connect_any(self):
-        """Laisse NetworkManager choisir parmi les réseaux déjà connus (profil golden, etc.)."""
+        """Let NetworkManager choose among the already known networks (golden profile, etc.)."""
         if not client_profiles():
             return False
-        delete_profile(AP_PROFILE)        # « device connect » considère aussi les profils non auto : pas question de retomber sur le point d'accès
+        delete_profile(AP_PROFILE)        # "device connect" also considers non-auto profiles: we must not fall back to the access point
         nm('--wait', str(CONNECT_WAIT_S), 'device', 'connect', IFACE, timeout=CONNECT_WAIT_S + 20)
         state, conn = device_state()
         return state == 'connected' and conn != AP_PROFILE
@@ -325,41 +325,41 @@ class Supervisor:
                             timeout=AP_WAIT_S + 20)
         self.next_ap_retry = _now() + AP_RETRY_S
         if rc == 0:
-            self.say('ap', "Pas de réseau : point d'accès de secours « %s » actif (adresse %s)"
+            self.say('ap', 'No network: fallback access point "%s" active (address %s)'
                      % (a['ssid'], AP_ADDRESS.split('/')[0]))
             return True
-        self.say('ap-fail', "Point d'accès de secours impossible : " + (err.splitlines()[0] if err else 'erreur inconnue'))
+        self.say('ap-fail', 'Fallback access point impossible: ' + (err.splitlines()[0] if err else 'unknown error'))
         return False
 
-    # --- logique
+    # --- logic
     def acquire(self):
-        """Obtient une connexion : réseau de wifi.txt, sinon réseau connu, sinon point d'accès."""
+        """Obtain a connection: wifi.txt network, otherwise a known network, otherwise the access point."""
         state, conn = self.wait_idle()
         if state in ('missing', 'error', 'unmanaged'):
-            self.say('nodev', 'Interface %s indisponible (%s)' % (IFACE, state))
+            self.say('nodev', 'Interface %s unavailable (%s)' % (IFACE, state))
             return
         if state == 'unavailable':
             unblock()
             return
         if state == 'connected' and conn and conn != AP_PROFILE:
             if not self.target or profile_ssid(conn) == self.target['ssid']:
-                self.say('client:' + conn, 'Connecté : %s' % conn)
+                self.say('client:' + conn, 'Connected: %s' % conn)
                 return
-            self.info('Connecté à « %s », wifi.txt demande « %s »' % (conn, self.target['ssid']))
+            self.info('Connected to "%s", wifi.txt asks for "%s"' % (conn, self.target['ssid']))
         if self.target:
             if self.target_reachable():
                 if self.try_target():
-                    self.say('client:' + PROFILE, 'Connecté : ' + self.target['ssid'])
+                    self.say('client:' + PROFILE, 'Connected: ' + self.target['ssid'])
                     return
             else:
-                self.info('Réseau « %s » hors de portée' % self.target['ssid'])
+                self.info('Network "%s" out of range' % self.target['ssid'])
         state, conn = device_state()
         if state == 'connected' and conn and conn != AP_PROFILE:
-            self.say('client:' + conn, 'Connecté : %s (réseau déjà connu)' % conn)
+            self.say('client:' + conn, 'Connected: %s (already known network)' % conn)
             return
         if self.connect_any():
             state, conn = device_state()
-            self.say('client:' + conn, 'Connecté : %s (réseau déjà connu)' % conn)
+            self.say('client:' + conn, 'Connected: %s (already known network)' % conn)
             return
         self.start_ap()
 
@@ -367,17 +367,17 @@ class Supervisor:
         n = ap_clients()
         if n is None:
             if not self.warned_no_iw:
-                log("Commande « iw » indisponible : le point d'accès ne sera pas quitté tant que le Pi n'est pas redémarré")
+                log('Command "iw" unavailable: the access point will not be left until the Pi is rebooted')
                 self.warned_no_iw = True
             return
         if n > 0:
-            return                        # quelqu'un utilise le point d'accès : on n'y touche pas
+            return                        # someone is using the access point: leave it alone
         if not self.target and not client_profiles():
-            return                        # aucun réseau à rejoindre
+            return                        # no network to join
         delete_profile(AP_PROFILE)
         self.quiet = True
         try:
-            self.acquire()                # le journal ne reçoit que les changements d'état
+            self.acquire()                # the log only receives state changes
         finally:
             self.quiet = False
 
@@ -390,26 +390,26 @@ class Supervisor:
                     self.next_ap_retry = _now() + AP_RETRY_S
                     self.leave_ap_for_retry()
             else:
-                self.say('client:' + conn, 'Connecté : %s' % conn)
+                self.say('client:' + conn, 'Connected: %s' % conn)
         elif state == 'connecting':
             pass
         else:
             if self.lost_since is None:
                 self.lost_since = _now()
             elif _now() - self.lost_since >= LOST_S:
-                log('Pas de WiFi depuis %d s : nouvelle tentative' % (_now() - self.lost_since))
+                log('No WiFi for %d s: new attempt' % (_now() - self.lost_since))
                 self.lost_since = None
                 self.last_status = None
                 self.acquire()
 
     def start(self):
-        log('guitarfx-wifi : %s ; point d\'accès de secours « %s »' % (
-            ('réseau demandé « %s »' % self.target['ssid']) if self.target else 'aucun réseau demandé dans wifi.txt',
+        log('guitarfx-wifi: %s; fallback access point "%s"' % (
+            ('requested network "%s"' % self.target['ssid']) if self.target else 'no network requested in wifi.txt',
             self.ap['ssid']))
         unblock()
         state, conn = device_state()
-        if conn == AP_PROFILE:            # redémarrage du service pendant que le point d'accès était actif : on repart de zéro
-            log("Sortie du point d'accès (redémarrage du service)")
+        if conn == AP_PROFILE:            # service restarted while the access point was active: start from scratch
+            log('Leaving the access point (service restart)')
             delete_profile(AP_PROFILE)
         self.settle()
         self.acquire()
@@ -423,7 +423,7 @@ class Supervisor:
             _sleep(CHECK_S)
             try:
                 self.tick()
-            except Exception:             # une erreur ne doit jamais arrêter la surveillance
+            except Exception:             # an error must never stop the monitoring
                 traceback.print_exc()
                 sys.stdout.flush()
                 sys.stderr.flush()
@@ -433,7 +433,7 @@ def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     rc, _, err = run(['nmcli', '--version'], 10)
     if rc != 0:
-        log('nmcli introuvable (%s) : service inactif' % err)
+        log('nmcli not found (%s): service inactive' % err)
         while True:
             _sleep(3600)
     try:

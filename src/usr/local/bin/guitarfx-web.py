@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""RG2W - serveur web (guitarfx-web.py) : interface de réglage, API, batterie et statistiques.
+"""RG2W - web server (guitarfx-web.py): settings interface, API, battery and statistics.
 
-Port 80. Prévient guitarfx-gpio.py par SIGUSR1 quand le preset actif ou la liste
-des presets change (voir _notify_gpio) ; la guitare en retour lui notifie ses
-changements de preset par POST /api/presets/load avec origin=gpio (statistiques).
+Port 80. Notifies guitarfx-gpio.py with SIGUSR1 when the active preset or the preset list
+changes (see _notify_gpio); in return the guitar notifies it of its preset changes
+by POST /api/presets/load with origin=gpio (statistics).
 """
 import atexit
 import copy
@@ -44,11 +44,11 @@ WP_BT_CONF      = '/home/rg2w/.config/wireplumber/wireplumber.conf.d/53-bt-hfp.c
 HOME_DIR        = '/home/rg2w'
 AUDIO_DIR       = f'{HOME_DIR}/Audio Backup'
 WIFI_FILE       = '/boot/firmware/wifi.txt'
-TERMINAL_PW_FILE = '/etc/guitarfx/terminal_password'   # absent ou trop court = terminal désactivé
+TERMINAL_PW_FILE = '/etc/guitarfx/terminal_password'   # missing or too short = terminal disabled
 TERMINAL_PW_MIN  = 8
-HEADPHONE_FLAG  = '/tmp/guitarfx_headphone'       # écrit par gpio : '1' = mode casque
-SHUTDOWN_FLAG   = '/tmp/guitarfx_shutdown_web'    # lu par gpio avant l'extinction
-REC_STATE_FILE  = '/tmp/guitarfx_recording'       # pid + fichier de l'enregistrement en cours
+HEADPHONE_FLAG  = '/tmp/guitarfx_headphone'       # written by gpio: '1' = headphone mode
+SHUTDOWN_FLAG   = '/tmp/guitarfx_shutdown_web'    # read by gpio before the shutdown
+REC_STATE_FILE  = '/tmp/guitarfx_recording'       # pid + file of the recording in progress
 REC_SRC_NAME    = OUTPUT_L.split(':')[0] + '.monitor'
 DEFAULT_VOL_MIN = 25
 DEFAULT_VOL_MAX = 127
@@ -57,7 +57,7 @@ CSS_LED = {'cyan': '#00ffff', 'blue': '#1144ff', 'violet': '#cc00ff', 'red': '#f
 
 
 # ============================================================
-# UTILITAIRES
+# UTILITIES
 # ============================================================
 def _read_json(path):
     with open(path) as f:
@@ -65,7 +65,7 @@ def _read_json(path):
 
 
 def _write_json(path, data, ensure_ascii=True):
-    """Écriture atomique : un lecteur ne voit jamais un fichier à moitié écrit."""
+    """Atomic write: a reader never sees a half-written file."""
     tmp = path + '.tmp'
     with open(tmp, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=ensure_ascii)
@@ -85,7 +85,7 @@ def _body():
 
 
 def _int_param(data, key, default, lo, hi):
-    """Entier de la requête borné à [lo, hi] ; ValueError si ce n'est pas un nombre."""
+    """Request integer clamped to [lo, hi]; ValueError if it is not a number."""
     value = data.get(key, default)
     return max(lo, min(hi, int(float(value))))
 
@@ -95,7 +95,7 @@ def _fail(error, **extra):
 
 
 def _gpio_pid():
-    """PID du processus guitarfx-gpio.py (les éditeurs ou `tail` qui l'ont ouvert sont exclus)."""
+    """PID of the guitarfx-gpio.py process (editors or `tail` that have it open are excluded)."""
     try:
         out = subprocess.check_output(
             ['pgrep', '-f', r'^([^ ]*/)?python3? [^ ]*guitarfx-gpio\.py'], timeout=2).decode().split()
@@ -105,7 +105,7 @@ def _gpio_pid():
 
 
 def _notify_gpio():
-    """Prévient guitarfx-gpio.py (SIGUSR1) : liste des presets ou preset actif modifiés."""
+    """Notify guitarfx-gpio.py (SIGUSR1): preset list or active preset modified."""
     pid = _gpio_pid()
     if pid:
         try:
@@ -115,7 +115,7 @@ def _notify_gpio():
 
 
 def _preset_path(fp):
-    """Chemin absolu d'un preset existant directement dans PRESETS_DIR (nom ou chemin), sinon None."""
+    """Absolute path of a preset that exists directly in PRESETS_DIR (name or path), otherwise None."""
     if not fp or not isinstance(fp, str):
         return None
     path = os.path.realpath(fp if os.path.isabs(fp) else os.path.join(PRESETS_DIR, fp))
@@ -126,7 +126,7 @@ def _preset_path(fp):
 
 
 def _preset_files():
-    """Presets triés par 'order' puis par nom de fichier."""
+    """Presets sorted by 'order' then by file name."""
     def order(f):
         try:
             return _read_json(f).get('order', 99)
@@ -136,7 +136,7 @@ def _preset_files():
 
 
 def _preset_for_name(name):
-    """(chemin, contenu) du preset dont le champ 'name' vaut `name`, sinon (None, None)."""
+    """(path, content) of the preset whose 'name' field equals `name`, otherwise (None, None)."""
     for f in sorted(glob.glob(f'{PRESETS_DIR}/*.json')):
         try:
             d = _read_json(f)
@@ -161,15 +161,15 @@ def _set_sink_percent(pct):
 
 
 # ============================================================
-# STATISTIQUES D'USAGE
+# USAGE STATISTICS
 # ============================================================
 _stats_lock      = threading.RLock()
-_session_start   = time.monotonic()   # démarrage de ce processus
-_session_saved   = [0]                # minutes de cette session déjà ajoutées à total_min
-_session_counted = [False]            # session déjà comptée dans 'sessions'
-_preset_changes  = [0]                # changements de preset pas encore écrits dans stats.json
+_session_start   = time.monotonic()   # start of this process
+_session_saved   = [0]                # minutes of this session already added to total_min
+_session_counted = [False]            # session already counted in 'sessions'
+_preset_changes  = [0]                # preset changes not yet written to stats.json
 _preset_counts   = {}
-_hist = {'avg_power': 0.0, 'sessions': 0}   # copie en mémoire de stats.json pour l'autonomie
+_hist = {'avg_power': 0.0, 'sessions': 0}   # in-memory copy of stats.json for the runtime estimate
 
 DEFAULT_STATS = {'total_min': 0, 'sessions': 0, 'avg_power': 0.0, 'preset_counts': {},
                  'total_preset_changes': 0, 'power_history': []}
@@ -202,7 +202,7 @@ def _session_minutes():
 
 
 def _push_power(saved):
-    """Ajoute la puissance moyenne lissée à l'historique (20 dernières valeurs) et recalcule la moyenne."""
+    """Add the smoothed average power to the history (last 20 values) and recompute the average."""
     if _p_ema[0] > 0.1:
         ph = saved.get('power_history', [])
         ph.append(round(_p_ema[0], 2))
@@ -213,7 +213,7 @@ def _push_power(saved):
 
 
 def _save_stats_now():
-    """Écrit stats.json : minutes d'usage, sessions, changements de presets, puissance, SOC."""
+    """Write stats.json: minutes of use, sessions, preset changes, power, SOC."""
     with _stats_lock:
         try:
             saved = _load_stats()
@@ -221,7 +221,7 @@ def _save_stats_now():
             saved['total_min'] += max(0, session_min - _session_saved[0])
             _push_power(saved)
             if _soc[0] >= 0:
-                saved['last_soc'] = round(_soc[0], 4)   # point de départ du prochain boot
+                saved['last_soc'] = round(_soc[0], 4)   # starting point of the next boot
             if not _session_counted[0]:
                 saved['sessions'] += 1
             saved['total_preset_changes'] += _preset_changes[0]
@@ -238,7 +238,7 @@ def _save_stats_now():
 
 
 def _autosave_stats():
-    """Toutes les 5 min : SOC et puissance seulement (les compteurs d'usage restent pour l'écriture finale)."""
+    """Every 5 min: SOC and power only (the usage counters are kept for the final write)."""
     while True:
         time.sleep(300)
         with _stats_lock:
@@ -253,21 +253,21 @@ def _autosave_stats():
 
 
 # ============================================================
-# BATTERIE : comptage coulombien + recalage sur la tension
+# BATTERY: coulomb counting + re-synchronisation on the voltage
 # ============================================================
-# Pack 2S1P : deux 18650 en SÉRIE -> les tensions s'additionnent mais la capacité
-# reste celle d'une cellule. Pour un pack 2S2P, mettre CELLS_PARALLEL = 2.
+# 2S1P pack: two 18650s in SERIES -> the voltages add up but the capacity
+# stays that of one cell. For a 2S2P pack, set CELLS_PARALLEL = 2.
 CELL_MAH       = 3500
 CELLS_SERIES   = 2
 CELLS_PARALLEL = 1
-Q_TOTAL_AH     = CELL_MAH * CELLS_PARALLEL / 1000.0     # 3,5 Ah
-V_MIN          = 6.0     # tension vide (coupure BMS)
-V_MAX          = 8.2     # tension pleine (le BMS coupe la charge à 8,2 V)
-BATTERY_WH     = Q_TOTAL_AH * V_MAX * 0.75   # énergie utilisable (~21,5 Wh)
-R_INTERNAL     = 0.15    # Ω : chute de tension sous charge, compensée dans les recalages
-TICK_S         = 3       # intervalle de _track_power
-ANCHOR_JUMP    = 0.20    # écart max toléré entre le SOC sauvegardé et la tension au boot
-EMPTY_GUARD_V  = V_MIN + 0.25   # en dessous (tension compensée), la batterie est quasi vide
+Q_TOTAL_AH     = CELL_MAH * CELLS_PARALLEL / 1000.0     # 3.5 Ah
+V_MIN          = 6.0     # empty voltage (BMS cut-off)
+V_MAX          = 8.2     # full voltage (the BMS stops charging at 8.2 V)
+BATTERY_WH     = Q_TOTAL_AH * V_MAX * 0.75   # usable energy (~21.5 Wh)
+R_INTERNAL     = 0.15    # Ω: voltage drop under load, compensated in the re-synchronisations
+TICK_S         = 3       # interval of _track_power
+ANCHOR_JUMP    = 0.20    # maximum gap tolerated between the saved SOC and the voltage at boot
+EMPTY_GUARD_V  = V_MIN + 0.25   # below this (compensated voltage), the battery is nearly empty
 EMPTY_GUARD_SOC = 0.05
 
 
@@ -277,17 +277,17 @@ def _soc_from_voltage(v):
 
 def _load_soc():
     try:
-        return float(_read_json(STATS_FILE).get('last_soc', -1.0))   # -1 = inconnu
+        return float(_read_json(STATS_FILE).get('last_soc', -1.0))   # -1 = unknown
     except (OSError, ValueError, TypeError, AttributeError):
         return -1.0
 
 
-_soc             = [_load_soc()]   # état de charge 0.0-1.0
-_p_ema           = [0.0]           # puissance moyenne lissée (très lente)
-_session_pw      = [0.0, 0]        # somme et nombre des puissances de cette session
-_power_readings  = []              # (V, mA, W) des 300 dernières mesures
-_v_smooth        = [0.0]           # tension lissée (affichage)
-_pct_smooth      = [-1.0]          # % affiché, avec limiteur de vitesse (-1 = pas encore prêt)
+_soc             = [_load_soc()]   # state of charge 0.0-1.0
+_p_ema           = [0.0]           # smoothed average power (very slow)
+_session_pw      = [0.0, 0]        # sum and count of the powers of this session
+_power_readings  = []              # (V, mA, W) of the last 300 measurements
+_v_smooth        = [0.0]           # smoothed voltage (display)
+_pct_smooth      = [-1.0]          # displayed %, with a rate limiter (-1 = not ready yet)
 _soc_anchor      = {'done': False, 'force': False, 'vals': []}
 
 _boot_stats = _load_stats()
@@ -295,12 +295,12 @@ _hist.update(avg_power=_boot_stats['avg_power'], sessions=_boot_stats['sessions'
 
 
 def _update_soc(v_raw, current_ma):
-    """Un pas de TICK_S : lissage de la tension, ancrage, comptage coulombien, recalages."""
+    """One TICK_S step: voltage smoothing, anchoring, coulomb counting, re-synchronisation."""
     _v_smooth[0] = v_raw if _v_smooth[0] == 0.0 else _v_smooth[0] * 0.95 + v_raw * 0.05
 
-    # Ancrage au démarrage (ou à la demande) : la guitare a pu être rechargée éteinte,
-    # le comptage ne l'a pas vu. Moyenne des 5 premières mesures compensées de la chute
-    # de tension ; recalage si l'écart avec le SOC sauvegardé dépasse ANCHOR_JUMP.
+    # Anchoring at startup (or on request): the guitar may have been recharged while off,
+    # the counting did not see it. Average of the first 5 measurements compensated for the
+    # voltage drop; re-synchronise if the gap with the saved SOC exceeds ANCHOR_JUMP.
     if not _soc_anchor['done']:
         _soc_anchor['vals'].append(v_raw + (current_ma / 1000.0) * R_INTERNAL)
         if len(_soc_anchor['vals']) < 5:
@@ -308,18 +308,18 @@ def _update_soc(v_raw, current_ma):
         v_c = sum(_soc_anchor['vals']) / len(_soc_anchor['vals'])
         v_est = _soc_from_voltage(v_c)
         if _soc_anchor['force'] or _soc[0] < 0 or abs(v_est - _soc[0]) > ANCHOR_JUMP:
-            print(f"SOC re-ancre: sauvegarde={_soc[0]:.2f} -> tension {v_c:.2f}V = {v_est:.2f}")
+            print(f"SOC re-anchored: stored={_soc[0]:.2f} -> voltage {v_c:.2f}V = {v_est:.2f}")
             _soc[0] = v_est
-            _pct_smooth[0] = -1.0     # affichage direct, sans rampe
+            _pct_smooth[0] = -1.0     # direct display, no ramp
         _soc_anchor.update(done=True, force=False, vals=[])
 
-    # Comptage coulombien : le signe du courant gère charge (<0) et décharge (>0)
+    # Coulomb counting: the sign of the current handles charge (<0) and discharge (>0)
     _soc[0] -= (current_ma / 1000.0) * (TICK_S / 3600.0) / Q_TOTAL_AH
     _soc[0] = max(0.0, min(1.0, _soc[0]))
-    # Recalage plein : tension proche de V_MAX et quasi plus de courant de charge
+    # Full re-sync: voltage close to V_MAX and almost no charge current left
     if v_raw >= V_MAX - 0.05 and -50 < current_ma < 50:
         _soc[0] = 1.0
-    # Recalage vide : tension lissée compensée très basse -> jamais plus de 5 %
+    # Empty re-sync: smoothed compensated voltage very low -> never more than 5 %
     if _v_smooth[0] + (current_ma / 1000.0) * R_INTERNAL < EMPTY_GUARD_V:
         _soc[0] = min(_soc[0], EMPTY_GUARD_SOC)
 
@@ -327,12 +327,12 @@ def _update_soc(v_raw, current_ma):
     if _pct_smooth[0] < 0:
         _pct_smooth[0] = pct_raw
     else:
-        # limiteur de vitesse d'affichage : 0,5 % par pas de 3 s (~10 %/min)
+        # display rate limiter: 0.5 % per 3 s step (~10 %/min)
         _pct_smooth[0] += max(-0.5, min(0.5, pct_raw - _pct_smooth[0]))
 
 
 def _reset_battery():
-    """Recale le SOC sur la tension (5 prochaines mesures) et efface l'historique de consommation."""
+    """Re-synchronise the SOC on the voltage (next 5 readings) and clear the consumption history."""
     _soc_anchor.update(done=False, force=True, vals=[])
     _p_ema[0] = 0.0
     _session_pw[:] = [0.0, 0]
@@ -371,7 +371,7 @@ def _track_power():
 
 
 def _compute_autonomy(avg_power_w):
-    """Autonomie restante en minutes : SOC réel x énergie utilisable / puissance moyenne (max 15 h)."""
+    """Remaining runtime in minutes: real SOC x usable energy / average power (max 15 h)."""
     if avg_power_w < 0.1 or _soc[0] < 0:
         return 0
     return min(900, int(_soc[0] * BATTERY_WH / avg_power_w * 60))
@@ -383,18 +383,18 @@ def _recent_avg_power(n=12):
 
 
 def _historical_avg_power():
-    """Puissance moyenne pour l'autonomie : historique multi-sessions pondéré par la mesure récente."""
+    """Average power for the runtime: multi-session history weighted by the recent measurement."""
     hist = _hist['avg_power']
     cur = _recent_avg_power()
     if hist < 0.1 and cur > 0.1:
-        return round(cur, 2)            # pas encore d'historique
+        return round(cur, 2)            # no history yet
     if hist > 0.1 and cur > 0.1:
-        w_hist = min(0.9, 0.5 + max(1, _hist['sessions']) * 0.05)   # 0,5 -> 0,9 sur 8 sessions
+        w_hist = min(0.9, 0.5 + max(1, _hist['sessions']) * 0.05)   # 0.5 -> 0.9 over 8 sessions
         return round(hist * w_hist + cur * (1.0 - w_hist), 2)
     if hist > 0.1:
         return round(hist, 2)
     if _power_readings:
-        return max(2.0, round(abs(_power_readings[-1][2]), 2))   # aucune donnée : estimation minimale
+        return max(2.0, round(abs(_power_readings[-1][2]), 2))   # no data: minimal estimate
     return 2.0
 
 
@@ -404,7 +404,7 @@ def _start_background():
 
 
 # ============================================================
-# PAGE, ÉTAT, RÉSEAU
+# PAGE, STATE, NETWORK
 # ============================================================
 @app.route('/')
 def index():
@@ -442,8 +442,8 @@ def _iface_rank(iface):
 
 @app.route('/api/ip')
 def api_ip():
-    """Adresses IPv4 actuelles du Pi (elles changent d'un boot à l'autre) : `ip` est la première à essayer."""
-    found = []   # (interface, adresse)
+    """Current IPv4 addresses of the Pi (they change from one boot to the next): `ip` is the first to try."""
+    found = []   # (interface, address)
     try:
         out = subprocess.run(['ip', '-4', '-o', 'addr', 'show', 'scope', 'global'],
                              capture_output=True, text=True, timeout=2).stdout
@@ -453,7 +453,7 @@ def api_ip():
                 found.append((parts[1], parts[3].split('/')[0]))
     except (OSError, subprocess.SubprocessError):
         pass
-    if not found:                       # `ip` indisponible : adresse de la route par défaut
+    if not found:                       # `ip` unavailable: address of the default route
         try:
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
                 s.connect(('10.255.255.255', 1))
@@ -508,8 +508,8 @@ def api_presets():
 
 @app.route('/api/presets/load', methods=['POST'])
 def api_preset_load():
-    """origin=web : charge le preset. origin=gpio : la guitare l'a déjà chargé, statistiques seulement.
-    Tout autre origin (ex. reprise automatique) : charge sans compter dans les statistiques."""
+    """origin=web: load the preset. origin=gpio: the guitar has already loaded it, statistics only.
+    Any other origin (e.g. automatic resume): load without counting in the statistics."""
     data = _body()
     path = _preset_path(data.get('file'))
     if not path:
@@ -522,7 +522,7 @@ def api_preset_load():
         if origin == 'gpio':
             return jsonify({'ok': True})
         load_preset_to_chain(path)
-        _notify_gpio()          # resynchronise l'index du bouton RGB, la LED et le volume
+        _notify_gpio()          # resynchronises the RGB button index, the LED and the volume
     except Exception as e:
         return _fail(e)
     return jsonify({'ok': True})
@@ -540,11 +540,11 @@ def api_preset_color():
         if data.get('hex'):
             d['led_color_hex'] = data['hex']
         else:
-            d.pop('led_color_hex', None)    # sinon l'ancienne couleur personnalisée l'emporterait
+            d.pop('led_color_hex', None)    # otherwise the old custom colour would win
         _write_json(path, d)
     except Exception as e:
         return _fail(e)
-    return jsonify({'ok': True})        # gpio relit la couleur tout seul (fichier modifié)
+    return jsonify({'ok': True})        # gpio re-reads the colour on its own (file modified)
 
 
 @app.route('/api/presets/move', methods=['POST'])
@@ -559,7 +559,7 @@ def api_preset_move():
         ni = idx - 1 if data.get('direction') == 'up' else idx + 1
         if 0 <= ni < len(files):
             files[idx], files[ni] = files[ni], files[idx]
-            for i, f in enumerate(files):       # renumérote : pas de doublon ni de trou possible
+            for i, f in enumerate(files):       # renumber: no duplicate or gap possible
                 d = _read_json(f)
                 if d.get('order') != i:
                     d['order'] = i
@@ -613,7 +613,7 @@ def api_presets_rename():
         d['name'] = new_name
         _write_json(path, d)
         s = get_state()
-        if s.get('preset_name') == old_name:    # le preset actif suit son nouveau nom
+        if s.get('preset_name') == old_name:    # the active preset follows its new name
             s['preset_name'] = new_name
             save_state()
         _notify_gpio()
@@ -623,7 +623,7 @@ def api_presets_rename():
 
 
 def _clean_plugins(chain):
-    """Plugins de la chaîne sous la forme enregistrée dans un preset."""
+    """Plugins of the chain in the form saved in a preset."""
     plugins = []
     for p in chain:
         pc = dict(p)
@@ -646,7 +646,7 @@ def api_presets_create():
         if os.path.exists(path) or _name_taken(name):
             return _fail('Preset already exists')
         s = get_state()
-        plugins = _clean_plugins(s.get('chain', []))   # la chaîne actuelle sert de base
+        plugins = _clean_plugins(s.get('chain', []))   # the current chain is used as the base
         for pc in plugins:
             pc['param_values'] = pc['params']
             pc['patch_files'] = {}
@@ -679,7 +679,7 @@ def api_preset_delete():
 
 @app.route('/api/preset/save', methods=['POST'])
 def api_preset_save():
-    """Enregistre la chaîne actuelle (et les réglages envoyés) dans le preset de ce nom."""
+    """Save the current chain (and the settings sent) into the preset of that name."""
     data = _body()
     name = data.get('name', '')
     if not name:
@@ -699,13 +699,13 @@ def api_preset_save():
 
 
 def _replace_presets(src_dir, dst_dir, empty_msg):
-    """Remplace les *.json de dst_dir par ceux de src_dir ; sans rien toucher si src_dir est vide."""
+    """Replace the *.json files of dst_dir with those of src_dir; touch nothing if src_dir is empty."""
     src = sorted(glob.glob(f'{src_dir}/*.json'))
     if not src:
         raise ValueError(empty_msg)
     os.makedirs(dst_dir, exist_ok=True)
     staged = []
-    for f in src:                       # copie d'abord, pour ne jamais rester sans preset
+    for f in src:                       # copy first, so as never to be left without a preset
         dst = os.path.join(dst_dir, os.path.basename(f))
         shutil.copy2(f, dst + '.new')
         staged.append(dst)
@@ -755,7 +755,7 @@ def api_presets_factory_reset():
 
 @app.route('/api/presets/reset', methods=['POST'])
 def api_presets_reset():
-    """Supprime tous les presets personnalisés (custom_*)."""
+    """Delete all custom presets (custom_*)."""
     try:
         for f in glob.glob(f'{PRESETS_DIR}/custom_*.json'):
             os.remove(f)
@@ -766,7 +766,7 @@ def api_presets_reset():
 
 
 # ============================================================
-# CHAÎNE D'EFFETS
+# EFFECTS CHAIN
 # ============================================================
 @app.route('/api/plugin/bypass', methods=['POST'])
 def api_plugin_bypass():
@@ -785,7 +785,7 @@ def api_chain_add():
     try:
         if uri:
             add_plugin(uri)
-    except Exception as e:      # ex. plus d'instance libre (20 plugins max)
+    except Exception as e:      # e.g. no free instance left (20 plugins max)
         return _fail(e, state=get_state())
     return jsonify({'ok': True, 'state': get_state()})
 
@@ -838,9 +838,9 @@ def api_plugins_ui_save():
 
 
 # ============================================================
-# SYSTÈME, BATTERIE, STATISTIQUES
+# SYSTEM, BATTERY, STATISTICS
 # ============================================================
-_cpu_last = [None]   # (idle, total) de la dernière lecture
+_cpu_last = [None]   # (idle, total) of the last reading
 
 
 @app.route('/api/cpu')
@@ -920,11 +920,11 @@ def api_stats_save():
 
 @app.route('/api/stats/reset', methods=['POST'])
 def api_stats_reset():
-    """Remet les statistiques d'usage à zéro (le SOC de la batterie est conservé)."""
+    """Reset the usage statistics to zero (the battery SOC is kept)."""
     with _stats_lock:
         _preset_changes[0] = 0
         _preset_counts.clear()
-        _session_saved[0] = _session_minutes()    # la session en cours repart de 0
+        _session_saved[0] = _session_minutes()    # the current session starts again from 0
         _session_counted[0] = True
         fresh = copy.deepcopy(DEFAULT_STATS)
         fresh['sessions'] = 1
@@ -938,7 +938,7 @@ def api_stats_reset():
 
 
 # ============================================================
-# ACCORDEUR WEB
+# WEB TUNER
 # ============================================================
 _tuner_active = False
 _tuner_freq   = 0.0
@@ -987,7 +987,7 @@ def _tuner_worker():
 
 
 def _bypass_effects_web():
-    """Vide mod-host et relie directement l'entrée guitare à la sortie."""
+    """Empty mod-host and connect the guitar input straight to the output."""
     try:
         sess = ModHostSession()
         sess.connect()
@@ -1042,7 +1042,7 @@ def api_tuner():
 
 
 # ============================================================
-# RÉGLAGES
+# SETTINGS
 # ============================================================
 @app.route('/api/settings/bt_sound_vol', methods=['POST'])
 def api_settings_bt_sound_vol():
@@ -1063,7 +1063,7 @@ def api_settings_bt_sound_vol_get():
 
 @app.route('/api/settings/bt_gain', methods=['POST'])
 def api_settings_bt_gain():
-    """Gain du flux Bluetooth entrant ; guitarfx-bt-notify.sh le réapplique chaque seconde."""
+    """Gain of the incoming Bluetooth stream; guitarfx-bt-notify.sh re-applies it every second."""
     try:
         gain = max(1.0, min(3.0, float(_body().get('gain', 1.5))))
         with open(f'{SHARE_DIR}/bt_gain.txt', 'w') as f:
@@ -1099,8 +1099,8 @@ def api_settings_defvol_get():
 
 
 def _save_sink_level(filename, pct, apply_in_headphone_mode):
-    """Enregistre un niveau de sink ; il n'est appliqué tout de suite que s'il correspond au mode en cours
-    (haut-parleurs, ou casque quand le potard push-pull est tiré)."""
+    """Save a sink level; it is only applied right away if it matches the current mode
+    (speakers, or headphones when the push-pull pot is pulled)."""
     with open(f'{SHARE_DIR}/{filename}', 'w') as f:
         f.write(str(pct))
     if _headphone_mode() == apply_in_headphone_mode:
@@ -1153,10 +1153,10 @@ def api_bt_buffer():
                     break
         with open(WP_BT_CONF, 'w') as f:
             f.writelines(lines)
-        # mod-host reste connecté au vrai serveur PipeWire (qui ne redémarre jamais) :
-        # seul wireplumber redémarre. Ses ports matériels sont recréés, donc seuls les
-        # liens entrée/sortie sautent -> une reconnexion légère suffit, sans recharger
-        # le moindre plugin.
+        # mod-host stays connected to the real PipeWire server (which never restarts):
+        # only wireplumber restarts. Its hardware ports are recreated, so only the
+        # input/output links drop -> a light reconnection is enough, without reloading
+        # a single plugin.
         subprocess.run(['systemctl', '--user', 'restart', 'wireplumber'], timeout=5)
         time.sleep(1)
         reconnect_io_only()
@@ -1179,7 +1179,7 @@ def api_bt_buffer_get():
 
 @app.route('/api/settings/quantum', methods=['POST'])
 def api_settings_quantum():
-    """Taille de buffer PipeWire : appliquée tout de suite et reportée dans le script de démarrage."""
+    """PipeWire buffer size: applied right away and carried over into the startup script."""
     try:
         val = _int_param(_body(), 'value', 256, 32, 4096)
         subprocess.run(['pw-metadata', '-n', 'settings', '0', 'clock.force-quantum', str(val)],
@@ -1188,7 +1188,7 @@ def api_settings_quantum():
             script = f.read()
         new_script = re.sub(r'clock\.force-quantum \d+', f'clock.force-quantum {val}', script)
         if new_script != script:
-            with open(START_SCRIPT, 'w') as f:      # sur place : /usr/local/bin n'est pas modifiable
+            with open(START_SCRIPT, 'w') as f:      # in place: /usr/local/bin is not modifiable
                 f.write(new_script)
         return jsonify({'ok': True})
     except (OSError, ValueError, subprocess.SubprocessError) as e:
@@ -1242,7 +1242,7 @@ def api_bt_sound():
 
 
 def _wifi_lines():
-    """Lignes de wifi.txt (BOM et fins de ligne Windows tolérés) ; [] si le fichier est absent."""
+    """Lines of wifi.txt (BOM and Windows line endings tolerated); [] if the file is missing."""
     try:
         with open(WIFI_FILE, encoding='utf-8-sig', errors='replace') as f:
             return re.split(r'\r\n|\n|\r', f.read())
@@ -1251,7 +1251,7 @@ def _wifi_lines():
 
 
 def _wifi_setting(line):
-    """('CLE', 'valeur') pour une ligne CLE=valeur de wifi.txt, sinon None (commentaire, ligne vide)."""
+    """('KEY', 'value') for a KEY=value line of wifi.txt, otherwise None (comment, blank line)."""
     s = line.lstrip()
     if not s or s.startswith('#') or '=' not in s:
         return None
@@ -1261,7 +1261,7 @@ def _wifi_setting(line):
 
 @app.route('/api/wifi/config')
 def api_wifi_config():
-    """Réseau configuré. Le mot de passe n'est jamais renvoyé à la page (seulement : y en a-t-il un ?)."""
+    """Configured network. The password is never sent back to the page (only: is there one?)."""
     values = {}
     for line in _wifi_lines():
         kv = _wifi_setting(line)
@@ -1272,7 +1272,7 @@ def api_wifi_config():
 
 @app.route('/api/wifi/save', methods=['POST'])
 def api_wifi_save():
-    """Enregistre SSID / PASSWORD. Sans clé « password » le mot de passe actuel est conservé (réseau inchangé)."""
+    """Save SSID / PASSWORD. Without a "password" key the current password is kept (network unchanged)."""
     data = _body()
     ssid = str(data.get('ssid', '')).strip()
     current = {}
@@ -1284,7 +1284,7 @@ def api_wifi_save():
         return _fail('SSID required')
     if data.get('password') is None:
         if ssid != current.get('SSID', '').strip():
-            return _fail('Password required')       # un autre réseau : l'ancien mot de passe ne lui correspond pas
+            return _fail('Password required')       # another network: the old password does not belong to it
         password = current.get('PASSWORD', '')
     else:
         password = str(data['password'])
@@ -1294,7 +1294,7 @@ def api_wifi_save():
         return _fail('SSID too long')
     if password and not (8 <= len(password) <= 63 or re.fullmatch(r'[0-9a-fA-F]{64}', password)):
         return _fail('Password must be 8 to 63 characters')
-    # SSID / PASSWORD sont remplacés ; commentaires et autres réglages (HIDDEN, AP_SSID, AP_PASSWORD) sont conservés
+    # SSID / PASSWORD are replaced; comments and the other settings (HIDDEN, AP_SSID, AP_PASSWORD) are kept
     others = [line for line in _wifi_lines() if (_wifi_setting(line) or ('', ''))[0] not in ('SSID', 'PASSWORD')]
     while others and not others[-1].strip():
         others.pop()
@@ -1309,26 +1309,26 @@ def api_wifi_save():
 
 @app.route('/api/wifi/apply', methods=['POST'])
 def api_wifi_apply():
-    """Applique wifi.txt tout de suite : le service WiFi relit le fichier ; le Pi peut changer de réseau (la page perd alors la connexion)."""
+    """Apply wifi.txt right away: the WiFi service re-reads the file; the Pi may change network (the page then loses its connection)."""
     def do_apply():
-        time.sleep(2)             # laisse la réponse partir avant que le réseau change
+        time.sleep(2)             # let the response go out before the network changes
         subprocess.Popen(['sudo', 'systemctl', 'restart', 'guitarfx-wifi'])
     threading.Thread(target=do_apply, daemon=True).start()
     return jsonify({'ok': True})
 
 
 # ============================================================
-# ENREGISTREMENTS (ffmpeg sur la sortie audio) - partagé avec le potard push-pull de la guitare
+# RECORDINGS (ffmpeg on the audio output) - shared with the guitar's push-pull pot
 # ============================================================
 _rec_lock     = threading.Lock()
-_rec_web_proc = [None]    # processus lancé d'ici (pour l'attendre et éviter un zombie)
+_rec_web_proc = [None]    # process started from here (to wait for it and avoid a zombie)
 
 
 def _pid_is_ffmpeg(pid):
     try:
         with open(f'/proc/{pid}/stat') as f:
             if f.read().rsplit(')', 1)[1].split()[0] == 'Z':
-                return False        # terminé mais pas encore récupéré
+                return False        # finished but not yet reaped
         with open(f'/proc/{pid}/cmdline', 'rb') as f:
             return b'ffmpeg' in f.read()
     except (OSError, IndexError):
@@ -1336,7 +1336,7 @@ def _pid_is_ffmpeg(pid):
 
 
 def _rec_current():
-    """{'pid', 'file', 'since'} de l'enregistrement en cours (lancé d'ici ou depuis la guitare), sinon None."""
+    """{'pid', 'file', 'since'} of the recording in progress (started from here or from the guitar), otherwise None."""
     p = _rec_web_proc[0]
     if p is not None and p.poll() is not None:
         _rec_web_proc[0] = None
@@ -1349,7 +1349,7 @@ def _rec_current():
         return None
     if not _pid_is_ffmpeg(pid):
         try:
-            os.remove(REC_STATE_FILE)       # fichier d'état périmé
+            os.remove(REC_STATE_FILE)       # stale state file
         except OSError:
             pass
         return None
@@ -1398,14 +1398,14 @@ def api_recorder_stop():
             return jsonify({'ok': True, 'recording': False})
         pid, proc = cur['pid'], _rec_web_proc[0]
         try:
-            # SIGINT : ffmpeg termine proprement le fichier WAV (vide le limiteur)
+            # SIGINT: ffmpeg finishes the WAV file cleanly (empties the limiter)
             os.kill(pid, signal.SIGINT)
             deadline = time.time() + 15
             while time.time() < deadline and _pid_is_ffmpeg(pid):
                 if proc is not None and proc.pid == pid:
-                    proc.poll()         # récupère le processus terminé
+                    proc.poll()         # reap the finished process
                 time.sleep(0.1)
-            if _pid_is_ffmpeg(pid):     # n'a pas répondu : on garantit l'arrêt
+            if _pid_is_ffmpeg(pid):     # did not answer: make sure it stops
                 os.kill(pid, signal.SIGKILL)
         except OSError:
             pass
@@ -1438,7 +1438,7 @@ def api_recordings():
                 with wave.open(f, 'r') as wf:
                     dur_sec = int(wf.getnframes() / wf.getframerate())
             except (wave.Error, EOFError, OSError, ZeroDivisionError):
-                dur_sec = max(0, (size - 44) // 176400)     # stéréo 44,1 kHz 16 bits
+                dur_sec = max(0, (size - 44) // 176400)     # stereo 44.1 kHz 16 bit
             dur_str = f"{dur_sec // 60}m{dur_sec % 60:02d}s" if dur_sec >= 60 else f"{dur_sec}s"
         files.append({'name': name, 'size': size, 'date': date_str, 'duration': dur_str})
     return jsonify({'files': files, 'ok': True})
@@ -1452,10 +1452,10 @@ def recording_download(filename):
 
 
 # ============================================================
-# SAUVEGARDES, JOURNAUX, FICHIERS
+# BACKUPS, LOGS, FILES
 # ============================================================
 BACKUP_PATTERNS = ('Backup_*.tar.gz', 'guitarfx-backup-*.tar.gz')
-LOG_PATTERNS    = ('Log_probleme_*.txt',)
+LOG_PATTERNS    = ('Log_problem_*.txt', 'Log_probleme_*.txt')   # the second is the name used by earlier versions
 
 
 def _list_home(patterns):
@@ -1587,12 +1587,12 @@ def favicon():
 
 
 _term_lock = threading.Lock()
-_term_fails = {'count': 0, 'locked_until': 0.0}     # 5 erreurs de suite = 60 s de pause
+_term_fails = {'count': 0, 'locked_until': 0.0}     # 5 errors in a row = 60 s pause
 
 
 def _terminal_password():
-    """Mot de passe du terminal, relu à chaque requête (inutile de redémarrer après l'avoir changé).
-    None = terminal désactivé : fichier absent, illisible ou de moins de TERMINAL_PW_MIN caractères."""
+    """Terminal password, re-read on every request (no need to restart after changing it).
+    None = terminal disabled: file missing, unreadable or shorter than TERMINAL_PW_MIN characters."""
     try:
         with open(TERMINAL_PW_FILE, encoding='utf-8') as f:
             password = f.read().strip()
@@ -1622,7 +1622,7 @@ def api_terminal():
                 _term_fails['count'] += 1
                 if _term_fails['count'] >= 5:
                     _term_fails.update(count=0, locked_until=time.time() + 60)
-            time.sleep(1)           # ralentit les essais en rafale
+            time.sleep(1)           # slows down bursts of attempts
             return jsonify({'ok': False, 'output': 'Access denied'})
         with _term_lock:
             _term_fails['count'] = 0
@@ -1656,7 +1656,7 @@ def api_shutdown():
     def do_shutdown():
         _save_stats_now()
         pid = _gpio_pid()
-        if pid:     # la guitare coupe les amplis et clignote en rouge
+        if pid:     # the guitar mutes the amplifiers and blinks red
             try:
                 with open(SHUTDOWN_FLAG, 'w') as f:
                     f.write('1')
@@ -1673,8 +1673,8 @@ atexit.register(_save_stats_now)
 
 
 if __name__ == '__main__':
-    # SIGTERM (arrêt/redémarrage du service) : sortie normale pour que atexit
-    # écrive les statistiques (par défaut le processus serait tué sans rien sauver)
+    # SIGTERM (service stop/restart): normal exit so that atexit
+    # writes the statistics (by default the process would be killed without saving anything)
     signal.signal(signal.SIGTERM, lambda signum, frame: sys.exit(0))
     _start_background()
     os.makedirs(WEB_DIR, exist_ok=True)

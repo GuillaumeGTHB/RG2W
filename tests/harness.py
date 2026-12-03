@@ -14,13 +14,13 @@ class Checker:
             self.ok += 1
         else:
             self.fail += 1
-            print('  ECHEC : %s' % msg)
+            print('  FAIL: %s' % msg)
         return bool(cond)
 
     def eq(self, got, want, msg):
         good = got == want
         if not good:
-            print('  ECHEC : %s\n    obtenu  : %r\n    attendu : %r' % (msg, got, want))
+            print('  FAIL: %s\n    got      : %r\n    expected : %r' % (msg, got, want))
             self.fail += 1
         else:
             self.ok += 1
@@ -29,7 +29,7 @@ class Checker:
     def contains(self, text, part, msg):
         good = part in text
         if not good:
-            print('  ECHEC : %s\n    « %s » absent de : %r' % (msg, part, text[-400:]))
+            print('  FAIL: %s\n    "%s" not found in: %r' % (msg, part, text[-400:]))
             self.fail += 1
         else:
             self.ok += 1
@@ -38,7 +38,7 @@ class Checker:
     def lacks(self, text, part, msg):
         good = part not in text
         if not good:
-            print('  ECHEC : %s\n    « %s » ne devrait pas être présent' % (msg, part))
+            print('  FAIL: %s\n    "%s" should not be present' % (msg, part))
             self.fail += 1
         else:
             self.ok += 1
@@ -50,7 +50,7 @@ class Checker:
             fn(self)
         except Exception:                       # noqa: BLE001  (report, keep going)
             self.fail += 1
-            print('  EXCEPTION dans %s :' % getattr(fn, '__name__', fn))
+            print('  EXCEPTION in %s:' % getattr(fn, '__name__', fn))
             traceback.print_exc()
 
     def done(self):

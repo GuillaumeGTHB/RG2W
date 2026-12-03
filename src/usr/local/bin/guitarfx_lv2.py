@@ -198,7 +198,7 @@ def get_plugin_info(uri):
         }
 
 def build_cache():
-    print("Construction du cache...")
+    print("Building the cache...")
     cache = {'categories': {}, 'plugins': {}}
     seen = set()
     for cat, uris in PLUGIN_CATEGORIES.items():

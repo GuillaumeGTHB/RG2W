@@ -27,7 +27,7 @@ run_suite() {                                   # run_suite <name> <command...>
     local line
     line="$(printf '%s\n' "$out" | grep -E '^CHECKS [0-9]+ [0-9]+$' | tail -n 1)"
     if [ -z "$line" ]; then
-        failed_suites+=("$name (pas de résultat, code $rc)")
+        failed_suites+=("$name (no result, code $rc)")
         return
     fi
     set -- $line
@@ -36,7 +36,7 @@ run_suite() {                                   # run_suite <name> <command...>
     if [ "$rc" -ne 0 ] || [ "$3" -ne 0 ]; then
         failed_suites+=("$name")
     fi
-    if printf '%s\n' "$out" | grep -q '^IGNORÉ'; then
+    if printf '%s\n' "$out" | grep -q '^SKIPPED'; then
         skipped+=("$name")
     fi
 }
@@ -45,26 +45,26 @@ if command -v ruff >/dev/null 2>&1; then
     printf '=== ruff ===\n'
     if ruff check --no-cache .; then :; else failed_suites+=("ruff"); fi
 else
-    printf '=== ruff : non installé, vérification de style ignorée ===\n'
+    printf '=== ruff: not installed, style check skipped ===\n'
     skipped+=("ruff")
 fi
 
-run_suite "contenu, données, traductions"    python3 -I tests/test_content.py
-run_suite "déploiement"           python3 -I tests/test_deploy.py
-run_suite "serveur web"           python3 -I tests/test_web.py
+run_suite "content, data, translations"    python3 -I tests/test_content.py
+run_suite "deployment"           python3 -I tests/test_deploy.py
+run_suite "web server"           python3 -I tests/test_web.py
 run_suite "WiFi"                  python3 -I tests/test_wifi.py
 if [ "$quick" -eq 0 ]; then
-    run_suite "GPIO (bouton, encodeur, potard)"  python3 -I tests/test_gpio.py
-    run_suite "page dans un navigateur"          python3 -I tests/test_ui.py
+    run_suite "GPIO (button, encoder, pot)"    python3 -I tests/test_gpio.py
+    run_suite "page in a browser"                python3 -I tests/test_ui.py
 else
-    skipped+=("GPIO" "navigateur")
+    skipped+=("GPIO" "browser")
 fi
 
-printf '\n==================== RÉSUMÉ ====================\n'
-printf 'vérifications réussies : %d\nvérifications en échec  : %d\n' "$total_ok" "$total_fail"
-[ "${#skipped[@]}" -gt 0 ] && printf 'ignoré                  : %s\n' "${skipped[*]}"
+printf '\n==================== SUMMARY ====================\n'
+printf 'checks passed : %d\nchecks failed : %d\n' "$total_ok" "$total_fail"
+[ "${#skipped[@]}" -gt 0 ] && printf 'skipped       : %s\n' "${skipped[*]}"
 if [ "${#failed_suites[@]}" -gt 0 ]; then
-    printf 'SUITES EN ÉCHEC         : %s\n' "${failed_suites[*]}"
+    printf 'FAILED SUITES : %s\n' "${failed_suites[*]}"
     exit 1
 fi
-printf 'TOUT EST VERT\n'
+printf 'ALL GREEN\n'

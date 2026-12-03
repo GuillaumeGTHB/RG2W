@@ -29,7 +29,7 @@ def jack_connect_ports(connections):
     return ok
 
 def _wait_modhost_free(timeout=20):
-    """Attendre que mod-host soit libre"""
+    """Wait for mod-host to be free"""
     for _ in range(timeout * 10):
         try:
             with socket.create_connection(('localhost', 5555), timeout=1) as s:
@@ -75,14 +75,14 @@ def save_state():
         os.replace(tmp, STATE_FILE)
 
 def _disconnect_audio_links():
-    """Supprime tous les liens PipeWire qui touchent l'entrée iRig ou un plugin effect_."""
+    """Remove every PipeWire link touching the iRig input or an effect_ plugin."""
     irig_name = INPUT_SOURCE.split(':')[0]
     r2 = subprocess.run(['pw-link', '-l', '-I'], capture_output=True, text=True)
     current_src_id = None
     current_src_name = None
     for line in r2.stdout.split('\n'):
         if '|->' in line:
-            # Ligne destination : " ID   |->   DST_ID dst_name"
+            # Destination line: " ID   |->   DST_ID dst_name"
             if current_src_id is None:
                 continue
             tokens = line.split()
@@ -96,7 +96,7 @@ def _disconnect_audio_links():
                     or irig_name in current_src_name):
                 subprocess.run(['pw-link', '-d', current_src_id, dst_id], capture_output=True)
         elif '|<-' not in line:
-            # Ligne source : "  ID name:port"
+            # Source line: "  ID name:port"
             tokens = line.split()
             if len(tokens) >= 2 and tokens[0].isdigit():
                 current_src_id = tokens[0]
@@ -104,7 +104,7 @@ def _disconnect_audio_links():
 
 
 def _active_connections(active):
-    """Liens PipeWire d'une chaîne de plugins actifs : iRig -> plugins -> sorties L et R."""
+    """PipeWire links for a chain of active plugins: iRig -> plugins -> outputs L and R."""
     first = active[0]
     last = active[-1]
     connections = [(INPUT_SOURCE, f"effect_{first['instance']}:{first['audio_in']}")]
@@ -121,11 +121,11 @@ def _enabled(chain):
 
 
 def reconnect_io_only():
-    # Reconnecte uniquement l'entree guitare et les sorties haut-parleurs
-    # aux plugins existants deja charges dans mod-host, sans rien recharger.
-    # Utile apres un redemarrage de wireplumber, qui recree les ports
-    # materiels (donc invalide les liens vers eux) sans jamais toucher
-    # a mod-host ni a ses plugins deja en memoire.
+    # Reconnects only the guitar input and the speaker outputs
+    # to the plugins already loaded in mod-host, without reloading anything.
+    # Useful after a wireplumber restart, which recreates the hardware
+    # ports (and so invalidates the links to them) without ever touching
+    # mod-host or its plugins already in memory.
     state = get_state()
     chain = state['chain']
     active = _enabled(chain)
@@ -136,9 +136,9 @@ def reconnect_io_only():
     in_port = 'effect_' + str(first['instance']) + ':' + first['audio_in']
     out_port = 'effect_' + str(last['instance']) + ':' + last['audio_out_l']
     hw_out_name = OUTPUT_L.split(':')[0]
-    # Attendre activement que wireplumber ait fini de recreer le port de
-    # sortie materiel (jusqu'a 8s), au lieu d'un delai fixe qui peut etre
-    # trop court selon la charge du systeme
+    # Actively wait for wireplumber to finish recreating the hardware
+    # output port (up to 8 s), instead of a fixed delay that may be
+    # too short depending on the system load
     for _ in range(40):
         r = subprocess.run(['pw-link', '-o'], capture_output=True, text=True)
         if hw_out_name in r.stdout:
@@ -150,10 +150,10 @@ def reconnect_io_only():
         (out_port, OUTPUT_R),
     ]
     jack_connect_ports(connections)
-    # Reappliquer le volume materiel : la recreation du peripherique ALSA par
-    # wireplumber remet parfois le mixeur "Headphone" a zero/muet, independamment
-    # de nos liens logiciels (deja corrects a ce stade) -> sans cela, le son
-    # reste coupe jusqu'a ce que l'utilisateur touche lui-meme l'encodeur.
+    # Re-apply the hardware volume: wireplumber recreating the ALSA device
+    # sometimes sets the "Headphone" mixer back to zero/muted, regardless
+    # of our software links (already correct at this point) -> without this, the sound
+    # stays muted until the user touches the encoder themselves.
     try:
         with open('/usr/local/share/guitarfx/current_volume.txt') as f:
             vol = int(f.read().strip())
@@ -164,25 +164,25 @@ def reconnect_io_only():
     return True
 
 def apply_chain():
-    """Recharge toute la chaîne : vide mod-host, recharge les plugins actifs, reconnecte.
-    Une chaîne vide (ou sans plugin actif) ne laisse aucun son : plus aucun ancien plugin ne reste chargé."""
+    """Reload the whole chain: empty mod-host, reload the active plugins, reconnect.
+    An empty chain (or one without an active plugin) leaves no sound: no old plugin stays loaded."""
     state = get_state()
     chain = state["chain"]
     if not ensure_modhost():
         return False
-    # Attendre que mod-host soit libre
+    # Wait for mod-host to be free
     _wait_modhost_free(timeout=20)
 
     _disconnect_audio_links()
 
-    # Supprimer les anciens plugins
+    # Remove the old plugins
     sess = ModHostSession()
     sess.connect()
     for i in range(20):
         sess.cmd(f"remove {i}")
     sess.close()
 
-    # Attendre que PipeWire retire les anciens ports (max 3s)
+    # Wait for PipeWire to remove the old ports (max 3 s)
     for _ in range(30):
         r = subprocess.run(['pw-link', '-l'], capture_output=True, text=True)
         if 'effect_' not in r.stdout:
@@ -190,7 +190,7 @@ def apply_chain():
         time.sleep(0.1)
     time.sleep(0.3)
 
-    # Charger uniquement les plugins actifs dans mod-host
+    # Load only the active plugins into mod-host
     active = _enabled(chain)
 
     sess2 = ModHostSession()
@@ -205,14 +205,14 @@ def apply_chain():
     sess2.close()
     time.sleep(1.0)
 
-    # Aucun plugin actif -> pas de connexion, pas de son
+    # No active plugin -> no connection, no sound
     if not active:
         return True
     jack_connect_ports(_active_connections(active))
     return True
 
 def _reconnect_active(chain):
-    """Recalcule uniquement les connexions PipeWire selon les plugins actifs."""
+    """Recompute only the PipeWire connections according to the active plugins."""
     _disconnect_audio_links()
     time.sleep(0.3)
     active = _enabled(chain)
@@ -222,7 +222,7 @@ def _reconnect_active(chain):
     return True
 
 def toggle_plugin(index, enabled):
-    """Active ou désactive un plugin sans recharger toute la chaîne."""
+    """Enable or disable a plugin without reloading the whole chain."""
     state = get_state()
     chain = state['chain']
     if not (0 <= index < len(chain)):
@@ -233,18 +233,18 @@ def toggle_plugin(index, enabled):
 
     inst = plugin['instance']
     if enabled:
-        # Rajouter le plugin dans mod-host avec ses paramètres
+        # Add the plugin back into mod-host with its parameters
         send_cmd(f"add {plugin['uri']} {inst}")
         time.sleep(0.3)
         for sym, val in plugin.get('param_values', {}).items():
             send_cmd(f"param_set {inst} {sym} {val}")
         time.sleep(0.1)
     else:
-        # Retirer le plugin de mod-host
+        # Remove the plugin from mod-host
         send_cmd(f"remove {inst}")
         time.sleep(0.3)
 
-    # Recalculer uniquement les connexions PipeWire
+    # Recompute only the PipeWire connections
     _reconnect_active(chain)
     return True
 

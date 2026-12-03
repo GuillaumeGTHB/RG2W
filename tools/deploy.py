@@ -153,7 +153,7 @@ def ensure_config_lines(text, wanted):
         if want.startswith('dtoverlay=dwc2'):
             other = [p for p in present if p.startswith('dtoverlay=dwc2')]
             if other:
-                warnings.append('config.txt contient déjà « %s » : « %s » non ajouté' % (other[0], want))
+                warnings.append('config.txt already contains "%s": "%s" not added' % (other[0], want))
                 continue
         todo.append(want)
         added.append(want)
@@ -167,7 +167,7 @@ def ensure_config_lines(text, wanted):
                 drop.add(i)
             seen.add(s)
     if drop:
-        warnings.append('config.txt : %d ligne(s) en double supprimée(s)' % len(drop))
+        warnings.append('config.txt: %d duplicate line(s) removed' % len(drop))
         lines = [ln for i, ln in enumerate(lines) if i not in drop]
 
     if todo:
@@ -202,7 +202,7 @@ def ensure_cmdline_tokens(text, wanted):
     tokens = text.split()
     added, warnings = [], []
     if any(t.startswith('systemd.run=') for t in tokens):
-        warnings.append('cmdline.txt contient « systemd.run= » : le démarrage risque de se bloquer, retirez-le')
+        warnings.append('cmdline.txt contains "systemd.run=": the boot may hang, remove it')
     kept, seen = [], set()
     for t in tokens:
         if t in wanted and t in seen:
@@ -210,14 +210,14 @@ def ensure_cmdline_tokens(text, wanted):
         seen.add(t)
         kept.append(t)
     if len(kept) != len(tokens):
-        warnings.append('cmdline.txt : jeton(s) en double supprimé(s)')
+        warnings.append('cmdline.txt: duplicate token(s) removed')
     for want in wanted:
         key = want.split('=')[0] + '='
         have = [t for t in kept if t.startswith(key)]
         if want in kept:
             continue
         if have:
-            warnings.append('cmdline.txt contient déjà « %s » : « %s » non ajouté' % (have[0], want))
+            warnings.append('cmdline.txt already contains "%s": "%s" not added' % (have[0], want))
             continue
         kept.append(want)
         added.append(want)
@@ -288,26 +288,26 @@ class Deployer:
     def preflight(self):
         a = self.args
         if not os.path.isdir(self.src):
-            raise DeployError('dossier src/ introuvable : %s' % self.src)
+            raise DeployError('src/ folder not found: %s' % self.src)
         if not self.fake_root:
             if not self.dry and os.geteuid() != 0:
-                raise DeployError("à lancer avec sudo : sudo python3 tools/deploy.py ...")
+                raise DeployError("run with sudo: sudo python3 tools/deploy.py ...")
             if not self.dry and not is_raspberry_pi() and not a.not_a_pi:
-                raise DeployError("ce système ne se déclare pas comme un Raspberry Pi. Ce script modifie /usr, /etc "
-                                  "et /boot : refusé. (--not-a-pi pour forcer, à vos risques)")
+                raise DeployError("this system does not identify itself as a Raspberry Pi. This script modifies /usr, /etc "
+                                  "and /boot: refused. (--not-a-pi to force it, at your own risk)")
             try:
                 pw = pwd.getpwnam(APP_USER)
             except KeyError:
                 pw = None
             if pw is None:
                 if a.first_install or not self.dry:
-                    raise DeployError("l'utilisateur « %s » n'existe pas : créez-le dans Raspberry Pi Imager "
-                                      "(le code et les services l'attendent)" % APP_USER)
+                    raise DeployError('user "%s" does not exist: create it in Raspberry Pi Imager '
+                                      '(the code and the services expect it)' % APP_USER)
             else:
                 self.uid, self.gid = pw.pw_uid, pw.pw_gid
                 if a.first_install and pw.pw_uid != APP_UID:
-                    raise DeployError("l'utilisateur %s doit avoir l'identifiant %d (il a %d) : /run/user/%d est écrit "
-                                      "dans les services" % (APP_USER, APP_UID, pw.pw_uid, APP_UID))
+                    raise DeployError("user %s must have ID %d (it has %d): /run/user/%d is written "
+                                      "in the services" % (APP_USER, APP_UID, pw.pw_uid, APP_UID))
         else:
             # fake root (tests): own files as the current user, no chown
             self.uid = self.gid = None
@@ -334,7 +334,7 @@ class Deployer:
             if not os.path.lexists(d):
                 item['status'] = 'new'
             elif os.path.isdir(d) or os.path.islink(d):
-                raise DeployError('%s existe mais n\'est pas un fichier ordinaire' % d)
+                raise DeployError('%s exists but is not a regular file' % d)
             elif sha256_file(s) == sha256_file(d):
                 item['status'] = 'same' if mode_of(d) == want else 'mode'
             elif is_data(rel) and not self.args.force_data:
@@ -355,7 +355,7 @@ class Deployer:
                 if r is None or r.returncode != 0:
                     bad.append(it['rel'])
         if bad:
-            raise DeployError("fichier sudoers refusé par visudo (rien n'a été copié) : " + ', '.join(bad))
+            raise DeployError("sudoers file rejected by visudo (nothing was copied): " + ', '.join(bad))
 
     # -- backups
     def ensure_backup_dir(self):
@@ -478,7 +478,7 @@ class Deployer:
         """Apply transform(text)->(new_text, info) to rel, with a backup. Returns info or None."""
         p = self.path(rel)
         if not os.path.isfile(p):
-            self.note('%s absent : %s non modifié' % (rel, label))
+            self.note('%s missing: %s not modified' % (rel, label))
             return None
         with open(p, 'r', encoding='utf-8', errors='surrogateescape') as f:
             old = f.read()
@@ -506,9 +506,9 @@ class Deployer:
 
         info = self.edit_text_file(BOOT_CONFIG, tf_config, 'config.txt')
         if info:
-            self.say('  config.txt : ajout de %s' % ', '.join(info))
+            self.say('  config.txt: adding %s' % ', '.join(info))
         elif os.path.isfile(self.path(BOOT_CONFIG)):
-            self.say('  config.txt : déjà en ordre')
+            self.say('  config.txt: already in order')
 
         def tf_cmdline(text):
             new, added, warnings = ensure_cmdline_tokens(text, CMDLINE_TOKENS)
@@ -518,17 +518,17 @@ class Deployer:
 
         info = self.edit_text_file(BOOT_CMDLINE, tf_cmdline, 'cmdline.txt')
         if info:
-            self.say('  cmdline.txt : ajout de %s' % ' '.join(info))
+            self.say('  cmdline.txt: adding %s' % ' '.join(info))
         elif os.path.isfile(self.path(BOOT_CMDLINE)):
-            self.say('  cmdline.txt : déjà en ordre')
+            self.say('  cmdline.txt: already in order')
 
     def wifi_file(self):
         p = self.path(WIFI_FILE)
         if os.path.exists(p):
-            self.say('  wifi.txt : existe déjà, non modifié')
+            self.say('  wifi.txt: already exists, not modified')
             return
         if not os.path.isfile(WIFI_EXAMPLE):
-            self.note('examples/wifi.txt.example introuvable : wifi.txt non créé')
+            self.note('examples/wifi.txt.example not found: wifi.txt not created')
             return
         with open(WIFI_EXAMPLE, 'r', encoding='utf-8') as f:
             text = f.read().rstrip('\n') + '\n'
@@ -542,42 +542,42 @@ class Deployer:
             self.write_manifest()
             self.install_bytes(WIFI_FILE, text.encode('utf-8'), 0o644, entry=entry)
             self.write_manifest()
-        self.say('  wifi.txt créé (mot de passe du point d\'accès de secours : %s)' % pw)
-        self.note('Renseignez votre réseau dans /boot/firmware/wifi.txt (SSID et PASSWORD) ou depuis la page : '
-                  'Réglages → Network. Mot de passe du point d\'accès « RG2W » : %s' % pw)
+        self.say('  wifi.txt created (fallback access point password: %s)' % pw)
+        self.note('Enter your network in /boot/firmware/wifi.txt (SSID and PASSWORD) or from the page: '
+                  'Settings → Network. Password of the "RG2W" access point: %s' % pw)
 
     def system_setup(self):
-        self.say('Préparation du système :')
+        self.say('System setup:')
         self.boot_config()
         self.wifi_file()
         # Python must be allowed to listen on port 80.
         py = os.path.realpath(shutil.which('python3') or '/usr/bin/python3')
         if self.dry:
-            self.say('  setcap cap_net_bind_service sur %s, enable-linger %s, activation des services' % (py, APP_USER))
+            self.say('  setcap cap_net_bind_service on %s, enable-linger %s, enabling the services' % (py, APP_USER))
             return
         r = self.run(['setcap', 'cap_net_bind_service=+ep', py])
         if r is None:
-            self.say('  (setcap, enable-linger et systemctl enable non exécutés)')
+            self.say('  (setcap, enable-linger and systemctl enable not run)')
             return
         if r.returncode != 0:
-            self.note('setcap a échoué (%s) : installez libcap2-bin, puis relancez --first-install. '
-                      'Sans lui la page web ne peut pas utiliser le port 80.' % (r.stderr.strip() or 'inconnu'))
+            self.note('setcap failed (%s): install libcap2-bin, then run --first-install again. '
+                      'Without it the web page cannot use port 80.' % (r.stderr.strip() or 'unknown'))
         else:
-            self.say('  port 80 autorisé pour %s' % py)
-            self.note('Après une mise à jour de python3, relancez « sudo python3 tools/deploy.py --first-install » : '
-                      'elle retire cette autorisation.')
+            self.say('  port 80 allowed for %s' % py)
+            self.note('After a python3 update, run "sudo python3 tools/deploy.py --first-install" again: '
+                      'the update removes this permission.')
         r = self.run(['loginctl', 'enable-linger', APP_USER])
         if r is not None and r.returncode != 0:
-            self.note('loginctl enable-linger a échoué : %s' % (r.stderr.strip() or 'inconnu'))
+            self.note('loginctl enable-linger failed: %s' % (r.stderr.strip() or 'unknown'))
         elif r is not None:
-            self.say('  session persistante activée pour %s (PipeWire démarre sans connexion)' % APP_USER)
+            self.say('  persistent session enabled for %s (PipeWire starts without a login)' % APP_USER)
         self.run(['systemctl', 'daemon-reload'])
         for unit in SERVICES_TO_ENABLE:
             r = self.run(['systemctl', 'enable', unit])
             if r is not None and r.returncode != 0:
-                self.note('systemctl enable %s a échoué : %s' % (unit, r.stderr.strip() or 'inconnu'))
+                self.note('systemctl enable %s failed: %s' % (unit, r.stderr.strip() or 'unknown'))
             elif r is not None:
-                self.say('  service activé : %s' % unit)
+                self.say('  service enabled: %s' % unit)
 
     # -- terminal password
     def terminal_password(self):
@@ -587,26 +587,26 @@ class Deployer:
         p = self.path(TERMINAL_PW_FILE)
         if a.disable_terminal:
             if self.dry:
-                self.say('Terminal web : serait désactivé')
+                self.say('Web terminal: would be disabled')
                 return
             if os.path.exists(p):
                 self.ensure_backup_dir()
                 self.backup_file(TERMINAL_PW_FILE)
                 self.write_manifest()
                 os.remove(p)
-            self.say('Terminal web : désactivé (plus aucun mot de passe)')
+            self.say('Web terminal: disabled (no password any more)')
             return
         if a.random_terminal_password:
             pw = secrets.token_urlsafe(12)
         else:
-            pw = getpass.getpass('Nouveau mot de passe du terminal web (au moins %d caractères) : ' % TERMINAL_PW_MIN)
-            if getpass.getpass('Confirmez : ') != pw:
-                raise DeployError('les deux mots de passe sont différents')
+            pw = getpass.getpass('New web terminal password (at least %d characters): ' % TERMINAL_PW_MIN)
+            if getpass.getpass('Confirm: ') != pw:
+                raise DeployError('the two passwords are different')
         pw = pw.strip()
         if len(pw) < TERMINAL_PW_MIN:
-            raise DeployError('mot de passe trop court (au moins %d caractères)' % TERMINAL_PW_MIN)
+            raise DeployError('password too short (at least %d characters)' % TERMINAL_PW_MIN)
         if self.dry:
-            self.say('Terminal web : un mot de passe serait défini')
+            self.say('Web terminal: a password would be set')
             return
         self.ensure_backup_dir()
         entry = self.backup_file(TERMINAL_PW_FILE)
@@ -614,10 +614,10 @@ class Deployer:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         self.install_bytes(TERMINAL_PW_FILE, (pw + '\n').encode(), 0o600, owner='app', entry=entry)
         self.write_manifest()
-        self.say('Terminal web activé.')
+        self.say('Web terminal enabled.')
         if a.random_terminal_password:
-            self.say('  mot de passe (affiché une seule fois, notez-le) : %s' % pw)
-        self.note('Le terminal web donne un accès complet à la guitare : voir docs/securite.md.')
+            self.say('  password (shown only once, write it down): %s' % pw)
+        self.note('The web terminal gives full access to the guitar: see docs/security.md.')
 
     # -- services
     def services(self):
@@ -630,35 +630,35 @@ class Deployer:
         app_changed = [r for r in self.changed_rels if r not in wifi_changed and r.startswith(
             ('usr/local/bin/', 'usr/local/share/guitarfx/web/', 'etc/systemd/system/guitarfx.service'))]
         if wifi_changed:
-            self.note('Le service WiFi n\'est pas redémarré par ce script (il pourrait couper votre connexion SSH). '
-                      'Il prendra la nouvelle version au prochain démarrage, ou : sudo systemctl restart guitarfx-wifi')
+            self.note('The WiFi service is not restarted by this script (it could cut your SSH connection). '
+                      'It will pick up the new version at the next boot, or: sudo systemctl restart guitarfx-wifi')
         if self.args.first_install:
-            self.note('Redémarrez la guitare (sudo reboot) pour que tout démarre proprement.')
+            self.note('Reboot the guitar (sudo reboot) so that everything starts cleanly.')
             return
         if not app_changed or self.args.no_restart:
             if app_changed:
-                self.note('Fichiers mis à jour : redémarrez avec « sudo systemctl restart guitarfx » quand vous voulez.')
+                self.note('Files updated: restart with "sudo systemctl restart guitarfx" whenever you like.')
             return
         r = self.run(['systemctl', 'is-active', MAIN_SERVICE])
         if r is not None and r.stdout.strip() == 'active':
             r = self.run(['systemctl', 'restart', MAIN_SERVICE])
             if r is not None and r.returncode == 0:
-                self.say('Service %s redémarré.' % MAIN_SERVICE)
+                self.say('Service %s restarted.' % MAIN_SERVICE)
             else:
-                self.note('Le redémarrage de %s a échoué : voir journalctl -u guitarfx' % MAIN_SERVICE)
+                self.note('Restarting %s failed: see journalctl -u guitarfx' % MAIN_SERVICE)
         else:
-            self.note('%s n\'est pas actif : rien redémarré.' % MAIN_SERVICE)
+            self.note('%s is not active: nothing restarted.' % MAIN_SERVICE)
 
     # -- restore
     def restore(self, folder):
         man = os.path.join(folder, 'manifest.json')
         if not os.path.isfile(man):
-            raise DeployError('pas de manifest.json dans %s' % folder)
+            raise DeployError('no manifest.json in %s' % folder)
         with open(man) as f:
             m = json.load(f)
         root = m.get('root', '/')
         if os.path.abspath(root) != self.root:
-            raise DeployError('cette sauvegarde concerne la racine %s, pas %s' % (root, self.root))
+            raise DeployError('this backup is for root %s, not %s' % (root, self.root))
         restored = removed = skipped = 0
         for e in reversed(m['entries']):
             rel = e['path']
@@ -666,11 +666,11 @@ class Deployer:
             if e.get('existed'):
                 srcf = os.path.join(folder, 'files', rel)
                 if not os.path.isfile(srcf):
-                    self.say('  ! copie manquante pour %s' % rel)
+                    self.say('  ! missing copy for %s' % rel)
                     self.errors += 1
                     continue
                 if self.dry:
-                    self.say('  restaurerait %s' % rel)
+                    self.say('  would restore %s' % rel)
                     restored += 1
                     continue
                 with open(srcf, 'rb') as f:
@@ -687,17 +687,17 @@ class Deployer:
                 if not os.path.isfile(d):
                     continue
                 if e.get('sha_after') and sha256_file(d) != e['sha_after']:
-                    self.say('  ! %s a été modifié depuis : conservé' % rel)
+                    self.say('  ! %s was modified since: kept' % rel)
                     skipped += 1
                     continue
                 if not self.dry:
                     os.remove(d)
                 removed += 1
-        self.say('Restauration%s : %d fichier(s) remis, %d supprimé(s) (créés par l\'installation), %d conservé(s).'
-                 % (' (simulation)' if self.dry else '', restored, removed, skipped))
+        self.say('Restore%s: %d file(s) put back, %d removed (created by the installation), %d kept.'
+                 % (' (dry run)' if self.dry else '', restored, removed, skipped))
         if not self.dry and self.can_run_commands():
             self.run(['systemctl', 'daemon-reload'])
-        self.say('Redémarrez le service si besoin : sudo systemctl restart guitarfx')
+        self.say('Restart the service if needed: sudo systemctl restart guitarfx')
 
     # -- main sequence
     def run_all(self):
@@ -711,15 +711,15 @@ class Deployer:
         counts = {}
         for it in plan:
             counts[it['status']] = counts.get(it['status'], 0) + 1
-        self.say('Dépôt : %s' % REPO)
-        self.say('Cible : %s%s' % (self.root, '  (simulation)' if self.dry else ''))
-        label = {'new': 'à installer', 'update': 'à mettre à jour', 'mode': 'droits à corriger',
-                 'same': 'identiques', 'kept': 'conservés (vos données)'}
-        self.say('Fichiers : ' + ', '.join('%d %s' % (counts[k], label[k]) for k in label if counts.get(k)))
+        self.say('Repository: %s' % REPO)
+        self.say('Target: %s%s' % (self.root, '  (dry run)' if self.dry else ''))
+        label = {'new': 'to install', 'update': 'to update', 'mode': 'permissions to fix',
+                 'same': 'identical', 'kept': 'kept (your data)'}
+        self.say('Files: ' + ', '.join('%d %s' % (counts[k], label[k]) for k in label if counts.get(k)))
         for it in plan:
             if it['status'] in ('new', 'update', 'mode', 'kept'):
                 mark = {'new': '+', 'update': '~', 'mode': 'm', 'kept': '='}[it['status']]
-                self.say('  %s %s%s' % (mark, it['rel'], '   (données : --force-data pour écraser)' if it['status'] == 'kept' else ''))
+                self.say('  %s %s%s' % (mark, it['rel'], '   (data: --force-data to overwrite)' if it['status'] == 'kept' else ''))
         self.check_sudoers(plan)
         self.copy_files(plan)
         if not self.dry:
@@ -729,37 +729,37 @@ class Deployer:
         self.terminal_password()
         self.services()
         if not self.dry and self.entries:
-            self.say('Sauvegarde des fichiers remplacés : %s' % self.backup_dir)
-            self.say('Pour tout annuler : sudo python3 tools/deploy.py --restore %s' % self.backup_dir)
+            self.say('Backup of the replaced files: %s' % self.backup_dir)
+            self.say('To undo everything: sudo python3 tools/deploy.py --restore %s' % self.backup_dir)
         if self.dry:
-            self.say('\nSimulation : rien n\'a été modifié.')
+            self.say('\nDry run: nothing was modified.')
         for n in self.notes:
             self.say('\n! ' + n)
 
     def preflight_light(self):
         if not self.fake_root and not self.dry and os.geteuid() != 0:
-            raise DeployError('à lancer avec sudo')
+            raise DeployError('run with sudo')
 
 
 def parse_args(argv):
     p = argparse.ArgumentParser(
-        description="Installe ou met à jour RG2W sur un Raspberry Pi (voir docs/installation.md).")
-    p.add_argument('--dry-run', action='store_true', help='montre ce qui serait fait, ne change rien')
+        description="Install or update RG2W on a Raspberry Pi (see docs/installation.md).")
+    p.add_argument('--dry-run', action='store_true', help='show what would be done, change nothing')
     p.add_argument('--first-install', action='store_true',
-                   help='en plus : réglages du système (boot, services, port 80, point d\'accès WiFi)')
+                   help='in addition: system setup (boot, services, port 80, WiFi access point)')
     p.add_argument('--force-data', action='store_true',
-                   help='écrase aussi vos données (presets, plugins_ui.json, sons Bluetooth)')
-    p.add_argument('--no-restart', action='store_true', help='ne redémarre pas le service guitarfx')
-    p.add_argument('--restore', metavar='DOSSIER', help='annule une installation à partir de son dossier de sauvegarde')
+                   help='also overwrite your data (presets, plugins_ui.json, Bluetooth sounds)')
+    p.add_argument('--no-restart', action='store_true', help='do not restart the guitarfx service')
+    p.add_argument('--restore', metavar='FOLDER', help='undo an installation from its backup folder')
     g = p.add_mutually_exclusive_group()
     g.add_argument('--random-terminal-password', action='store_true',
-                   help='active le terminal web avec un mot de passe aléatoire (affiché une fois)')
+                   help='enable the web terminal with a random password (shown once)')
     g.add_argument('--set-terminal-password', action='store_true',
-                   help='active le terminal web avec un mot de passe que vous tapez')
-    g.add_argument('--disable-terminal', action='store_true', help='désactive le terminal web')
-    p.add_argument('--not-a-pi', action='store_true', help='autorise un système qui n\'est pas un Raspberry Pi')
-    p.add_argument('--root', metavar='DIR', help='installe dans DIR au lieu de / (pour les tests)')
-    p.add_argument('--src', metavar='DIR', help='dossier source (par défaut : src/ du dépôt)')
+                   help='enable the web terminal with a password that you type')
+    g.add_argument('--disable-terminal', action='store_true', help='disable the web terminal')
+    p.add_argument('--not-a-pi', action='store_true', help='allow a system that is not a Raspberry Pi')
+    p.add_argument('--root', metavar='DIR', help='install into DIR instead of / (for the tests)')
+    p.add_argument('--src', metavar='DIR', help='source folder (default: the repository\'s src/)')
     return p.parse_args(argv)
 
 
@@ -769,10 +769,10 @@ def main(argv=None):
     try:
         d.run_all()
     except DeployError as e:
-        print('Erreur : %s' % e, file=sys.stderr)
+        print('Error: %s' % e, file=sys.stderr)
         return 1
     except KeyboardInterrupt:
-        print('Interrompu.', file=sys.stderr)
+        print('Interrupted.', file=sys.stderr)
         return 1
     return 1 if d.errors else 0
 

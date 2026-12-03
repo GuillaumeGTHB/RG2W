@@ -46,37 +46,37 @@ def load(path):
 def t_presets(c):
     shipped = files('src/usr/local/share/guitarfx/presets/*.json')
     examples = files('examples/presets/*.json')
-    c.eq(len(shipped), 5, 'cinq presets d\'usine')
-    c.check(len(examples) >= 1, 'des presets d\'exemple')
+    c.eq(len(shipped), 5, 'five factory presets')
+    c.check(len(examples) >= 1, 'there are sample presets')
     ui = load(os.path.join(SHARE, 'plugins_ui.json'))
     names, orders = set(), set()
     for path in shipped + examples:
         d = load(path)
         n = rel(path)
-        c.check(isinstance(d.get('name'), str) and d['name'].strip(), '%s : nom' % n)
-        c.check(isinstance(d.get('plugins'), list), '%s : liste de plugins' % n)
+        c.check(isinstance(d.get('name'), str) and d['name'].strip(), '%s: name' % n)
+        c.check(isinstance(d.get('plugins'), list), '%s: list of plugins' % n)
         color = d.get('led_color_hex') or d.get('led_color')
-        c.check(color in COLOR_NAMES or re.fullmatch(r'#[0-9a-fA-F]{6}', str(color)), '%s : couleur de LED valide (%r)' % (n, color))
+        c.check(color in COLOR_NAMES or re.fullmatch(r'#[0-9a-fA-F]{6}', str(color)), '%s: valid LED colour (%r)' % (n, color))
         c.check(isinstance(d.get('vol_min', 25), int) and isinstance(d.get('vol_max', 127), int)
-                and 0 <= d.get('vol_min', 25) < d.get('vol_max', 127) <= 127, '%s : bornes de volume' % n)
+                and 0 <= d.get('vol_min', 25) < d.get('vol_max', 127) <= 127, '%s: volume bounds' % n)
         if path in shipped:
-            c.check(d['name'] not in names, '%s : nom unique' % n)
+            c.check(d['name'] not in names, '%s: unique name' % n)
             names.add(d['name'])
-            c.check(d.get('order') not in orders and isinstance(d.get('order'), int), '%s : ordre unique' % n)
+            c.check(d.get('order') not in orders and isinstance(d.get('order'), int), '%s: unique order' % n)
             orders.add(d.get('order'))
-            c.check(not os.path.basename(path).startswith('custom_'), '%s : les presets d\'usine ne sont pas « custom_ »' % n)
+            c.check(not os.path.basename(path).startswith('custom_'), '%s: factory presets are not "custom_"' % n)
         else:
-            c.check(os.path.basename(path).startswith('custom_'), '%s : les exemples sont « custom_ »' % n)
+            c.check(os.path.basename(path).startswith('custom_'), '%s: examples are "custom_"' % n)
         for p in d.get('plugins', []):
-            c.check(isinstance(p.get('uri'), str) and p['uri'], '%s : chaque plugin a une URI' % n)
-            c.check(p.get('uri') in ui, '%s : %s est décrit dans plugins_ui.json' % (n, p.get('uri')))
-    c.check(isinstance(ui, dict) and len(ui) > 50, 'plugins_ui.json : %d plugins décrits' % len(ui))
+            c.check(isinstance(p.get('uri'), str) and p['uri'], '%s: every plugin has a URI' % n)
+            c.check(p.get('uri') in ui, '%s: %s is described in plugins_ui.json' % (n, p.get('uri')))
+    c.check(isinstance(ui, dict) and len(ui) > 50, 'plugins_ui.json: %d plugins described' % len(ui))
     for uri, desc in ui.items():
         if not isinstance(desc, dict):
-            c.check(False, 'plugins_ui.json : %s n\'est pas un objet' % uri)
+            c.check(False, 'plugins_ui.json: %s is not an object' % uri)
             break
     for path in files('src/usr/local/share/guitarfx/web/lang/*.txt'):
-        c.check(open(path, encoding='utf-8').read().count(' = ') > 100, '%s : traductions' % rel(path))
+        c.check(open(path, encoding='utf-8').read().count(' = ') > 100, '%s: translations' % rel(path))
 
 
 # ----------------------------------------------------------------------------------------------- code
@@ -89,86 +89,91 @@ def t_code(c):
             except py_compile.PyCompileError as e:
                 ok = False
                 print(e)
-        c.check(ok, '%s : syntaxe Python' % rel(path))
+        c.check(ok, '%s: Python syntax' % rel(path))
     for path in files('src/usr/local/bin/*.sh'):
         r = subprocess.run(['bash', '-n', path], capture_output=True, text=True)
-        c.check(r.returncode == 0, '%s : syntaxe shell (%s)' % (rel(path), r.stderr.strip()))
-        c.check(open(path).readline().startswith('#!'), '%s : commence par #!' % rel(path))
+        c.check(r.returncode == 0, '%s: shell syntax (%s)' % (rel(path), r.stderr.strip()))
+        c.check(open(path).readline().startswith('#!'), '%s: starts with #!' % rel(path))
     for path in files('src/usr/local/bin/*.py'):
         c.check(open(path, encoding='utf-8').readline().startswith('#!') or os.path.basename(path).startswith('guitarfx_'),
-                '%s : commence par #! (programme) ou est un module' % rel(path))
+                '%s: starts with #! (program) or is a module' % rel(path))
     for path in files('src/**/*'):
         if os.path.isfile(path):
             data = open(path, 'rb').read()
-            c.check(b'\r\n' not in data or path.endswith(('.wav',)), '%s : fins de ligne Unix' % rel(path))
-            c.check(b'/home/guillaume' not in data, '%s : plus d\'ancien nom d\'utilisateur' % rel(path))
+            c.check(b'\r\n' not in data or path.endswith(('.wav',)), '%s: Unix line endings' % rel(path))
+            c.check(b'/home/guillaume' not in data, '%s: no old user name left' % rel(path))
 
 
 def t_systemd_and_sudoers(c):
     for path in files('src/etc/systemd/system/*.service', 'extras/nm-overlay/etc/systemd/system/*.service'):
         text = open(path).read()
         n = rel(path)
-        c.check('[Service]' in text and '[Unit]' in text, '%s : sections Unit et Service' % n)
+        c.check('[Service]' in text and '[Unit]' in text, '%s: Unit and Service sections' % n)
         for m in re.finditer(r'^ExecStart\w*=-?(/\S+)', text, re.M):
             exe = m.group(1)
             if exe.startswith('/usr/local/'):
-                c.check(os.path.exists(os.path.join(SRC, exe.lstrip('/'))), '%s : %s existe dans src/' % (n, exe))
+                c.check(os.path.exists(os.path.join(SRC, exe.lstrip('/'))), '%s: %s exists in src/' % (n, exe))
         if os.path.basename(path) == 'guitarfx.service':
-            c.check('User=rg2w' in text, '%s : lancé en tant que rg2w' % n)
+            c.check('User=rg2w' in text, '%s: runs as rg2w' % n)
         if os.path.basename(path) == 'guitarfx-wifi.service':
-            c.check('User=' not in text, '%s : tourne en root (nmcli, rfkill) : volontaire, documenté dans securite.md' % n)
+            c.check('User=' not in text, '%s: runs as root (nmcli, rfkill): intended, documented in security.md' % n)
     for path in files('src/etc/sudoers.d/*'):
         text = open(path).read()
         users = {line.split()[0] for line in text.splitlines() if line.strip() and not line.startswith('#')}
-        c.eq(users, {'rg2w'}, '%s : droits sudo réservés à rg2w' % rel(path))
-        c.check('NOPASSWD: ALL' not in text and not re.search(r'NOPASSWD:\s*ALL', text), '%s : jamais « ALL »' % rel(path))
+        c.eq(users, {'rg2w'}, '%s: sudo rights reserved to rg2w' % rel(path))
+        c.check('NOPASSWD: ALL' not in text and not re.search(r'NOPASSWD:\s*ALL', text), '%s: never "ALL"' % rel(path))
 
 
 def t_i18n(c):
     import i18n_audit
     table, used, missing, unused, problems = i18n_audit.audit(SRC)
-    c.eq(missing, [], 'toutes les phrases de la page sont traduites')
-    c.eq(unused, [], 'aucune traduction inutilisée')
-    c.eq(problems, [], 'fichier de traduction bien formé')
+    c.eq(missing, [], 'every text of the page is translated')
+    c.eq(unused, [], 'no unused translation')
+    c.eq(problems, [], 'translation file well formed')
 
 
 # ----------------------------------------------------------------------------------------------- documentation
 def t_docs(c):
     md = files('*.md', 'docs/*.md', 'examples/*.md', 'extras/**/*.md')
-    c.check(len(md) >= 8, '%d fichiers Markdown' % len(md))
+    c.check(len(md) >= 8, '%d Markdown files' % len(md))
     link = re.compile(r'(?<!\!)\[[^\]]*\]\(([^)\s]+)\)|\!\[[^\]]*\]\(([^)\s]+)\)')
     for path in md:
         text = open(path, encoding='utf-8').read()
-        c.lacks(text, '@TESTS@', '%s : pas de marqueur à remplacer' % rel(path))
-        c.lacks(text, 'TODO', '%s : pas de TODO' % rel(path))
+        c.lacks(text, '@TESTS@', '%s: no marker left to replace' % rel(path))
+        c.lacks(text, 'TODO', '%s: no TODO' % rel(path))
         for m in link.finditer(text):
             target = (m.group(1) or m.group(2)).split('#')[0]
             if not target or re.match(r'[a-z]+:', target):
                 continue
             c.check(os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))),
-                    '%s : le lien « %s » existe' % (rel(path), target))
+                    '%s: the link "%s" exists' % (rel(path), target))
     readme = open(os.path.join(REPO, 'README.md'), encoding='utf-8').read()
-    c.contains(readme, 'docs/images/schema-cablage.jpg', 'le README montre le schéma de câblage')
-    c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'le schéma est bien dans le dépôt')
-    c.contains(open(os.path.join(REPO, 'LICENSE')).read(), 'MIT License', 'licence MIT')
+    c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
+    c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')
+    licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
+    c.contains(licence, 'MIT License', 'MIT licence')
+    c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
+    c.contains(readme, AUTHOR, 'the README names the author')
 
 
 # ----------------------------------------------------------------------------------------------- personal data
 FORBIDDEN = [
-    (r'(?i)guillaume(?!gthb)', 'prénom (hors nom du dépôt GitHub)'),
-    (r'(?i)\bubuntu\b', 'nom d\'utilisateur de la machine de développement'),
-    (r'/home/claude|scratchpad|/tmp/claude|/mnt/user-data', 'chemin de la machine de développement'),
-    (r'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}', 'jeton d\'accès'),
-    (r'(?i)\b([0-9a-f]{2}:){5}[0-9a-f]{2}\b', 'adresse MAC'),
-    (r'\b[\w.+-]+@[\w-]+\.(?!local\b|service\b)[a-z]{2,}\b', 'adresse e-mail'),
-    (r'(?i)BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY', 'clé privée'),
-    (r'\b(?:192\.168\.(?!4\.1\b)\d+\.\d+|10\.(?!255\.255\.255\b)\d+\.\d+\.\d+)\b', 'adresse IP privée réelle'),
-    (r'(?i)\bpsk\s*=\s*(?!\s*$)(?!<)(?!MonMotDePasse)', 'mot de passe WiFi en clair dans un profil'),
+    (r'(?i)guillaume(?!gthb)', 'first name (other than the GitHub repository name)'),
+    (r'(?i)\bubuntu\b', 'user name of the development machine'),
+    (r'/home/claude|scratchpad|/tmp/claude|/mnt/user-data', 'path of the development machine'),
+    (r'ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}', 'access token'),
+    (r'(?i)\b([0-9a-f]{2}:){5}[0-9a-f]{2}\b', 'MAC address'),
+    (r'\b[\w.+-]+@[\w-]+\.(?!local\b|service\b)[a-z]{2,}\b', 'e-mail address'),
+    (r'(?i)BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY', 'private key'),
+    (r'\b(?:192\.168\.(?!4\.1\b)\d+\.\d+|10\.(?!255\.255\.255\b)\d+\.\d+\.\d+)\b', 'real private IP address'),
+    (r'(?i)\bpsk\s*=\s*(?!\s*$)(?!<)(?!MyPassword)', 'WiFi password in clear text in a profile'),
 ]
 LOCAL_PATTERNS = os.path.join(HERE, 'forbidden.local.txt')    # never committed (.gitignore): your own secrets, one regex per line
 ALLOWED_LINES = (
     'https://github.com/GuillaumeGTHB/RG2W',
 )
+AUTHOR = 'Guillaume HAOUY'
+AUTHOR_FILES = ('LICENSE', 'README.md')      # the author's name is public in these two files, and nowhere else
 
 
 def t_no_personal_data(c):
@@ -177,7 +182,7 @@ def t_no_personal_data(c):
     patterns = list(FORBIDDEN)
     if os.path.exists(LOCAL_PATTERNS):
         with open(LOCAL_PATTERNS, encoding='utf-8') as f:
-            patterns += [(line.strip(), 'motif de tests/forbidden.local.txt') for line in f
+            patterns += [(line.strip(), 'pattern from tests/forbidden.local.txt') for line in f
                          if line.strip() and not line.startswith('#')]
     scanned = 0
     for path in targets:
@@ -186,28 +191,56 @@ def t_no_personal_data(c):
         try:
             text = open(path, encoding='utf-8').read()
         except UnicodeDecodeError:
-            c.check(False, '%s : fichier binaire inattendu' % rel(path))
+            c.check(False, '%s: unexpected binary file' % rel(path))
             continue
         scanned += 1
         for allowed in ALLOWED_LINES:
             text = text.replace(allowed, '')
+        if rel(path) in AUTHOR_FILES:
+            text = text.replace(AUTHOR, '')
         for pattern, what in patterns:
             m = re.search(pattern, text)
-            c.check(not m, '%s : %s trouvé (%r)' % (rel(path), what, m.group(0) if m else ''))
-    c.check(scanned > 40, '%d fichiers analysés' % scanned)
+            c.check(not m, '%s: %s found (%r)' % (rel(path), what, m.group(0) if m else ''))
+    c.check(scanned > 40, '%d files scanned' % scanned)
     for path in files('examples/wifi.txt.example'):
         text = open(path).read()
         c.check(re.search(r'^PASSWORD=\s*$', text, re.M) and re.search(r'^SSID=\s*$', text, re.M),
-                'wifi.txt.example : SSID et mot de passe vides')
+                'wifi.txt.example: empty SSID and password')
     c.eq([p for p in files('src/boot/**/*', 'src/etc/NetworkManager/system-connections*/**/*') if os.path.isfile(p)], [],
-         'aucun fichier de /boot ni de profil NetworkManager dans src/')
+         'no /boot file or NetworkManager profile in src/')
     c.eq([rel(p) for p in files('**/*.tar.gz', '**/*.nmconnection', '**/wifi.txt', '**/terminal_password',
-                                '**/__pycache__', '**/*.pyc')], [], 'aucune sauvegarde, profil WiFi ni cache dans le dépôt')
+                                '**/__pycache__', '**/*.pyc')], [], 'no backup, WiFi profile or cache in the repository')
+
+
+# ----------------------------------------------------------------------------------------------- language
+FRENCH = re.compile('[\u00e0\u00e2\u00e7\u00e9\u00e8\u00ea\u00eb\u00ee\u00ef\u00f4\u00f9\u00fb\u00fc\u0153\u00c0\u00c9\u00c8\u00ca\u00c7\u00ab\u00bb]'
+                    r'|\b(pour|avec|dans|quand|sinon|chaque|aucun|aucune|toujours|jamais|fichiers?|mot de passe)\b')
+NOT_ENGLISH_OK = ('src/usr/local/share/guitarfx/web/lang/',)        # the translation files themselves
+
+
+def t_english_only(c):
+    """The repository is written in English: no French left outside the translation files."""
+    checked = 0
+    for root, dirs, names in os.walk(REPO):
+        dirs[:] = [d for d in dirs if d != '.git']
+        for name in names:
+            path = os.path.join(root, name)
+            r = rel(path)
+            if r == rel(__file__) or r.startswith(NOT_ENGLISH_OK) or name.endswith(('.jpg', '.wav', '.pyc')):
+                continue
+            try:
+                lines_ = open(path, encoding='utf-8').read().split('\n')
+            except UnicodeDecodeError:
+                continue
+            checked += 1
+            hits = [(n, ln) for n, ln in enumerate(lines_, 1) if FRENCH.search(ln) and 'Fran\u00e7ais' not in ln]
+            c.check(not hits, '%s: French text left (line %d: %s)' % (r, hits[0][0], hits[0][1].strip()[:80]) if hits else r)
+    c.check(checked > 60, '%d files checked' % checked)
 
 
 def main():
     c = Checker('content')
-    for fn in (t_presets, t_code, t_systemd_and_sudoers, t_i18n, t_docs, t_no_personal_data):
+    for fn in (t_presets, t_code, t_systemd_and_sudoers, t_i18n, t_docs, t_no_personal_data, t_english_only):
         print('-', fn.__name__)
         c.run(fn)
     c.done()

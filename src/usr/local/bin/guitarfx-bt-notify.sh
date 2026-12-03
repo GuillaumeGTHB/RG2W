@@ -29,9 +29,9 @@ while true; do
             CONNECTED=true
             play_sound /usr/local/share/guitarfx/bt_connect.wav &
         fi
-        # Reapplique le gain en continu tant que connecte : couvre le cas
-        # ou le flux audio n'existe pas encore (boot lent, musique en pause
-        # puis relancee...) sans dependre d'une fenetre de temps fixe
+                # Re-apply the gain continuously while connected: covers the case
+                # where the audio stream does not exist yet (slow boot, music paused
+                # then resumed...) without depending on a fixed time window
         apply_bt_gain
     else
         if [ "$CONNECTED" = "true" ]; then

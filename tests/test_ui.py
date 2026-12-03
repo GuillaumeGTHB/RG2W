@@ -22,7 +22,7 @@ from harness import Checker       # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
-    print('IGNORÉ : le module Python « playwright » n\'est pas installé (pip install playwright && playwright install chromium)')
+    print('SKIPPED: the Python module "playwright" is not installed (pip install playwright && playwright install chromium)')
     print('CHECKS 0 0')
     sys.exit(0)
 
@@ -30,7 +30,7 @@ import webfixture                 # noqa: E402
 from werkzeug.serving import make_server      # noqa: E402
 
 web, TMP = webfixture.web, webfixture.TMP
-SECRET_WIFI = 'unmotdepasse-secret'
+SECRET_WIFI = 'secret-wifi-password'
 TERM_PW = 'terminal-pass-1'
 
 
@@ -99,40 +99,40 @@ def set_language(b, value, back=None):
 
 def t_load_and_presets(c, b):
     b.open()
-    c.eq(b.errors, [], 'aucune erreur JavaScript au chargement')
-    c.eq(b.bad, [], 'aucune réponse 5xx du serveur')
+    c.eq(b.errors, [], 'no JavaScript error on load')
+    c.eq(b.bad, [], 'no 5xx response from the server')
     hosts = {u.split('/')[2] for _, u, _ in b.requests if u.startswith('http')}
-    c.eq(len(hosts), 1, 'aucune requête vers un autre site : %s' % sorted(hosts))
-    c.eq(b.page.title() != '', True, 'la page a un titre')
+    c.eq(len(hosts), 1, 'no request to another site: %s' % sorted(hosts))
+    c.eq(b.page.title() != '', True, 'the page has a title')
     tabs = b.page.locator('.tab').all_inner_texts()
-    c.eq([t.strip() for t in tabs], ['Effects', 'Presets', 'Recordings', 'Tuner', 'Settings', 'Terminal', 'Stats'], 'sept onglets')
+    c.eq([t.strip() for t in tabs], ['Effects', 'Presets', 'Recordings', 'Tuner', 'Settings', 'Terminal', 'Stats'], 'seven tabs')
 
     b.page.click('#tab-presets')
     b.page.wait_for_timeout(500)
     text = b.page.locator('#pane-presets').inner_text()
     for name in ('Clean', 'Chorus', 'Lead', 'Metal', 'Crunch'):
-        c.contains(text, name, 'preset « %s » affiché' % name)
+        c.contains(text, name, 'preset "%s" shown' % name)
     web.CALLS = webfixture.CALLS
     n = len(webfixture.CALLS['loaded'])
     b.page.locator('#pane-presets').get_by_text('Metal', exact=True).first.click()
     b.page.wait_for_timeout(600)
     c.check(len(webfixture.CALLS['loaded']) > n or any('4_metal' in x for x in webfixture.CALLS['loaded']),
-            'un clic sur un preset le charge (%d chargement)' % (len(webfixture.CALLS['loaded']) - n))
-    c.eq(b.errors, [], 'aucune erreur JavaScript après navigation')
+            'clicking a preset loads it (%d load)' % (len(webfixture.CALLS['loaded']) - n))
+    c.eq(b.errors, [], 'no JavaScript error after navigating')
 
     ov = b.page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
-    c.check(ov <= 1, 'pas de défilement horizontal sur téléphone (dépassement : %spx)' % ov)
+    c.check(ov <= 1, 'no horizontal scrolling on a phone (overflow: %spx)' % ov)
 
 
 def t_language(c, b):
     b.open()
     set_language(b, 'Français')
     options = b.page.locator('#langSelect option').all_inner_texts()
-    c.check('Français' in options, 'la langue Français est proposée (%s)' % options)
-    c.eq(b.page.locator('#tab-settings').inner_text().strip(), 'Réglages', 'les onglets passent en français')
-    c.eq(b.errors, [], 'sans erreur JavaScript')
+    c.check('Français' in options, 'the French language is offered (%s)' % options)
+    c.eq(b.page.locator('#tab-settings').inner_text().strip(), 'R\u00e9glages', 'the tabs switch to French')
+    c.eq(b.errors, [], 'no JavaScript error')
     set_language(b, '')
-    c.eq(b.page.locator('#tab-settings').inner_text().strip(), 'Settings', 'retour à l\'anglais')
+    c.eq(b.page.locator('#tab-settings').inner_text().strip(), 'Settings', 'back to English')
 
 
 def t_terminal(c, b):
@@ -142,107 +142,107 @@ def t_terminal(c, b):
     b.open()
     b.page.click('#tab-terminal')
     b.page.wait_for_timeout(400)
-    c.eq(b.page.locator('#termOff').is_visible(), True, 'terminal désactivé : l\'explication est affichée')
-    c.contains(b.page.locator('#termOff').inner_text(), 'tools/deploy.py --random-terminal-password', 'avec la commande pour l\'activer')
-    c.eq(b.page.locator('#termPwd').is_visible(), False, 'pas de champ mot de passe')
-    c.eq(b.page.locator('#termCmd').is_disabled(), True, 'champ de commande bloqué')
+    c.eq(b.page.locator('#termOff').is_visible(), True, 'terminal disabled: the explanation is shown')
+    c.contains(b.page.locator('#termOff').inner_text(), 'tools/deploy.py --random-terminal-password', 'with the command to enable it')
+    c.eq(b.page.locator('#termPwd').is_visible(), False, 'no password field')
+    c.eq(b.page.locator('#termCmd').is_disabled(), True, 'command field locked')
 
     write(web.TERMINAL_PW_FILE, TERM_PW + '\n')
     b.open()
     b.page.click('#tab-terminal')
     b.page.wait_for_timeout(400)
-    c.eq(b.page.locator('#termOff').is_visible(), False, 'terminal activé : plus d\'avertissement')
-    c.eq(b.page.locator('#termPwd').is_visible(), True, 'champ mot de passe affiché')
-    c.eq(b.page.locator('#termCmd').is_disabled(), False, 'champ de commande actif')
+    c.eq(b.page.locator('#termOff').is_visible(), False, 'terminal enabled: no more warning')
+    c.eq(b.page.locator('#termPwd').is_visible(), True, 'password field shown')
+    c.eq(b.page.locator('#termCmd').is_disabled(), False, 'command field enabled')
 
-    b.page.fill('#termCmd', 'echo bonjour')
+    b.page.fill('#termCmd', 'echo hello')
     b.page.click('#pane-terminal button:has-text("OK")')
     b.page.wait_for_timeout(300)
-    c.check(any('terminal password first' in d for d in b.dialogs), 'sans mot de passe : la page le demande')
+    c.check(any('terminal password first' in d for d in b.dialogs), 'without a password: the page asks for it')
 
-    b.page.fill('#termPwd', 'faux-mot-de-passe')
+    b.page.fill('#termPwd', 'wrong-password')
     b.page.click('#pane-terminal button:has-text("OK")')
     b.page.wait_for_function("document.getElementById('termOutput').innerText.includes('Access denied')", timeout=5000)
     c.eq(b.page.locator('#termOutput .term-out').last.evaluate('e => getComputedStyle(e).color'), 'rgb(255, 85, 85)',
-         'mot de passe refusé : message en rouge')
-    c.eq(b.page.locator('#termCmd').input_value(), 'echo bonjour', 'la commande reste dans le champ')
+         'password refused: message in red')
+    c.eq(b.page.locator('#termCmd').input_value(), 'echo hello', 'the command stays in the field')
 
     b.page.fill('#termPwd', TERM_PW)
     b.page.click('#pane-terminal button:has-text("OK")')
     b.page.wait_for_function("document.getElementById('termCmd').value === ''", timeout=5000)
-    c.check(True, 'commande exécutée : le champ est vidé')
-    c.eq(b.page.locator('#termOutput .term-out').last.inner_text(), 'bonjour\n', 'sortie de la commande affichée')
+    c.check(True, 'command executed: the field is cleared')
+    c.eq(b.page.locator('#termOutput .term-out').last.inner_text(), 'hello\n', 'command output shown')
 
-    # en français
+    # in French
     set_language(b, 'Français', back='#tab-terminal')
     b.page.fill('#termCmd', 'echo x')
-    b.page.fill('#termPwd', 'encore-faux')
+    b.page.fill('#termPwd', 'wrong-again')
     b.page.click('#pane-terminal button:has-text("OK")')
-    b.page.wait_for_function("document.getElementById('termOutput').innerText.includes('Accès refusé')", timeout=5000)
-    c.check(True, 'message d\'erreur traduit : « Accès refusé »')
-    c.eq(b.page.locator('#termPwd').get_attribute('placeholder'), 'Mot de passe du terminal', 'champ traduit')
+    b.page.wait_for_function("document.getElementById('termOutput').innerText.includes('Acc\u00e8s refus\u00e9')", timeout=5000)
+    c.check(True, 'translated error message: "Acc\u00e8s refus\u00e9"')
+    c.eq(b.page.locator('#termPwd').get_attribute('placeholder'), 'Mot de passe du terminal', 'translated field')
     set_language(b, '', back='#tab-terminal')
 
-    # le mot de passe est retiré pendant que la page est ouverte : elle le découvre à la commande suivante
+    # the password is removed while the page is open: it finds out at the next command
     os.remove(web.TERMINAL_PW_FILE)
     b.page.fill('#termCmd', 'echo y')
     b.page.fill('#termPwd', TERM_PW)
     b.page.click('#pane-terminal button:has-text("OK")')
     b.page.wait_for_function("document.getElementById('termOff').style.display === 'block'", timeout=5000)
-    c.check(True, 'terminal désactivé pendant l\'utilisation : la page affiche l\'avertissement')
-    c.eq(b.errors, [], 'sans erreur JavaScript')
+    c.check(True, 'terminal disabled during use: the page shows the warning')
+    c.eq(b.errors, [], 'no JavaScript error')
 
 
 def t_wifi(c, b):
-    write(web.WIFI_FILE, 'SSID=Maison\nPASSWORD=%s\nHIDDEN=1\n' % SECRET_WIFI)
+    write(web.WIFI_FILE, 'SSID=Home\nPASSWORD=%s\nHIDDEN=1\n' % SECRET_WIFI)
     b.dialogs.clear()
     b.requests.clear()
     b.bodies.clear()
     b.open()
     b.page.click('#tab-settings')
     b.page.wait_for_timeout(300)
-    b.page.click('[onclick="toggleAcc(\'acc-reseau\')"]')
+    b.page.click('[onclick="toggleAcc(\'acc-network\')"]')
     b.page.wait_for_timeout(400)
-    c.eq(b.page.locator('#wifiSsid').input_value(), 'Maison', 'SSID affiché')
-    c.eq(b.page.locator('#wifiPass').input_value(), '', 'champ mot de passe vide')
-    c.eq(b.page.locator('#wifiPass').get_attribute('type'), 'password', 'champ de type « mot de passe » (caractères masqués)')
-    c.eq(b.page.locator('#wifiPass').get_attribute('placeholder'), 'Unchanged (leave empty to keep)', 'indique qu\'un mot de passe existe')
-    c.contains(b.page.locator('#wifiCurrent').inner_text(), 'SSID: Maison', 'réseau actuel')
-    c.lacks(b.page.content(), SECRET_WIFI, 'le mot de passe n\'est nulle part dans la page')
-    c.check(all(SECRET_WIFI not in body for _, body in b.bodies), 'ni dans les réponses du serveur')
+    c.eq(b.page.locator('#wifiSsid').input_value(), 'Home', 'SSID shown')
+    c.eq(b.page.locator('#wifiPass').input_value(), '', 'empty password field')
+    c.eq(b.page.locator('#wifiPass').get_attribute('type'), 'password', 'field of type "password" (characters hidden)')
+    c.eq(b.page.locator('#wifiPass').get_attribute('placeholder'), 'Unchanged (leave empty to keep)', 'shows that a password exists')
+    c.contains(b.page.locator('#wifiCurrent').inner_text(), 'SSID: Home', 'current network')
+    c.lacks(b.page.content(), SECRET_WIFI, 'the password is nowhere in the page')
+    c.check(all(SECRET_WIFI not in body for _, body in b.bodies), 'nor in the server responses')
 
     b.dialog_answers = {'WiFi saved. Apply now': False}
     b.requests.clear()
     b.page.click('#pane-settings button[onclick="saveWifi()"]')
     b.page.wait_for_timeout(700)
     saves = [json.loads(d) for m, u, d in b.requests if u.endswith('/api/wifi/save') and d]
-    c.eq(saves, [{'ssid': 'Maison'}], 'enregistrer sans rien changer : le mot de passe n\'est pas renvoyé')
-    c.contains(read(web.WIFI_FILE), 'PASSWORD=' + SECRET_WIFI, 'et wifi.txt garde son mot de passe')
-    c.contains(read(web.WIFI_FILE), 'HIDDEN=1', 'et ses autres réglages')
+    c.eq(saves, [{'ssid': 'Home'}], 'saving without changing anything: the password is not sent back')
+    c.contains(read(web.WIFI_FILE), 'PASSWORD=' + SECRET_WIFI, 'and wifi.txt keeps its password')
+    c.contains(read(web.WIFI_FILE), 'HIDDEN=1', 'and its other settings')
 
-    # autre réseau sans mot de passe : réseau ouvert, la page demande confirmation (refusée ici)
+    # other network without a password: open network, the page asks for confirmation (refused here)
     b.dialogs.clear()
     b.dialog_answers = {'No password': False}
     b.requests.clear()
     b.page.fill('#wifiSsid', 'Cafe')
     b.page.click('#pane-settings button[onclick="saveWifi()"]')
     b.page.wait_for_timeout(600)
-    c.check(any('open network' in d for d in b.dialogs), 'réseau sans mot de passe : confirmation « réseau ouvert »')
-    c.eq([u for m, u, d in b.requests if u.endswith('/api/wifi/save')], [], 'refusée : rien n\'est envoyé')
+    c.check(any('open network' in d for d in b.dialogs), 'network without a password: "open network" confirmation')
+    c.eq([u for m, u, d in b.requests if u.endswith('/api/wifi/save')], [], 'refused: nothing is sent')
 
-    # autre réseau avec mot de passe
+    # other network with a password
     b.dialog_answers = {'WiFi saved. Apply now': False}
     b.requests.clear()
     b.page.fill('#wifiSsid', 'Cafe')
-    b.page.fill('#wifiPass', 'nouveaumdp123')
+    b.page.fill('#wifiPass', 'newpassword123')
     b.page.click('#pane-settings button[onclick="saveWifi()"]')
     b.page.wait_for_timeout(800)
     saves = [json.loads(d) for m, u, d in b.requests if u.endswith('/api/wifi/save') and d]
-    c.eq(saves, [{'ssid': 'Cafe', 'password': 'nouveaumdp123'}], 'nouveau réseau : SSID et mot de passe envoyés')
-    c.contains(read(web.WIFI_FILE), 'SSID=Cafe\nPASSWORD=nouveaumdp123\n', 'wifi.txt mis à jour')
-    c.eq(b.page.locator('#wifiPass').input_value(), '', 'le champ est vidé après l\'enregistrement')
-    c.check(not any(u.endswith('/api/wifi/apply') for _, u, _ in b.requests), 'et le réseau n\'est pas appliqué sans accord')
-    c.eq(b.errors, [], 'sans erreur JavaScript')
+    c.eq(saves, [{'ssid': 'Cafe', 'password': 'newpassword123'}], 'new network: SSID and password sent')
+    c.contains(read(web.WIFI_FILE), 'SSID=Cafe\nPASSWORD=newpassword123\n', 'wifi.txt updated')
+    c.eq(b.page.locator('#wifiPass').input_value(), '', 'the field is cleared after saving')
+    c.check(not any(u.endswith('/api/wifi/apply') for _, u, _ in b.requests), 'and the network is not applied without consent')
+    c.eq(b.errors, [], 'no JavaScript error')
 
 
 def t_procedure(c, b):
@@ -250,15 +250,15 @@ def t_procedure(c, b):
     b.page.click('#tab-settings')
     b.page.wait_for_timeout(300)
     b.page.evaluate('toggleProcedure()')
-    b.page.wait_for_function("document.getElementById('procedurePanel').innerText.includes('ETAPE 1')", timeout=5000)
+    b.page.wait_for_function("document.getElementById('procedurePanel').innerText.includes('STEP 1')", timeout=5000)
     text = b.page.locator('#procedurePanel').inner_text()
-    c.contains(text, 'git clone https://github.com/GuillaumeGTHB/RG2W.git', 'la procédure intégrée cite le dépôt')
+    c.contains(text, 'git clone https://github.com/GuillaumeGTHB/RG2W.git', 'the built-in procedure cites the repository')
     cmds = b.page.locator('#procedurePanel div[onclick^="termSendCmd"]')
-    c.check(cmds.count() >= 15, 'les commandes sont cliquables (%d)' % cmds.count())
+    c.check(cmds.count() >= 15, 'the commands are clickable (%d)' % cmds.count())
     c.check(b.page.locator('#procedurePanel div[onclick^="termSendCmd"]:has-text("git clone https://github.com/GuillaumeGTHB")').count() >= 1,
-            'y compris « git clone »')
-    c.lacks(text.lower(), 'psk=', 'aucun profil WiFi avec mot de passe dans la procédure')
-    c.eq(b.errors, [], 'sans erreur JavaScript')
+            'including "git clone"')
+    c.lacks(text.lower(), 'psk=', 'no WiFi profile with a password in the procedure')
+    c.eq(b.errors, [], 'no JavaScript error')
 
 
 def main():
@@ -270,7 +270,7 @@ def main():
     try:
         pw_ctx = sync_playwright().start()
     except Exception as e:                          # noqa: BLE001
-        print('IGNORÉ : Playwright ne démarre pas (%s)' % e)
+        print('SKIPPED: Playwright does not start (%s)' % e)
         print('CHECKS 0 0')
         return 0
     try:
@@ -279,7 +279,7 @@ def main():
             try:
                 b = Browser(pw_ctx, base)
             except Exception as e:                  # noqa: BLE001
-                print('IGNORÉ : Chromium ne démarre pas (%s)' % str(e).splitlines()[0])
+                print('SKIPPED: Chromium does not start (%s)' % str(e).splitlines()[0])
                 print('CHECKS 0 0')
                 return 0
             try:

@@ -1,118 +1,113 @@
-# RG2W — une guitare électrique intelligente sur Raspberry Pi Zero 2 W
+# RG2W — a smart electric guitar built on a Raspberry Pi Zero 2 W
 
-> **English summary** — RG2W is a self-contained electric guitar with a built-in multi-effects
-> processor. A Raspberry Pi Zero 2 W runs PipeWire + [mod-host](https://github.com/mod-audio/mod-host)
-> with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…). The guitar plays through two small amplifiers
-> (WM8960 codec), is controlled with a button, a rotary encoder and a push-pull pot, and is configured
-> from a web page served by the guitar itself (effect chain, presets, tuner, recorder, battery
-> statistics, WiFi). It falls back to its own WiFi access point when no known network is in range.
-> The documentation is currently in French; see [`docs/`](docs/). The code and the web page
-> (English labels + a French translation file) are meant to be readable by anyone.
-> Licence: MIT.
+RG2W is a self-contained electric guitar with a built-in multi-effects processor. A Raspberry Pi Zero 2 W runs
+PipeWire and [mod-host](https://github.com/mod-audio/mod-host) with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…).
+The guitar plays through two small amplifiers (WM8960 codec), is controlled with a button, a rotary encoder and a
+push-pull pot, and is configured from a web page served by the guitar itself: effect chain, presets, tuner, recorder,
+battery statistics, WiFi. When no known network is in range, it creates its own WiFi access point so that it can always
+be reached.
 
----
-
-RG2W est une guitare autonome : le processeur d'effets, l'ampli, la batterie et le serveur de réglage
-sont **dans la guitare**. Pas d'ordinateur, pas de pédalier : on allume, on joue, et on règle tout depuis
-un téléphone.
+The processor, the amplifier, the battery and the settings server are **inside the guitar**: no computer, no
+pedalboard — switch it on, play, and tune everything from a phone.
 
 ```
-Guitare ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (chaîne de plugins LV2) ─▶ WM8960 ─▶ 2 × ampli XYSP-5W ─▶ haut-parleurs
-                                         ▲
-                       page web (Flask, port 80)  ◀── téléphone / PC (WiFi de la maison ou point d'accès RG2W)
-                       daemon GPIO (bouton, encodeur, potard, LEDs)
+Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
+                                        ▲
+                      web page (Flask, port 80)  ◀── phone / PC (home WiFi or the RG2W access point)
+                      GPIO daemon (button, encoder, pot, LEDs)
 ```
 
-## Schéma de câblage
+## Wiring diagram
 
-[![Schéma de câblage de RG2W](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
+[![RG2W wiring diagram](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
 
-*Schéma réalisé par l'auteur. Détails, liste du matériel et brochage : [`docs/materiel.md`](docs/materiel.md).*
+*Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/hardware.md`](docs/hardware.md).*
 
-## Ce que fait le projet
+## What it does
 
 | | |
 |---|---|
-| **Effets** | chaîne de plugins LV2 (noise gate, compresseur, overdrive, amplis, chorus, delay, reverb…) modifiable en direct : ajout, ordre, réglages, bypass |
-| **Presets** | enregistrés dans la guitare, rangés, colorés (LED RGB), rappelables au bouton ou depuis la page |
-| **Commandes physiques** | bouton RGB (preset suivant / précédent / extinction), encodeur (volume, niveau de batterie, accordeur), potard push-pull (mode casque, enregistrement) |
-| **Page web** | onglets Effets, Presets, Enregistrements, Accordeur, Réglages, Terminal, Stats ; interface traduisible (français fourni) |
-| **Batterie** | 2 × 18650 en série, mesure par INA219, estimation du pourcentage, historique de consommation, extinction propre |
-| **WiFi** | se connecte au réseau choisi dans `wifi.txt`, sinon crée son propre point d'accès `RG2W` pour qu'on puisse toujours le régler |
-| **Bluetooth** | la guitare apparaît comme enceinte « RG2W » : on peut jouer par-dessus un morceau envoyé par le téléphone |
-| **Enregistrement** | capture du son avec effets en WAV, téléchargeable depuis la page |
-| **Sécurité** | terminal web protégé par mot de passe (désactivé tant qu'aucun mot de passe n'est défini), voir [`docs/securite.md`](docs/securite.md) |
+| **Effects** | LV2 plugin chain (noise gate, compressor, overdrive, amps, chorus, delay, reverb…) editable live: add, reorder, tweak, bypass |
+| **Presets** | stored in the guitar, ordered, colour-coded (RGB LED), recalled with the button or from the page |
+| **Physical controls** | RGB button (next / previous preset / shutdown), encoder (volume, battery level, tuner), push-pull pot (headphone mode, recording) |
+| **Web page** | tabs Effects, Presets, Recordings, Tuner, Settings, Terminal, Stats; translatable interface (French provided) |
+| **Battery** | 2 × 18650 in series, INA219 measurement, percentage estimate, consumption history, clean shutdown |
+| **WiFi** | joins the network chosen in `wifi.txt`, otherwise creates its own `RG2W` access point so you can always configure it |
+| **Bluetooth** | the guitar shows up as an "RG2W" speaker: play along with a track streamed from your phone |
+| **Recording** | records the processed sound to WAV, downloadable from the page |
+| **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/security.md`](docs/security.md) |
 
-## Où en est le projet — à lire avant de se lancer
+## Project status — please read before you start
 
-- Le code de ce dépôt est **celui qui tourne dans la guitare** (une seule guitare, un seul prototype),
-  à deux exceptions près, ajoutées en préparant ce dépôt et **pas encore essayées sur la guitare** : le mot de
-  passe du terminal web (il était écrit en dur dans le code) et la page WiFi (le serveur ne renvoie plus le mot de
-  passe WiFi à la page). Voir [`docs/securite.md`](docs/securite.md).
-- Les tests automatiques (plus de 1 500 vérifications) tournent sur un PC avec des faux matériels : ils prouvent
-  la logique du code, **pas** le comportement électrique ni audio. Voir [`tests/`](tests/) et la section *Tests*.
-- **L'installation depuis une carte SD vierge à l'aide de ce dépôt n'a pas encore été rejouée de bout en
-  bout** : le script de déploiement est testé sur un faux système de fichiers, et la procédure
-  ([`docs/installation.md`](docs/installation.md)) reprend les étapes qui ont servi à construire la guitare,
-  mais personne ne l'a encore suivie à zéro. Si vous la suivez, vos retours sont précieux (issues bienvenues).
-- `mod-host` n'est **pas** fourni sous forme de binaire : il se compile (GPL‑3.0), voir le guide.
-- La page web n'a **aucune authentification**, sauf le terminal : à utiliser sur un réseau de confiance.
-  Lire [`docs/securite.md`](docs/securite.md).
+- The code in this repository is **the code running in the guitar** (one guitar, one prototype), with two exceptions
+  added while preparing this repository and **not yet tried on the guitar**: the web terminal password (it used to be
+  hard-coded) and the WiFi page (the server no longer sends the WiFi password to the page). See
+  [`docs/security.md`](docs/security.md).
+- The automated tests (over 1,500 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
+  electrical or audio behaviour. See [`tests/`](tests/) and the *Tests* section below.
+- **Installing from a blank SD card with this repository has not been replayed end to end yet**: the deployment script is
+  tested on a fake file system, and the procedure ([`docs/installation.md`](docs/installation.md)) reuses the steps that were
+  used to build the guitar, but nobody has followed it from scratch. If you do, your feedback is very welcome (issues
+  are open).
+- `mod-host` is **not** shipped as a binary: you build it (GPL-3.0), see the guide.
+- The web page has **no authentication**, except for the terminal: use it on a network you trust. Read
+  [`docs/security.md`](docs/security.md).
 
-## Pour commencer
+## Getting started
 
-1. Le matériel : [`docs/materiel.md`](docs/materiel.md) (liste, câblage, brochage GPIO).
-2. L'installation : [`docs/installation.md`](docs/installation.md) (carte SD, paquets, plugins, déploiement des fichiers).
-3. Le WiFi : [`docs/wifi.md`](docs/wifi.md).
-4. Comprendre le fonctionnement : [`docs/fonctionnement.md`](docs/fonctionnement.md) et [`docs/api.md`](docs/api.md).
-5. Sécurité : [`docs/securite.md`](docs/securite.md).
+1. Hardware: [`docs/hardware.md`](docs/hardware.md) (parts list, wiring, GPIO pinout).
+2. Installation: [`docs/installation.md`](docs/installation.md) (SD card, packages, plugins, deploying the files).
+3. WiFi: [`docs/wifi.md`](docs/wifi.md).
+4. How it works: [`docs/how-it-works.md`](docs/how-it-works.md) and [`docs/api.md`](docs/api.md).
+5. Security: [`docs/security.md`](docs/security.md).
 
-Installation rapide, une fois le système de base prêt (Raspberry Pi OS Lite 64 bits, utilisateur `rg2w`) :
+Quick install, once the base system is ready (Raspberry Pi OS Lite 64-bit, user `rg2w`):
 
 ```bash
 git clone https://github.com/GuillaumeGTHB/RG2W.git
 cd RG2W
-sudo python3 tools/deploy.py --dry-run          # montre ce qui serait copié, sans rien changer
-sudo python3 tools/deploy.py --first-install    # copie les fichiers, règle le système, active les services
-sudo python3 tools/deploy.py --random-terminal-password   # (facultatif) active le terminal web
+sudo python3 tools/deploy.py --dry-run          # shows what would be copied, changes nothing
+sudo python3 tools/deploy.py --first-install    # copies the files, sets up the system, enables the services
+sudo python3 tools/deploy.py --random-terminal-password   # (optional) enables the web terminal
 sudo reboot
 ```
 
-Mise à jour ultérieure : `git pull && sudo python3 tools/deploy.py` (vos presets et réglages ne sont pas écrasés).
+To update later: `git pull && sudo python3 tools/deploy.py` (your presets and settings are not overwritten).
 
-## Arborescence
+## Repository layout
 
 ```
-src/        miroir du système de fichiers de la guitare (src/usr/local/bin → /usr/local/bin, etc.)
+src/        mirror of the guitar's file system (src/usr/local/bin → /usr/local/bin, etc.)
 docs/       guides
-examples/   wifi.txt d'exemple, presets d'exemple (non installés par défaut)
-extras/     protection facultative des profils NetworkManager (overlay en RAM)
-tools/      deploy.py (installation / mise à jour), i18n_audit.py (contrôle des traductions)
-tests/      tests automatiques (run_all.sh)
+examples/   sample wifi.txt, sample presets (not installed by default)
+extras/     optional protection of the NetworkManager profiles (RAM overlay)
+tools/      deploy.py (install / update), i18n_audit.py (translation check)
+tests/      automated tests (run_all.sh)
 ```
 
 ## Tests
 
 ```bash
-sudo apt install python3-flask python3-pip     # ou: pip install flask
-pip install playwright && playwright install chromium   # seulement pour les tests de l'interface
-bash tests/run_all.sh            # tout (environ 1 minute)
-bash tests/run_all.sh --quick    # sans les tests en temps réel du GPIO et du navigateur (quelques secondes)
+sudo apt install python3-flask python3-pip     # or: pip install flask
+pip install playwright && playwright install chromium   # only for the browser tests
+bash tests/run_all.sh            # everything (about 1 minute)
+bash tests/run_all.sh --quick    # without the real-time GPIO and browser tests (a few seconds)
 ```
 
-Ce qui est vérifié : le script de déploiement sur un faux système de fichiers (`test_deploy.py`), le serveur web
-route par route (`test_web.py`), le superviseur WiFi face à un faux NetworkManager (`test_wifi.py`), le démon GPIO
-avec de faux boutons, encodeur et potard (`test_gpio.py`), la page dans un vrai navigateur (`test_ui.py`), et le
-contenu du dépôt : presets, scripts, services, traductions, liens de la documentation, absence de données
-personnelles (`test_content.py`). Aucun de ces tests ne touche au réseau ni au système de la machine qui les lance.
+What is checked: the deployment script on a fake file system (`test_deploy.py`), the web server route by route
+(`test_web.py`), the WiFi supervisor against a fake NetworkManager (`test_wifi.py`), the GPIO daemon with fake button,
+encoder and pot (`test_gpio.py`), the page in a real browser (`test_ui.py`), and the repository content: presets,
+scripts, services, translations, documentation links, absence of personal data (`test_content.py`). None of these
+tests touches the network or the system of the machine running them.
 
-## Licence et crédits
+## Author, licence and credits
 
-Code sous licence **MIT** (voir [`LICENSE`](LICENSE)). Les logiciels tiers (PipeWire, mod-host, plugins
-LV2 Guitarix / Calf / ToobAmp / Zam, Flask, etc.) gardent leurs propres licences ; ils sont installés depuis
-leurs sources officielles et ne sont pas redistribués ici, à une exception près : `src/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua`
-est une copie modifiée d'un script de WirePlumber (MIT, © Collabora, l'en-tête d'origine est conservé). Les sons de notification
-Bluetooth du dépôt sont de simples tons de synthèse créés pour le projet.
+Created by **Guillaume HAOUY**. Code under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
+(PipeWire, mod-host, the Guitarix / Calf / ToobAmp / Zam LV2 plugins, Flask, etc.) keeps its own licence; it is installed
+from its official sources and is not redistributed here, with one exception:
+`src/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua` is a modified copy of a WirePlumber script (MIT,
+© Collabora, the original header is kept). The Bluetooth notification sounds in this repository are plain synthesized
+tones created for the project.
 
-Les noms de presets d'exemple (`examples/presets/`) citent des guitaristes et des morceaux comme simple
-indication de style ; aucun enregistrement ni partition n'est inclus.
+The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style; no
+recording or sheet music is included.

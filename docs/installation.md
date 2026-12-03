@@ -1,41 +1,49 @@
 # Installation
 
-> **Statut honnête** : ce guide reprend les étapes qui ont servi à monter la guitare d'origine, nettoyées et
-> réordonnées pour utiliser `tools/deploy.py`. Le script de déploiement est testé sur un faux système de
-> fichiers (voir `tests/`), mais **l'ensemble n'a pas encore été rejoué sur une carte SD vierge**. Chaque
-> étape indique comment vérifier qu'elle a fonctionné ; en cas de doute, ouvrez une *issue* avec la sortie
-> de la commande qui échoue.
+> **Status**: `tools/deploy.py` is tested on a simulated file system (see `tests/`). The complete procedure, from a
+> blank SD card to a working guitar, has **not been replayed end to end** in this form: the last full rebuild on real
+> hardware restored the application files, and the compiled `mod-host`, from a backup archive, whereas this guide
+> installs the files with `tools/deploy.py` and builds `mod-host` (step 4). Each step says how to check that it
+> worked; if in doubt, open an *issue* with the output of the failing command.
 
-Tout se fait en SSH depuis un PC (PuTTY, Terminal, etc.). Aucune étape ne demande de copier des fichiers à la
-main : on clone le dépôt sur le Pi et on lance un script.
+Everything is done over SSH from a PC (PuTTY, Terminal, etc.). No step asks you to copy files by hand: you clone the
+repository on the Pi and run a script.
 
-## 0. Prérequis
+## 0. Prerequisites
 
-- Le matériel monté et vérifié ([`materiel.md`](materiel.md)).
-- Une carte microSD, un PC avec le logiciel *Raspberry Pi Imager*, un réseau WiFi 2,4 GHz avec accès Internet
-  pour l'installation.
-- L'utilisateur du système **doit s'appeler `rg2w`** et avoir l'identifiant 1000 (c'est le premier utilisateur créé
-  par l'Imager) : `/home/rg2w` et `/run/user/1000` sont écrits dans le code et dans les services.
+- The hardware assembled and checked ([`hardware.md`](hardware.md)).
+- A microSD card, a PC with *Raspberry Pi Imager*, and a 2.4 GHz WiFi network with Internet access for the
+  installation.
+- The system user **must be called `rg2w`** and have ID 1000 (it is the first user created by the Imager):
+  `/home/rg2w` and `/run/user/1000` are written in the code and in the services.
 
-## 1. Préparer la carte SD
+## 1. Prepare the SD card
 
-Dans *Raspberry Pi Imager* : appareil **Raspberry Pi Zero 2 W**, système **Raspberry Pi OS Lite (64 bits)**
-(Debian 13 « Trixie »). Dans les options de personnalisation :
+In *Raspberry Pi Imager*: device **Raspberry Pi Zero 2 W**, system **Raspberry Pi OS Lite (64-bit)**
+(Debian 13 "Trixie"). In the customisation options:
 
-| Option | Valeur |
+| Option | Value |
 |---|---|
-| Nom d'hôte | `RG2W` (la page sera alors joignable sur `http://rg2w.local`) |
-| Utilisateur | `rg2w` + un **mot de passe de votre choix** (ne le réutilisez pas ailleurs) |
-| WiFi | votre réseau (2,4 GHz) et son mot de passe ; pays de régulation = votre pays |
-| Services | SSH activé (mot de passe, ou mieux : clé publique) |
+| Hostname | `RG2W` (the page will then be reachable at `http://rg2w.local`) |
+| User | `rg2w` + a **password of your choice** (do not reuse it elsewhere) |
+| WiFi | your network (2.4 GHz) and its password; regulatory country = your country |
+| Services | SSH enabled (password, or better: public key) |
 
-Écrivez la carte, insérez-la dans le Pi, mettez sous tension et attendez 1 à 2 minutes.
+Write the card, insert it into the Pi, power it on and wait 1 to 2 minutes.
 
 ```bash
-ssh rg2w@rg2w.local          # ou l'adresse IP donnée par votre box
+ssh rg2w@rg2w.local          # or the IP address given by your router
 ```
 
-## 2. Paquets système
+### 1b. Protect the WiFi profile (optional, before installing anything)
+
+On a battery-powered build, a power cut can leave NetworkManager's WiFi profile damaged and the Pi unreachable. The
+optional overlay in [`../extras/nm-overlay/README.md`](../extras/nm-overlay/README.md) keeps a known-good copy of the
+profile. It was the **first** step of the last complete rebuild on real hardware, done before any package was installed,
+so that the network was known to be solid before the long downloads. Skip it if you prefer; nothing else depends on it.
+After its reboot, `mount | grep system-connections` must show an `overlay` and `ping -c1 8.8.8.8` must answer.
+
+## 2. System packages
 
 ```bash
 sudo apt update && sudo apt full-upgrade -y
@@ -45,164 +53,177 @@ sudo DEBIAN_FRONTEND=noninteractive apt install -y \
   calf-plugins guitarix-lv2 zam-plugins lilv-utils \
   python3-flask python3-rpi.gpio python3-smbus python3-aubio python3-pip i2c-tools netcat-openbsd \
   git build-essential pkg-config libreadline-dev liblilv-dev liblo-dev libfftw3-dev libjack-jackd2-dev
-python3 -m pip install pi-ina219 --break-system-packages     # en tant que rg2w (pas sudo)
+python3 -m pip install pi-ina219 --break-system-packages     # as rg2w (not sudo)
 ```
 
-`calf-plugins`, `guitarix-lv2`, `zam-plugins` et `lilv-utils` sont **obligatoires** : le catalogue de plugins
-proposés est fixe (`guitarfx_lv2.py`) et les réglages de chacun sont lus avec `lv2info` (paquet `lilv-utils`).
-`ffmpeg` sert à l'enregistrement.
+`calf-plugins`, `guitarix-lv2`, `zam-plugins` and `lilv-utils` are **mandatory**: the catalogue of available plugins is
+fixed (`guitarfx_lv2.py`) and each plugin's settings are read with `lv2info` (package `lilv-utils`).
+`ffmpeg` is used for recording.
 
-`python3-aubio` sert aux deux accordeurs (guitare et page web) ; versions de référence sur la guitare d'origine :
-`python3-aubio` 0.4.9 (paquet Debian) et `pi-ina219` 1.4.1 (installé par `pip`, avec ses dépendances, dans `~/.local`).
+`python3-aubio` is **required by both tuners** (the guitar's, started by a long press on the encoder, and the page's
+*Tuner* tab): the pitch detection is done with `aubio`, imported when a tuner starts. It is a regular Debian package
+for `arm64` in Debian 13. Reference versions on the prototype: `python3-aubio` 0.4.9 (Debian package) and
+`pi-ina219` 1.4.1 (installed by `pip`, with its dependencies, in `~/.local`).
 
-> Note : `python3-aubio` ne figurait pas dans la procédure d'origine alors que le code l'importe ; il est ajouté ici.
-> Sans lui, les accordeurs ne fonctionnent pas.
+Check: `python3 -c "import flask, RPi.GPIO, ina219, aubio; print('ok')"` must print `ok`.
 
-Vérification : `python3 -c "import flask, RPi.GPIO, ina219, aubio; print('ok')"` doit afficher `ok`.
+## 3. ToobAmp (extra amps and pedals)
 
-## 3. ToobAmp (amplis et pédales supplémentaires)
-
-Installer le paquet `.deb` précompilé (ne **pas** compiler ToobAmp : c'est long et fragile sur un Pi Zero) :
+Install the prebuilt `.deb` package (do **not** build ToobAmp: it is slow and fragile on a Pi Zero):
 
 ```bash
 cd /tmp
-# Page des versions : https://github.com/rerdavies/ToobAmp/releases
-# Choisir le fichier .deb pour Raspberry Pi 64 bits (son nom se termine par arm64 ou aarch64).
-wget <adresse du fichier .deb copiée depuis la page des versions>
-sudo apt-get install -y ./toobamp_<version>_<architecture>.deb       # apt-get, pas « apt »
-ls /usr/lib/lv2 | grep -i toob                                       # doit lister des dossiers *.lv2
+# Releases page: https://github.com/rerdavies/ToobAmp/releases
+# Pick the .deb file for 64-bit Raspberry Pi (its name ends in arm64 or aarch64).
+wget <address of the .deb file copied from the releases page>
+sudo apt-get install -y ./toobamp_<version>_<architecture>.deb       # apt-get, not "apt"
+ls /usr/lib/lv2 | grep -i toob                                       # must list *.lv2 folders
 ```
 
-La version qui a servi au développement est la **1.2.75**. Une version plus récente devrait convenir mais n'a pas
-été essayée ; une version « expérimentale » (pré‑version) est à éviter. Le nom exact du fichier peut varier d'une
-version à l'autre : prenez celui qui est affiché sur la page.
+The version used during development is **1.2.75**. A newer version should work but has not been tried; avoid an
+"experimental" (pre-release) version. The exact file name may vary from one release to the next: take the one shown on
+the page.
 
-## 4. mod-host (le moteur de plugins)
+Install ToobAmp **before the first start of the guitar** (step 8): the catalogue of plugins is built once, at the
+first start, from what is installed. If you add ToobAmp later, rebuild it (see *Quick troubleshooting*: "Plugin list
+empty or incomplete").
 
-`mod-host` n'est pas fourni en binaire dans ce dépôt (licence GPL‑3.0 : on ne redistribue pas un binaire sans
-ses sources). On le compile :
+## 4. mod-host (the plugin engine)
+
+`mod-host` is not shipped as a binary in this repository (GPL‑3.0 licence: a binary is not redistributed without its
+sources). You build it:
 
 ```bash
 cd /tmp
 git clone https://github.com/mod-audio/mod-host.git
 cd mod-host
 make
-sudo make install            # installe /usr/local/bin/mod-host
-which mod-host               # doit afficher /usr/local/bin/mod-host
+sudo make install            # installs /usr/local/bin/mod-host
+which mod-host               # must print /usr/local/bin/mod-host
 ```
 
-> La version/le commit de `mod-host` utilisé dans la guitare d'origine n'est pas connu (le programme n'affiche pas
-> sa version) ; ces commandes n'ont pas été rejouées sur le Pi. Si la compilation échoue, copiez le message d'erreur dans une *issue*.
+The build dependencies (`libreadline-dev`, `liblilv-dev`, `libfftw3-dev`, `libjack-jackd2-dev`) are in the package list
+of step 2. The version/commit of `mod-host` used on the prototype is not recorded (the program does not print its
+version), and this build has not been replayed on a blank card. If it fails, copy the error message into an *issue*.
 
-## 5. Récupérer le dépôt et déployer
+## 5. Get the repository and deploy
 
 ```bash
 cd ~
 git clone https://github.com/GuillaumeGTHB/RG2W.git
 cd RG2W
-sudo python3 tools/deploy.py --dry-run          # lit seulement : liste ce qui serait installé
+sudo python3 tools/deploy.py --dry-run          # read-only: lists what would be installed
 sudo python3 tools/deploy.py --first-install
 ```
 
-`--first-install` fait, en plus de la copie des fichiers de `src/` :
+In addition to copying the files from `src/`, `--first-install`:
 
-- ajoute (s'ils manquent) les lignes de `config.txt` (I²S, WM8960, I²C, USB hôte) et `isolcpus=3 rcu_nocbs=3`
-  à `cmdline.txt` (en gardant une seule ligne) ; les doublons exacts de ces lignes sont supprimés ;
-- crée `/boot/firmware/wifi.txt` s'il n'existe pas, avec un **mot de passe aléatoire** pour le point d'accès de
-  secours (il est affiché une fois) ;
-- autorise Python à écouter sur le port 80 (`setcap cap_net_bind_service`) ;
-- active la session utilisateur persistante (`loginctl enable-linger rg2w`) pour que PipeWire démarre sans connexion ;
-- active les services `guitarfx`, `guitarfx-wifi` et `upower` (ils démarrent au prochain démarrage) ;
-- vérifie chaque fichier `sudoers` avec `visudo -c` **avant** de l'installer ;
-- sauvegarde dans `/var/backups/rg2w/<date>/` tout fichier qu'il remplace (`--restore <dossier>` pour revenir en arrière).
+- adds (if missing) the `config.txt` lines (I²S, WM8960, I²C, USB host) and `isolcpus=3 rcu_nocbs=3` to
+  `cmdline.txt` (keeping a single line); exact duplicates of these lines are removed;
+- creates `/boot/firmware/wifi.txt` if it does not exist, with a **random password** for the fallback access point
+  (it is displayed once);
+- allows Python to listen on port 80 (`setcap cap_net_bind_service`);
+- enables the persistent user session (`loginctl enable-linger rg2w`) so that PipeWire starts without a login;
+- gives the `rg2w` user ownership of `/usr/local/share/guitarfx/` (without it, presets and settings cannot be saved
+  from the page);
+- enables the `guitarfx`, `guitarfx-wifi` and `upower` services (they start at the next boot);
+- checks every `sudoers` file with `visudo -c` **before** installing it;
+- backs up every file it replaces into `/var/backups/rg2w/<date>/` (`--restore <folder>` to roll back).
 
-Ce que le script **ne fait pas** : il ne touche jamais au réseau en cours, ne redémarre pas le service WiFi, et
-n'écrase pas vos presets (voir [`fonctionnement.md`](fonctionnement.md)).
+What the script **does not do**: it never touches the running network, does not restart the WiFi service, and does not
+overwrite your presets (see [`how-it-works.md`](how-it-works.md)).
 
-Les fichiers de `src/` qui sont des **données** (presets, `plugins_ui.json`, sons Bluetooth) ne sont installés que
-s'ils n'existent pas encore ; `--force-data` les écrase (avec sauvegarde).
+The files in `src/` that are **data** (presets, `plugins_ui.json`, Bluetooth sounds) are only installed if they do not
+exist yet; `--force-data` overwrites them (with a backup).
 
-## 6. Mot de passe du terminal web (facultatif)
+## 6. Web terminal password (optional)
 
-Sans mot de passe, l'onglet *Terminal* de la page est **désactivé** (c'est le réglage sûr par défaut).
+Without a password, the *Terminal* tab of the page is **disabled** (this is the safe default).
 
 ```bash
-sudo python3 tools/deploy.py --random-terminal-password     # génère et affiche UNE fois un mot de passe
-# ou, pour choisir le vôtre :
+sudo python3 tools/deploy.py --random-terminal-password     # generates a password and shows it ONCE
+# or, to choose your own:
 sudo python3 tools/deploy.py --set-terminal-password
-# pour le désactiver à nouveau :
+# to disable it again:
 sudo python3 tools/deploy.py --disable-terminal
 ```
 
-Le mot de passe est stocké dans `/etc/guitarfx/terminal_password` (lisible par `rg2w` seulement) et relu à chaque
-requête : pas besoin de redémarrer. Lire [`securite.md`](securite.md) avant de l'activer.
+The password is stored in `/etc/guitarfx/terminal_password` (readable by `rg2w` only) and re-read on every request:
+no need to restart. Read [`security.md`](security.md) before enabling it.
 
 ## 7. WiFi
 
-Si vous avez renseigné votre WiFi dans l'Imager, il fonctionne déjà. Pour le configurer ou le changer : éditez
-`/boot/firmware/wifi.txt` (créé par `--first-install`, modèle dans `examples/wifi.txt.example`), ou faites-le
-depuis la page (*Réglages → Network*). Détails dans [`wifi.md`](wifi.md).
+If you entered your WiFi in the Imager, it already works. To set it up or change it: edit
+`/boot/firmware/wifi.txt` (created by `--first-install`, template in `examples/wifi.txt.example`), or do it from the
+page (*Settings → Network*). Details in [`wifi.md`](wifi.md).
 
 ```bash
 sudo nano /boot/firmware/wifi.txt
 ```
 
-## 8. Redémarrer et vérifier
+## 8. Reboot and check
 
 ```bash
 sudo reboot
 ```
 
-Après environ 45 secondes, la LED d'état s'éteint et la page répond sur `http://rg2w.local` (ou l'adresse IP
-affichée par votre box). Contrôles :
+After about 45 seconds, the status LED goes out and the page answers at `http://rg2w.local` (or the IP address shown by
+your router). Checks:
 
 ```bash
 systemctl is-active guitarfx guitarfx-wifi          # active / active
 pw-cli info 0 >/dev/null && echo "PipeWire OK"
-aplay -l | grep -i wm8960                           # la carte son WM8960 est vue
-pw-link -o | grep -i irig                           # l'entrée guitare est vue (iRig branché)
-curl -s localhost/api/state | head -c 300            # le serveur répond
-journalctl -u guitarfx -n 60 --no-pager             # pas de « Traceback »
+aplay -l | grep -i wm8960                           # the WM8960 sound card is seen
+pw-link -o | grep -i irig                           # the guitar input is seen (iRig plugged in)
+curl -s localhost/api/state | head -c 300            # the server answers
+journalctl -u guitarfx -n 60 --no-pager             # no "Traceback"
 ```
 
-Au premier démarrage, la guitare lit les réglages de chaque plugin avec `lv2info` et les range dans
-`plugins_cache.json` ; cela peut prendre une à deux minutes sur un Pi Zero. Les journaux de `mod-host`, du démarrage GPIO et du Bluetooth sont dans `/tmp/`
-(`mod-host.log`, `gpio.log`, `bt-*.log`) ; le journal systemd est volatil (perdu à l'extinction).
+After the first start, once the plugin catalogue has been built, check that ToobAmp was found (the count must be above 0):
 
-## 9. Réglages du système (déjà faits par `--first-install`, rappelés pour mémoire)
+```bash
+grep -c -i toob /usr/local/share/guitarfx/plugins_cache.json
+```
 
-| Réglage | Fichier |
+On first boot, the guitar reads each plugin's settings with `lv2info` and stores them in `plugins_cache.json`; this can
+take one to two minutes on a Pi Zero. The logs of `mod-host`, of the GPIO startup and of Bluetooth are in `/tmp/`
+(`mod-host.log`, `gpio.log`, `bt-*.log`); the systemd journal is volatile (lost at power-off).
+
+## 9. System settings (already done by `--first-install`, listed for reference)
+
+| Setting | File |
 |---|---|
-| Connexion automatique sur la console | `etc/systemd/system/getty@tty1.service.d/autologin.conf` |
-| Bluetooth sans session graphique | `etc/wireplumber/wireplumber.conf.d/51-bluetooth-headless.conf`, `…/53-no-suspend.conf`, `upower.service.d/headless.conf`, et `~/.config/wireplumber/scripts/monitors/bluez.lua` |
-| L'iRig n'est pas repris automatiquement par PipeWire | `etc/wireplumber/wireplumber.conf.d/55-no-auto-irig.conf` |
-| Priorité temps réel pour le groupe `audio` | `etc/security/limits.d/audio.conf` |
-| Droits sudo limités (extinction, sauvegardes, gouverneur CPU) | `etc/sudoers.d/guitarfx-*` |
-| WiFi : pas d'économie d'énergie | `etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` |
+| Automatic login on the console | `etc/systemd/system/getty@tty1.service.d/autologin.conf` |
+| Bluetooth without a graphical session | `etc/wireplumber/wireplumber.conf.d/51-bluetooth-headless.conf`, `…/53-no-suspend.conf`, `upower.service.d/headless.conf`, and `~/.config/wireplumber/scripts/monitors/bluez.lua` |
+| The iRig is not picked up automatically by PipeWire | `etc/wireplumber/wireplumber.conf.d/55-no-auto-irig.conf` |
+| Real-time priority for the `audio` group | `etc/security/limits.d/audio.conf` |
+| Limited sudo rights (shutdown, backups, CPU governor) | `etc/sudoers.d/guitarfx-*` |
+| WiFi: no power saving | `etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` |
 
-`bluez.lua` est une copie modifiée du script de WirePlumber qui gère le Bluetooth : si WirePlumber est mis à jour par
-`apt`, cette copie continue de passer avant la version du système. Si le Bluetooth se comporte étrangement après une
-mise à jour, essayez sans ce fichier (il se trouve dans `/home/rg2w/.config/wireplumber/scripts/monitors/`).
+`bluez.lua` is a modified copy of the WirePlumber script that handles Bluetooth: if WirePlumber is updated by `apt`, this
+copy still takes precedence over the system version. If Bluetooth behaves strangely after an update, try without this
+file (it is in `/home/rg2w/.config/wireplumber/scripts/monitors/`).
 
-Les profils NetworkManager peuvent en plus être protégés par un overlay en RAM : voir
-[`../extras/nm-overlay/README.md`](../extras/nm-overlay/README.md) (facultatif).
+NetworkManager profiles can additionally be protected by a RAM overlay: see
+[`../extras/nm-overlay/README.md`](../extras/nm-overlay/README.md) (optional).
 
-## Dépannage rapide
+## Quick troubleshooting
 
-| Symptôme | Piste |
+| Symptom | Lead |
 |---|---|
-| Pas de son | `aplay -l` montre-t-il `wm8960` ? `journalctl -u guitarfx` ; `/tmp/mod-host.log` ; l'iRig est‑il branché au démarrage ? |
-| La page ne répond pas | `systemctl status guitarfx` ; le port 80 exige le `setcap` de l'étape 5 (`getcap $(readlink -f $(which python3))`) ; après une mise à jour de `python3`, relancer `sudo python3 tools/deploy.py --first-install` |
-| Le Pi est injoignable | attendre 2 min ; chercher le réseau WiFi `RG2W` (point d'accès de secours, voir `wifi.md`) |
-| `mod-host` absent | `which mod-host` ; refaire l'étape 4 |
-| Liste de plugins vide ou incomplète | supprimer `/usr/local/share/guitarfx/plugins_cache.json` puis `sudo systemctl restart guitarfx` ; `lv2info <URI>` doit répondre pour chaque plugin (paquets Calf, Guitarix, Zam, ToobAmp installés ?) |
-| Le Bluetooth ne se connecte pas | `bluetoothctl show` (Powered: yes) ; `/tmp/bt-agent.log` |
-| La batterie affiche n'importe quoi | `i2cdetect -y 1` doit montrer `40` ; vérifier le shunt et `CELL_MAH`/`V_MIN`/`V_MAX` |
+| No sound | does `aplay -l` show `wm8960`? `journalctl -u guitarfx`; `/tmp/mod-host.log`; was the iRig plugged in at boot? |
+| The page does not answer | `systemctl status guitarfx`; port 80 requires the `setcap` of step 5 (`getcap $(readlink -f $(which python3))`); after a `python3` update, run `sudo python3 tools/deploy.py --first-install` again |
+| The Pi cannot be reached | wait 2 min; look for the `RG2W` WiFi network (fallback access point, see `wifi.md`) |
+| `mod-host` missing | `which mod-host`; redo step 4 |
+| Plugin list empty or incomplete | delete `/usr/local/share/guitarfx/plugins_cache.json` then `sudo systemctl restart guitarfx`; `lv2info <URI>` must answer for every plugin (are the Calf, Guitarix, Zam and ToobAmp packages installed?) |
+| Very quiet after a reboot (around 40 %) | PipeWire resets the output level when `mod-host` starts; `guitarfx-start.sh` sets it again afterwards (level in *Settings*). To test by hand: `pactl set-sink-volume @DEFAULT_SINK@ 200%` |
+| Bluetooth does not connect | `bluetoothctl show` (Powered: yes); `/tmp/bt-agent.log` |
+| The battery shows nonsense | `i2cdetect -y 1` must show `40`; check the shunt and `CELL_MAH`/`V_MIN`/`V_MAX` |
 
-## À ne jamais faire
+## Never do this
 
-- Ne pas mettre `systemd.run=` dans `cmdline.txt` (le démarrage se bloque).
-- Ne pas compiler ToobAmp depuis les sources (utiliser le `.deb`).
-- Ne pas installer le `.deb` avec `apt` (utiliser `apt-get install ./fichier.deb`).
-- Ne pas redémarrer au milieu de l'installation.
-- Ne pas publier une sauvegarde faite depuis la page : elle contient le mot de passe WiFi (voir `securite.md`).
+- Do not put `systemd.run=` in `cmdline.txt` (the boot hangs).
+- Do not build ToobAmp from source (use the `.deb`).
+- Do not install the `.deb` with `apt` (use `apt-get install ./file.deb`).
+- Do not reboot in the middle of the installation.
+- Do not publish a backup made from the page: it contains the WiFi password (see `security.md`).

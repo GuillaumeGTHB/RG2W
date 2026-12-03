@@ -3,7 +3,7 @@
 
 The page is written in English; ``lang/Français.txt`` holds one line per text:
 
-    English text = Texte français
+    English text = French translation
 
 This script reports:
   * texts used by the page (or by the server, for error messages shown on the
@@ -57,19 +57,19 @@ def parse_translations(text):
             continue
         eq = line.find(' = ')
         if eq == -1:
-            problems.append('ligne %d : pas de « = » (la page l\'ignore) : %s' % (n, line[:60]))
+            problems.append('line %d: no " = " (the page ignores it): %s' % (n, line[:60]))
             continue
         key, val = line[:eq].strip(), line[eq + 3:].strip()
         if not key or not val:
-            problems.append('ligne %d : clé ou traduction vide : %s' % (n, line[:60]))
+            problems.append('line %d: empty key or translation: %s' % (n, line[:60]))
             continue
         if key in table:
-            problems.append('ligne %d : clé en double : %s' % (n, key[:60]))
+            problems.append('line %d: duplicate key: %s' % (n, key[:60]))
         table[key] = val
         if placeholders(key) != placeholders(val):
-            problems.append('ligne %d : {variables} différentes entre l\'anglais et le français : %s' % (n, key[:60]))
+            problems.append('line %d: {variables} differ between the English and the French: %s' % (n, key[:60]))
         if key != line[:eq] or val != line[eq + 3:]:
-            problems.append('ligne %d : espaces en trop autour du texte : %s' % (n, key[:60]))
+            problems.append('line %d: extra spaces around the text: %s' % (n, key[:60]))
     return table, problems
 
 
@@ -110,18 +110,18 @@ def audit(root):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--root', default=os.path.join(REPO, 'src'),
-                    help='racine de l\'arbre à contrôler (par défaut : src/ du dépôt)')
+                    help='root of the tree to check (default: the repository\'s src/)')
     args = ap.parse_args(argv)
     table, used, missing, unused, problems = audit(args.root)
-    print('%d traductions, %d textes utilisés par la page ou le serveur' % (len(table), len(used)))
+    print('%d translations, %d texts used by the page or the server' % (len(table), len(used)))
     for k in missing:
-        print('MANQUANTE : %s' % k)
+        print('MISSING: %s' % k)
     for k in unused:
-        print('INUTILISÉE : %s' % k)
+        print('UNUSED: %s' % k)
     for p in problems:
-        print('PROBLÈME : %s' % p)
+        print('PROBLEM: %s' % p)
     n = len(missing) + len(unused) + len(problems)
-    print('=> %s' % ('rien à signaler' if not n else '%d point(s) à corriger' % n))
+    print('=> %s' % ('nothing to report' if not n else '%d item(s) to fix' % n))
     return 1 if n else 0
 
 

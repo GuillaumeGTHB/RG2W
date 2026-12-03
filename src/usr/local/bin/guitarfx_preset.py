@@ -5,8 +5,8 @@ MOD_HOST_IP = "127.0.0.1"
 MOD_HOST_PORT = 5555
 
 def start_modhost():
-    # Memes conditions que guitarfx-start.sh (pw-jack + coeur isole + LV2_PATH),
-    # sinon un mod-host relance ne retrouve ni PipeWire-JACK ni les plugins
+    # Same conditions as guitarfx-start.sh (pw-jack + isolated core + LV2_PATH),
+    # otherwise a restarted mod-host finds neither PipeWire-JACK nor the plugins
     env = {**os.environ, 'LV2_PATH': '/usr/lib/lv2',
            'XDG_RUNTIME_DIR': os.environ.get('XDG_RUNTIME_DIR', '/run/user/1000')}
     with open('/tmp/mod-host.log', 'a') as log:
@@ -27,7 +27,7 @@ def ensure_modhost():
     for _ in range(3):
         if test_connection():
             return True
-        print("Redémarrage mod-host...")
+        print("Restarting mod-host...")
         subprocess.run(["killall", "mod-host"], capture_output=True)
         time.sleep(0.5)
         start_modhost()
