@@ -1,0 +1,18 @@
+[Unit]
+Description=GuitarFX RG2W
+After=pipewire.service wireplumber.service bluetooth.service network.target
+Wants=pipewire.service wireplumber.service
+
+[Service]
+TimeoutStopSec=5
+Type=simple
+User=rg2w
+Environment=HOME=/home/rg2w
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+WorkingDirectory=/home/rg2w
+ExecStart=/usr/local/bin/guitarfx-start.sh
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

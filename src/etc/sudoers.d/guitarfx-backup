@@ -1,0 +1,1 @@
+rg2w ALL=(ALL) NOPASSWD: /bin/tar, /bin/rm, /bin/chown

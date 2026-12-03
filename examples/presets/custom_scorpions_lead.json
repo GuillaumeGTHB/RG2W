@@ -1,0 +1,180 @@
+{
+  "name": "Scorpions Lead",
+  "led_color": "white",
+  "order": 8,
+  "vol_min": 75,
+  "vol_max": 90,
+  "vol_step": 1,
+  "quantum": 512,
+  "plugins": [
+    {
+      "instance": 0,
+      "uri": "http://two-play.com/plugins/toob-noise-gate",
+      "name": "TooB Noise Gate",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "params": {
+        "threshold": -45,
+        "hysteresis": -8,
+        "reduction": -42,
+        "attack": 3,
+        "hold": 30,
+        "release": 110
+      },
+      "param_values": {
+        "threshold": -45,
+        "hysteresis": -8,
+        "reduction": -42,
+        "attack": 3,
+        "hold": 30,
+        "release": 110
+      },
+      "enabled": true
+    },
+    {
+      "instance": 1,
+      "uri": "http://guitarix.sourceforge.net/plugins/gxts9#ts9sim",
+      "name": "GxTubeScreamer",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "params": {
+        "fslider0_": 3.0,
+        "fslider1_": 750,
+        "fslider2_": 0.55,
+        "BYPASS": 1.0
+      },
+      "param_values": {
+        "fslider0_": 3.0,
+        "fslider1_": 750,
+        "fslider2_": 0.55,
+        "BYPASS": 1.0
+      },
+      "enabled": true
+    },
+    {
+      "instance": 2,
+      "uri": "http://guitarix.sourceforge.net/plugins/gx_amp#GUITARIX",
+      "name": "GxAmplifier-X",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "params": {
+        "MasterGain": 5,
+        "PreGain": 4,
+        "Distortion": 58,
+        "Drive": 0.68,
+        "Middle": 0.6,
+        "Bass": 0.6,
+        "Treble": 0.75,
+        "Cabinet": 10.0,
+        "Presence": 7.5,
+        "model": 6,
+        "t_model": 4,
+        "c_model": 8,
+        "BYPASS": 1.0,
+        "HIGHGAIN": 0
+      },
+      "param_values": {
+        "MasterGain": 5,
+        "PreGain": 4,
+        "Distortion": 58,
+        "Drive": 0.68,
+        "Middle": 0.6,
+        "Bass": 0.6,
+        "Treble": 0.75,
+        "Cabinet": 10.0,
+        "Presence": 7.5,
+        "model": 6,
+        "t_model": 4,
+        "c_model": 8,
+        "BYPASS": 1.0,
+        "HIGHGAIN": 0
+      },
+      "enabled": true
+    },
+    {
+      "instance": 3,
+      "uri": "http://calf.sourceforge.net/plugins/MultiChorus",
+      "name": "Calf Multi Chorus",
+      "audio_in": "in_l",
+      "audio_out_l": "out_l",
+      "audio_out_r": "out_r",
+      "params": {
+        "min_delay": 3.0,
+        "mod_depth": 1.5,
+        "mod_rate": 1.2,
+        "stereo": 90,
+        "voices": 2,
+        "vphase": 64.0,
+        "amount": 1.2,
+        "dry": 3.5,
+        "freq": 100.0,
+        "freq2": 5000.0,
+        "q": 0.125,
+        "overlap": 0.75,
+        "on": 1.0,
+        "level_in": 1.0,
+        "level_out": 1.0,
+        "lfo": 1.0
+      },
+      "param_values": {
+        "min_delay": 3.0,
+        "mod_depth": 1.5,
+        "mod_rate": 1.2,
+        "stereo": 90,
+        "voices": 2,
+        "vphase": 64.0,
+        "amount": 1.2,
+        "dry": 3.5,
+        "freq": 100.0,
+        "freq2": 5000.0,
+        "q": 0.125,
+        "overlap": 0.75,
+        "on": 1.0,
+        "level_in": 1.0,
+        "level_out": 1.0,
+        "lfo": 1.0
+      },
+      "enabled": true
+    },
+    {
+      "instance": 4,
+      "uri": "http://calf.sourceforge.net/plugins/Reverb",
+      "name": "Calf Reverb",
+      "audio_in": "in_l",
+      "audio_out_l": "out_l",
+      "audio_out_r": "out_r",
+      "params": {
+        "decay_time": 2.2,
+        "hf_damp": 11000,
+        "room_size": 1.8,
+        "diffusion": 0.6,
+        "amount": 0.2,
+        "dry": 1.0,
+        "predelay": 10,
+        "bass_cut": 200,
+        "treble_cut": 9000,
+        "on": 1.0,
+        "level_in": 1.0,
+        "level_out": 1.0
+      },
+      "param_values": {
+        "decay_time": 2.2,
+        "hf_damp": 11000,
+        "room_size": 1.8,
+        "diffusion": 0.6,
+        "amount": 0.2,
+        "dry": 1.0,
+        "predelay": 10,
+        "bass_cut": 200,
+        "treble_cut": 9000,
+        "on": 1.0,
+        "level_in": 1.0,
+        "level_out": 1.0
+      },
+      "enabled": true
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Lint settings for the whole repository.
+# E9: syntax errors, F: pyflakes (unused names, undefined names), B: likely bugs.
+target-version = "py311"
+line-length = 120
+
+[lint]
+select = ["E9", "F", "B"]
+ignore = [
+  "B905",   # zip() without strict=: harmless here
+  "B007",   # unused loop variable: kept for readability
+]
+
+[lint.per-file-ignores]
+# Identical to the file running on the guitar; the unused variable is harmless.
+"src/usr/local/bin/guitarfx_lv2.py" = ["F841"]

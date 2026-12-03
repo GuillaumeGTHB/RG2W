@@ -1,0 +1,1 @@
+rg2w ALL=(ALL) NOPASSWD: /sbin/shutdown, /usr/sbin/shutdown, /sbin/reboot, /usr/sbin/modprobe

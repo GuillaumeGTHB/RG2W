@@ -1,0 +1,41 @@
+# Secrets and personal data: never commit these
+wifi.txt
+terminal_password
+*.nmconnection
+Backup_*.tar.gz
+guitarfx-backup-*.tar.gz
+Log_probleme_*.txt
+*.wav
+!src/usr/local/share/guitarfx/bt_connect.wav
+!src/usr/local/share/guitarfx/bt_disconnect.wav
+!tests/fixtures/**/*.wav
+
+# Python, editors, OS
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Run-time state of a guitar (if a mirror of /usr/local/share/guitarfx is ever copied back)
+/src/usr/local/share/guitarfx/stats.json
+/src/usr/local/share/guitarfx/current_*.txt
+/src/usr/local/share/guitarfx/current_chain.json
+/src/usr/local/share/guitarfx/plugins_cache.json
+/src/usr/local/share/guitarfx/last_preset.txt
+/src/usr/local/share/guitarfx/sleep_config.txt
+/src/usr/local/share/guitarfx/default_volume.txt
+/src/usr/local/share/guitarfx/bt_gain.txt
+/src/usr/local/share/guitarfx/bt_sound_vol.txt
+/src/usr/local/share/guitarfx/sink_*.txt
+/src/usr/local/share/guitarfx/presets/custom_*.json
+/src/usr/local/share/guitarfx/presets/backup/
+/src/usr/local/share/guitarfx/presets/factory/
+/src/usr/local/share/guitarfx/web/*.bak*
+/src/usr/local/bin/mod-host
+/src/boot/
+
+# motifs de détection de secrets propres à chaque développeur
+tests/forbidden.local.txt

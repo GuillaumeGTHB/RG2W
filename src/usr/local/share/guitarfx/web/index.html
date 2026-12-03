@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RG2W</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--terminal-bg:#1a1a1a;--terminal-text:#cccccc;--knob-top:#3a3a3a;--knob-bot:#1a1a1a;--bg:#0d1117;--panel:#161b22;--card:#1c2128;--border:#2d333b;--text:#e6edf3;--muted:#7d8590;--accent:#00c870;--accent2:#00a858;--red:#f85149;--blue:#58a6ff;--yellow:#d29922;--green:#3fb950}
+:root.light{--terminal-bg:#f0f0f0;--terminal-text:#1f2328;--knob-top:#606060;--knob-bot:#404040;--bg:#f6f8fa;--panel:#ffffff;--card:#ffffff;--border:#d0d7de;--text:#1f2328;--muted:#636c76;--accent:#22a84a;--accent2:#1a7f37;--red:#cf222e;--blue:#0969da;--yellow:#9a6700;--green:#1a7f37}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.logo{font-size:18px;font-weight:800;color:var(--accent);letter-spacing:2px}
+.ip-tag{font-size:10px;color:var(--muted);font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;user-select:all}
+.preset-pill{display:flex;align-items:center;gap:8px;cursor:pointer;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 12px}
+.preset-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.preset-name{font-size:13px;font-weight:600}
+.hdr-right{display:flex;gap:8px;align-items:center}
+.pill{font-size:10px;padding:4px 9px;border-radius:12px;font-weight:600;background:var(--card);border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.hdr{flex-wrap:wrap;gap:6px 10px}
+.hdr-right{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:480px){.hdr{padding:8px 12px}.hdr-right{flex:1 0 100%;justify-content:flex-start;gap:6px}}
+@keyframes recblink{0%,100%{opacity:1}50%{opacity:0.3}}
+.pill.bt-on{color:var(--green);background:#0a1a10;border-color:#1a3a20}
+.tabs{display:flex;background:var(--panel);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+.tab{flex:1;min-width:0;padding:12px 4px;text-align:center;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:.15s;white-space:nowrap}
+@media(max-width:480px){.tab{flex:0 0 auto;font-size:13px;padding:12px 18px;}}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.content{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0;position:relative}
+.pane{display:none;flex:1;overflow-y:auto;flex-direction:column;-webkit-overflow-scrolling:touch}
+.pane.active{display:flex;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.sec{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);padding:14px 16px 6px}
+.chain-wrap{padding:0 12px 12px;display:flex;flex-direction:column;gap:6px}
+.plugin-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.plugin-head{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.plugin-name{font-size:14px;font-weight:600;flex:1}
+.plugin-idx{font-size:11px;color:var(--muted);background:var(--panel);padding:2px 7px;border-radius:8px}
+.plugin-btns{display:flex;gap:5px}
+.pbtn{background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:13px;padding:4px 8px;border-radius:6px;cursor:pointer}
+.pbtn:hover{color:var(--text)}
+.pbtn.del:hover{color:var(--red);border-color:var(--red)}
+.params{padding:0 12px 12px;display:none;flex-direction:column;gap:8px}
+.params.open{display:flex}
+
+.acc-cat{padding:8px 12px;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);background:var(--panel);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;user-select:none}
+.acc-cat:hover{color:var(--text);background:var(--card)}
+.acc-cat.open{color:var(--accent)}
+.acc-items{display:none;background:var(--bg)}
+.acc-items.open{display:block}
+.acc-item{padding:7px 16px;font-size:12px;color:var(--text);cursor:pointer;border-bottom:1px solid var(--border)}
+.acc-item:hover{background:var(--card);color:var(--accent)}
+.acc-item.selected{background:var(--card);color:var(--accent);font-weight:700}
+.disc-btn{padding:4px 8px;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-size:11px;margin:2px}
+.disc-sel{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.knob-grid{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px 4px;justify-content:space-between}.knob-radio-row{display:flex;align-items:center;gap:8px;padding:2px 12px}.knob-grid::after{content:'';flex:0 0 90px}
+@media(max-width:480px){
+  .knob-grid{gap:12px;padding:12px}
+  .knob-label{max-width:64px;font-size:11px}
+  .knob-val{font-size:11px}
+}
+#hueSlider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #333;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+#hueSlider::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #333;cursor:pointer;box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.preset-edit-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;z-index:1000;min-width:280px;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+.preset-edit-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:999}
+.knob-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:ns-resize;user-select:none;min-width:90px}.knob-canvas{overflow:visible}
+.knob-canvas{display:block}
+.knob-label{font-size:10px;color:var(--text);text-align:center;max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.knob-val{font-size:10px;color:var(--accent);font-family:monospace}
+
+.add-wrap{padding:12px;padding-bottom:40px}
+.add-btn{width:100%;margin-top:8px;padding:11px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
+.preset-list{padding:0 12px 8px;display:flex;flex-direction:column;gap:6px}
+.preset-card{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.pdot{width:16px;height:16px;border-radius:50%;flex-shrink:0;cursor:pointer}
+.pinfo{flex:1;cursor:pointer;min-width:0}
+.pname{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pacts{display:flex;gap:5px;flex-shrink:0}
+.pact{background:var(--panel);border:1px solid var(--border);color:var(--muted);font-size:13px;padding:5px 8px;border-radius:6px;cursor:pointer}
+.pact:hover{color:var(--text)}
+.pact.del:hover{color:var(--red);border-color:var(--red)}
+.cpicker{display:none;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--panel);border-top:1px solid var(--border)}
+.cpicker.open{display:flex}
+.cpick{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent}
+.cpick:hover,.cpick.sel{border-color:#fff}
+.tn-bar{height:100%;width:50%;background:var(--muted);border-radius:8px;transition:width .1s,background .1s}
+.tn-center{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--accent);opacity:.6}
+.tn-btn{padding:12px 36px;background:var(--accent);color:#000;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+.tn-btn.stop{background:var(--red)}
+.stats-grid{padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px}
+.slabel{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.sval{font-size:20px;font-weight:700;color:var(--accent)}
+.sval.warn{color:var(--yellow)}
+.sval.danger{color:var(--red)}
+.ssub{font-size:10px;color:var(--muted);margin-top:2px}
+.set-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px;margin:0 12px 8px}
+.set-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.acc-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:10px;cursor:pointer;margin-bottom:6px;font-weight:700;font-size:14px;user-select:none}
+.acc-header:hover{border-color:var(--accent)}
+.sub-acc-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;margin-bottom:4px;font-weight:600;font-size:13px;user-select:none}
+.sub-acc-header:hover{border-color:var(--accent)}
+.sub-acc-body{display:none;padding:2px 0 6px}
+.sub-acc-body.open{display:block}
+.acc-arrow{transition:transform 0.2s;font-size:12px;color:var(--muted)}
+.acc-body{display:none;padding:0 4px 8px}
+.acc-body.open{display:block}
+.set-desc{font-size:11px;color:var(--muted);margin-bottom:10px}
+.set-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.set-btn{width:100%;padding:10px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-top:4px}
+.set-btn.danger{background:var(--card);border:1px solid var(--red);color:var(--red)}
+</style>
+
+<script>
+// ── Traductions ─────────────────────────────────────────────────────────────
+// Les textes de l'interface sont en anglais ; une langue = un fichier web/lang/<Nom>.txt
+// (une ligne « texte anglais = traduction » par entrée). t(clé) renvoie la clé si rien n'est traduit.
+let TRANSLATIONS = {};
+let _lang = '';
+try { _lang = localStorage.getItem('lang') || ''; } catch (e) {}
+function t(key, vars) {
+  let s = (_lang && Object.prototype.hasOwnProperty.call(TRANSLATIONS, key)) ? TRANSLATIONS[key] : key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  return s;
+}
+function applyLang() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
+  const sel = document.getElementById('langSelect');
+  if (sel) sel.value = _lang || '';
+  if (typeof updateTunerBtn === 'function') updateTunerBtn();
+}
+function setTheme(theme) {
+  document.documentElement.className = theme === 'light' ? 'light' : '';
+  try { localStorage.setItem('theme', theme); } catch (e) {}
+  const td = document.getElementById('themeDark');
+  const tl = document.getElementById('themeLight');
+  if (td) td.className = 'disc-btn' + (theme === 'dark' ? ' disc-sel' : '');
+  if (tl) tl.className = 'disc-btn' + (theme === 'light' ? ' disc-sel' : '');
+}
+function setLang(lang) {
+  _lang = lang;
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  loadLang(lang).then(refreshTexts);
+}
+</script>
+</head>
+<body>
+<div class="hdr">
+  <div class="brand">
+    <div class="logo">RG2W</div>
+    <div class="ip-tag" id="ipTag" title="">--</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:4px">
+  <div class="preset-pill" onclick="switchTab('presets')">
+    <div class="preset-dot" id="hdrDot"></div>
+    <div class="preset-name" id="hdrName">Loading...</div>
+  </div>
+  </div>
+  <div class="hdr-right">
+    <div class="pill" id="batPill">--</div>
+    <div class="pill" id="recPill" style="display:none;color:var(--red);border-color:var(--red);animation:recblink 1s infinite">● REC</div>
+    <div class="pill" id="volPill">--</div>
+    <div class="pill" id="cpuPill">--%</div>
+    <div class="pill" id="tempPill">--°C</div>
+    <div class="pill" id="btPill">BT</div>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" id="tab-chain" onclick="switchTab('chain')" data-i18n="Effects">Effects</div>
+  <div class="tab" id="tab-presets" onclick="switchTab('presets')" data-i18n="Presets">Presets</div>
+  <div class="tab" id="tab-recordings" onclick="switchTab('recordings')" data-i18n="Recordings">Recordings</div>
+  <div class="tab" id="tab-tuner" onclick="switchTab('tuner')" data-i18n="Tuner">Tuner</div>
+  <div class="tab" id="tab-settings" onclick="switchTab('settings')" data-i18n="Settings">Settings</div>
+  <div class="tab" id="tab-terminal" onclick="switchTab('terminal')" data-i18n="Terminal">Terminal</div>
+  <div class="tab" id="tab-stats" onclick="switchTab('stats')" data-i18n="Stats">Stats</div>
+</div>
+<div class="content">
+  <div class="pane active" id="pane-chain">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:4px">
+      <div class="sec" data-i18n="Effects chain" style="margin:0">Effects chain</div>
+      <button id="revertBtn" onclick="revertPreset()" style="display:none;font-size:11px;color:var(--red);background:none;border:1px solid var(--red);padding:4px 10px;border-radius:6px;cursor:pointer;margin-right:12px" data-i18n="↩ Cancel">↩ Cancel</button>
+    </div>
+    <div class="chain-wrap" id="chainWrap"></div>
+    <div class="add-wrap">
+      <div id="pluginAccordionWrap" style="display:none;border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--card);margin-bottom:6px;max-height:300px;overflow-y:auto"><div id="pluginAccordion"></div></div>
+      <button class="add-btn" onclick="toggleAccordion()" id="btnChoosePlugin" style="background:var(--card);border:1px solid var(--border);color:var(--text)" data-i18n="Choose a plugin...">Choose a plugin...</button>
+      <div id="selectedPlugin" style="display:none;margin-top:6px;background:var(--bg);border:1px solid var(--accent);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--accent)"></div>
+      <button class="add-btn" onclick="addPlugin()" style="margin-top:6px" data-i18n="Add">Add</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <div style="flex:1">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px" data-i18n="Min volume">Min volume</div>
+          <input type="number" id="volMin" min="0" max="127" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:6px;font-size:13px" oninput="updateVolRange()">
+        </div>
+        <div style="flex:1">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px" data-i18n="Max volume">Max volume</div>
+          <input type="number" id="volMax" min="0" max="127" style="width:100%;background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:6px;font-size:13px" oninput="updateVolRange()">
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+        <span style="font-size:12px;color:var(--muted);white-space:nowrap" data-i18n="Buffer:">Buffer:</span>
+        <select id="presetQuantum" onchange="changeQuantum()" style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:8px;font-size:13px">
+          <option value="128" data-i18n="128 - Low latency">128 - Low latency</option>
+          <option value="256" data-i18n="256 - Balanced">256 - Balanced</option>
+          <option value="512" data-i18n="512 - Stable">512 - Stable</option>
+          <option value="1024" data-i18n="1024 - Very stable">1024 - Very stable</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button class="add-btn" style="background:var(--card);border:1px solid var(--accent);color:var(--accent)" onclick="savePreset()" data-i18n="Save">Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="pane" id="pane-presets">
+    <div class="sec" data-i18n="Presets">Presets</div>
+    <div class="preset-list" id="listAll"></div>
+  <button onclick="createPreset()" style="margin:8px 12px;width:calc(100% - 24px);padding:10px;background:var(--card);border:1px solid var(--accent);color:var(--accent);border-radius:8px;cursor:pointer;font-size:13px;font-weight:700" data-i18n="+ New preset">+ New preset</button>
+  </div>
+  <div class="pane" id="pane-tuner">
+    <div style="padding:12px 16px 4px;display:flex;gap:8px;align-items:center">
+      <select id="tnTuning" onchange="updateTuningDisplay()" style="flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:8px;font-size:13px">
+        <option value="standard" data-i18n="Standard - E A D G B E">Standard - E A D G B E</option>
+        <option value="dropd" data-i18n="Drop D - D A D G B E">Drop D - D A D G B E</option>
+        <option value="openg" data-i18n="Open G - D G D G B D">Open G - D G D G B D</option>
+        <option value="dadgad" data-i18n="DADGAD - D A D G A D">DADGAD - D A D G A D</option>
+        <option value="opend" data-i18n="Open D - D A D F# A D">Open D - D A D F# A D</option>
+        <option value="halfdown" data-i18n="Half step down - Eb Ab Db Gb Bb Eb">Half step down - Eb Ab Db Gb Bb Eb</option>
+      </select>
+      <button class="tn-btn" id="tnBtn" onclick="toggleTuner()" style="padding:8px 16px;font-size:13px">Start</button>
+    </div>
+    <div style="padding:8px 16px 0;display:flex;gap:6px;justify-content:center" id="tnStrings"></div>
+    <div style="display:flex;flex-direction:column;align-items:center;padding:16px 20px;gap:14px">
+      <div id="tnNote" style="font-size:80px;font-weight:900;color:var(--accent);letter-spacing:4px;transition:color .1s;line-height:1">--</div>
+      <div style="display:flex;gap:16px;align-items:center">
+        <div id="tnFreq" style="font-size:15px;color:var(--muted)">-- Hz</div>
+        <div id="tnString" style="font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 10px;border-radius:12px">--</div>
+      </div>
+      <div style="width:100%;max-width:320px;position:relative">
+        <div style="background:var(--card);border-radius:8px;height:14px;overflow:hidden;border:1px solid var(--border)">
+          <div class="tn-bar" id="tnBar"></div>
+        </div>
+        <div class="tn-center"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;width:100%;max-width:320px;font-size:10px;color:var(--muted)">
+        <span>-50c</span><span style="color:var(--accent);font-weight:700" data-i18n="IN TUNE">IN TUNE</span><span>+50c</span>
+      </div>
+      <div id="tnCents" style="font-size:18px;font-weight:700;color:var(--muted)">0 cents</div>
+    </div>
+  </div>
+  <div class="pane" id="pane-stats">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px">
+      <span style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)" data-i18n="Statistics">Statistics</span>
+      <button onclick="resetStats()" style="background:var(--card);border:1px solid var(--red);color:var(--red);font-size:11px;padding:5px 12px;border-radius:8px;cursor:pointer" data-i18n="Reset">Reset</button>
+    </div>
+    <div class="stats-grid" id="statsGrid"><div style="color:var(--muted);padding:20px;grid-column:span 2;text-align:center" data-i18n="Loading...">Loading...</div></div>
+  </div>
+  <div class="pane" id="pane-terminal">
+    <div id="termMain" style="display:flex;padding:12px;flex-direction:column;gap:8px;flex:1">
+      <div id="termOff" style="display:none;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:var(--muted);line-height:1.5">
+        <span data-i18n="The web terminal is disabled. To enable it, run on the guitar:">The web terminal is disabled. To enable it, run on the guitar:</span>
+        <div style="font-family:monospace,monospace;color:var(--accent);margin-top:4px;word-break:break-all">sudo python3 tools/deploy.py --random-terminal-password</div>
+      </div>
+      <input type="password" id="termPwd" autocomplete="off" placeholder="Terminal password" data-i18n-placeholder="Terminal password" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px">
+      <div id="termOutput" style="background:var(--terminal-bg);color:var(--terminal-text);font-family:monospace,monospace;font-size:12px;padding:10px;border-radius:8px;flex:1;min-height:200px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;border:1px solid var(--border)"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="termCmd" placeholder="Command..." data-i18n-placeholder="Command..." style="flex:1;background:var(--card);border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px;font-size:13px;font-family:monospace,monospace">
+        <button onclick="termRun()" style="background:var(--accent);color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer">OK</button>
+      </div>
+      <button onclick="copyLastTerm()" style="background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Copy last response">Copy last response</button>
+      <button onclick="termClear()" style="background:var(--card);border:1px solid var(--border);color:var(--muted);padding:8px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Clear">Clear</button>
+    </div>
+  </div>
+  <div class="pane" id="pane-settings">
+
+    <!-- GENERAL -->
+    <div class="acc-header" onclick="toggleAcc('acc-general')">
+      <span data-i18n="General">General</span><span class="acc-arrow" id="arr-general">▼</span>
+    </div>
+    <div class="acc-body" id="acc-general">
+    <div class="set-card">
+      <div class="set-title" data-i18n="Language">Language</div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+        <select id="langSelect" onchange="setLang(this.value)" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:6px;border-radius:8px;font-size:13px"><option value="">English (default)</option></select>
+      </div>
+    </div>
+
+    <div class="set-card">
+      <div class="set-title" data-i18n="Theme">Theme</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button onclick="setTheme('dark')" id="themeDark" class="disc-btn disc-sel" data-i18n="Dark">Dark</button>
+        <button onclick="setTheme('light')" id="themeLight" class="disc-btn" data-i18n="Light">Light</button>
+      </div>
+    </div>
+    <div class="set-card" style="padding:8px 12px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <div class="set-title" data-i18n="Auto shutdown">Auto shutdown</div>
+          <div class="set-desc" style="margin:0" data-i18n="Shutdown if no sound detected for the selected duration">Shutdown if no sound detected for the selected duration</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <select id="sleepMinutes" onchange="saveSleepConfig()" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:4px 6px;border-radius:8px;font-size:12px">
+            <option value="5">5 min</option>
+            <option value="10">10 min</option>
+            <option value="15" selected>15 min</option>
+            <option value="30">30 min</option>
+          </select>
+          <input type="checkbox" id="sleepEnabled" onchange="saveSleepConfig()" style="width:18px;height:18px;accent-color:var(--accent);flex-shrink:0">
+        </div>
+      </div>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Reset battery counter">Reset battery counter</div>
+      <button class="set-btn danger" onclick="resetBattery()" data-i18n="Reset">Reset</button>
+    </div>
+    </div>
+
+    <!-- PLUGINS LIBRARY -->
+    <div class="acc-header" onclick="toggleAcc('acc-pluginslib');loadPluginsUiEditor()">
+      <span data-i18n="Plugins Library">Plugins Library</span><span class="acc-arrow" id="arr-pluginslib">▼</span>
+    </div>
+    <div class="acc-body" id="acc-pluginslib">
+      <div class="set-card">
+        <textarea id="pluginsUiEditor" style="width:100%;height:300px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:monospace;font-size:11px;border-radius:8px;padding:8px;resize:vertical" spellcheck="false"></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button onclick="loadPluginsUiEditor()" style="flex:1;padding:8px;background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Reload">Reload</button>
+          <button onclick="savePluginsUiEditor()" style="flex:1;padding:8px;background:var(--accent);border:none;color:#fff;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700" data-i18n="Save">Save</button>
+        </div>
+      </div>
+    </div>
+    <!-- AUDIO -->
+    <div class="acc-header" onclick="toggleAcc('acc-audio')">
+      <span data-i18n="Audio">Audio</span><span class="acc-arrow" id="arr-audio">▼</span>
+    </div>
+    <div class="acc-body" id="acc-audio">
+    <div class="sec" data-i18n="Audio">Audio</div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Default startup volume">Default startup volume</div>
+      <div class="set-desc" data-i18n="Volume applied to each preset at boot">Volume applied to each preset at boot</div>
+      <div class="set-row" style="margin-top:8px">
+        <input type="range" min="0" max="100" value="76" step="1" id="setDefVol" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('setDefVolVal').textContent=this.value+'%'">
+        <span id="setDefVolVal" style="color:var(--accent);font-weight:700;width:35px">76%</span>
+      </div>
+      <button class="set-btn" onclick="saveDefVol()" data-i18n="Apply">Apply</button>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Speaker sink level">Speaker sink level</div>
+      <div class="set-desc" data-i18n="General audio output volume (SP5W)">General audio output volume (SP5W)</div>
+      <div class="set-row">
+        <input type="range" min="0" max="400" value="200" step="10" id="setSink" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('setSinkVal').textContent=this.value+'%'">
+        <span id="setSinkVal" style="color:var(--accent);font-weight:700;width:45px">200%</span>
+      </div>
+      <button class="set-btn" onclick="saveSink()" data-i18n="Apply">Apply</button>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Headphone sink level">Headphone sink level</div>
+      <div class="set-desc" data-i18n="Sink volume when SP5W muted (headphone mode)">Sink volume when SP5W muted (headphone mode)</div>
+      <div class="set-row">
+        <input type="range" min="0" max="400" value="80" step="5" id="setSinkHP" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('setSinkHPVal').textContent=this.value+'%'">
+        <span id="setSinkHPVal" style="color:var(--accent);font-weight:700;width:45px">80%</span>
+      </div>
+      <button class="set-btn" onclick="saveSinkHP()" data-i18n="Apply">Apply</button>
+    </div>
+
+    </div><!-- fin acc-audio -->
+
+    <!-- RESEAU -->
+    <div class="acc-header" onclick="toggleAcc('acc-reseau')">
+      <span data-i18n="Network">Network</span><span class="acc-arrow" id="arr-reseau">▼</span>
+    </div>
+    <div class="acc-body" id="acc-reseau">
+    <div class="sec" data-i18n="WiFi">WiFi</div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Current WiFi network">Current WiFi network</div>
+      <div id="wifiCurrent" style="font-size:12px;color:var(--accent);margin:6px 0" data-i18n="Loading...">Loading...</div>
+      <div class="set-title" style="margin-top:10px" data-i18n="Edit network">Edit network</div>
+      <div style="margin-top:6px;display:flex;flex-direction:column;gap:6px">
+        <input type="text" id="wifiSsid" placeholder="Network name (SSID)" data-i18n-placeholder="Network name (SSID)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:13px">
+        <input type="password" id="wifiPass" autocomplete="new-password" placeholder="Password" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:13px">
+        <button class="set-btn" data-i18n="Save" onclick="saveWifi()">Save</button>
+      </div>
+    </div>
+
+    </div><!-- fin acc-reseau -->
+
+    <!-- BLUETOOTH -->
+    <div class="acc-header" onclick="toggleAcc('acc-bt')">
+      <span data-i18n="Bluetooth">Bluetooth</span><span class="acc-arrow" id="arr-bt">▼</span>
+    </div>
+    <div class="acc-body" id="acc-bt">
+    <div class="set-card">
+      <div class="set-title" data-i18n="Bluetooth volume boost">Bluetooth volume boost</div>
+      <div class="set-desc" data-i18n="Increases the volume of Bluetooth audio (music) independently of the guitar signal">Increases the volume of Bluetooth audio (music) independently of the guitar signal</div>
+      <div class="set-row">
+        <input type="range" min="100" max="300" value="150" step="10" id="setBtGain" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('setBtGainVal').textContent=this.value+'%'">
+        <span id="setBtGainVal" style="color:var(--accent);font-weight:700;width:45px">150%</span>
+      </div>
+      <button class="set-btn" onclick="saveBtGain()" data-i18n="Apply">Apply</button>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="BT connect/disconnect sound volume">BT connect/disconnect sound volume</div>
+      <div class="set-desc" data-i18n="Volume of the connection/disconnection notification sound">Volume of the connection/disconnection notification sound</div>
+      <div class="set-row">
+        <input type="range" min="0" max="100" value="94" step="1" id="setBtSoundVol" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('setBtSoundVolVal').textContent=this.value+'%'">
+        <span id="setBtSoundVolVal" style="color:var(--accent);font-weight:700;width:45px">94%</span>
+      </div>
+      <button class="set-btn" onclick="saveBtSoundVol()" data-i18n="Apply">Apply</button>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Bluetooth buffer (mSBC)">Bluetooth buffer (mSBC)</div>
+      <div class="set-desc" data-i18n="Increases BT buffer to reduce dropouts. Higher setting means fewer dropouts but more latency.">Increases BT buffer to reduce dropouts. Higher setting means fewer dropouts but more latency.</div>
+      <select id="btBufferSelect" onchange="saveBtBuffer(parseInt(this.value))" style="width:100%;margin-top:8px;background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:13px">
+        <option value="6" selected data-i18n="6 packets (45ms)">6 packets (45ms)</option>
+        <option value="12" data-i18n="12 packets (90ms)">12 packets (90ms)</option>
+        <option value="18" data-i18n="18 packets (135ms)">18 packets (135ms)</option>
+        <option value="24" data-i18n="24 packets (180ms)">24 packets (180ms)</option>
+        <option value="30" data-i18n="30 packets (225ms)">30 packets (225ms)</option>
+        <option value="36" data-i18n="36 packets (270ms)">36 packets (270ms)</option>
+        <option value="42" data-i18n="42 packets (315ms)">42 packets (315ms)</option>
+        <option value="48" data-i18n="48 packets (360ms)">48 packets (360ms)</option>
+        <option value="54" data-i18n="54 packets (405ms)">54 packets (405ms)</option>
+        <option value="60" data-i18n="60 packets (450ms)">60 packets (450ms)</option>
+      </select>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="BT connection sound">BT connection sound</div>
+      <div class="set-desc" data-i18n="WAV file played on Bluetooth connection">WAV file played on Bluetooth connection</div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <a href="/bt/connect.wav" download style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--accent);padding:7px 10px;border-radius:8px;font-size:12px;text-decoration:none" data-i18n="Download">Download</a>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+        <input type="file" id="btConnectFile" accept=".wav" style="flex:1;font-size:12px;color:var(--text)">
+        <button onclick="uploadBtSound('connect')" style="background:var(--accent);color:#000;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Send">Send</button>
+      </div>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="BT disconnection sound">BT disconnection sound</div>
+      <div class="set-desc" data-i18n="WAV file played on Bluetooth disconnection">WAV file played on Bluetooth disconnection</div>
+      <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
+        <a href="/bt/disconnect.wav" download style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--accent);padding:7px 10px;border-radius:8px;font-size:12px;text-decoration:none" data-i18n="Download">Download</a>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+        <input type="file" id="btDisconnectFile" accept=".wav" style="flex:1;font-size:12px;color:var(--text)">
+        <button onclick="uploadBtSound('disconnect')" style="background:var(--accent);color:#000;border:none;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Send">Send</button>
+      </div>
+    </div>
+    </div><!-- fin acc-bt -->
+
+    <!-- SAUVEGARDE -->
+    <div class="acc-header" onclick="toggleAcc('acc-save')">
+      <span data-i18n="Backup">Backup</span><span class="acc-arrow" id="arr-save">▼</span>
+    </div>
+    <div class="acc-body" id="acc-save">
+      <div class="sub-acc-header" onclick="toggleSubAcc('sub-systeme')">
+        <span data-i18n="System">System</span><span class="acc-arrow" id="arr-sub-systeme">▼</span>
+      </div>
+      <div class="sub-acc-body" id="sub-systeme">
+        <div class="set-card">
+          <div class="set-title" data-i18n="Backup files">Backup files</div>
+          <div id="backupFiles" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+          <button onclick="createBackup()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer;font-size:13px" data-i18n="+ Create backup">+ Create backup</button>
+          <button onclick="loadBackupFiles()" style="margin-top:6px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer" data-i18n="Refresh">Refresh</button>
+        </div>
+        <div class="set-card">
+          <div class="set-title" data-i18n="Restore procedure">Restore procedure</div>
+          <button onclick="toggleProcedure()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer;font-size:13px" data-i18n="Show procedure">Show procedure</button>
+          <div id="procedurePanel" style="display:none;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:12px;max-height:400px;overflow-y:auto;margin-top:8px"></div>
+        </div>
+      </div>
+    <div class="sub-acc-header" onclick="toggleSubAcc('sub-presets')">
+        <span data-i18n="Presets">Presets</span><span class="acc-arrow" id="arr-sub-presets">▼</span>
+      </div>
+      <div class="sub-acc-body" id="sub-presets">
+        <div class="set-card">
+          <div class="set-title" data-i18n="My backup">My backup</div>
+          <div class="set-desc" data-i18n="Save all your current presets as your personal backup point">Save all your current presets as your personal backup point</div>
+          <div style="display:flex;gap:8px">
+            <button class="set-btn" onclick="saveBackup()" data-i18n="Save my presets">Save my presets</button>
+            <button class="set-btn danger" onclick="restoreBackup()" data-i18n="Restore my backup">Restore my backup</button>
+          </div>
+        </div>
+        <div class="set-card">
+          <div class="set-title" data-i18n="Factory version">Factory version</div>
+          <div class="set-desc" data-i18n="A separate, permanent reference set of presets — untouched by your backup">A separate, permanent reference set of presets — untouched by your backup</div>
+          <div style="display:flex;gap:8px">
+            <button class="set-btn" onclick="saveFactory()" data-i18n="Save as factory">Save as factory</button>
+            <button class="set-btn danger" onclick="resetAllPresets()" data-i18n="Restore factory version">Restore factory version</button>
+          </div>
+        </div>
+        <div class="set-card">
+          <div class="set-title" data-i18n="Delete custom presets">Delete custom presets</div>
+          <div class="set-desc" data-i18n="Permanently deletes all your custom presets">Permanently deletes all your custom presets</div>
+          <button class="set-btn danger" onclick="deleteCustomPresets()" data-i18n="Delete">Delete</button>
+        </div>
+      </div>
+      </div><!-- fin acc-save -->
+
+
+    <!-- ENREGISTREMENTS & LOGS -->
+    <div class="acc-header" onclick="toggleAcc('acc-enreg')">
+      <span data-i18n="Recordings &amp; Logs">Recordings &amp; Logs</span><span class="acc-arrow" id="arr-enreg">▼</span>
+    </div>
+    <div class="acc-body" id="acc-enreg">
+    <div class="set-card">
+      <div class="set-title" data-i18n="Saved recordings">Saved recordings</div>
+      <div class="set-desc" data-i18n="Manually recorded audio files">Manually recorded audio files</div>
+      <div class="rec-list" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+      <button onclick="loadRecordings()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer" data-i18n="Refresh">Refresh</button>
+    </div>
+    <div class="set-card">
+      <div class="set-title" data-i18n="Problem logs">Problem logs</div>
+      <div class="set-desc" data-i18n="Created automatically on serious error">Created automatically on serious error</div>
+      <div id="logFiles" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>
+      <button onclick="loadLogFiles()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer" data-i18n="Refresh">Refresh</button>
+    </div>
+    </div><!-- fin acc-enreg -->
+    <div style="padding:12px 16px;display:flex;gap:8px">
+      <button onclick="shutdownDevice()" style="padding:6px 14px;background:none;color:var(--red);border:1px solid var(--red);border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Shutdown">Shutdown</button>
+      <button onclick="restartService()" style="padding:6px 14px;background:none;color:var(--yellow);border:1px solid var(--yellow);border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Restart GuitarFX">Restart GuitarFX</button>
+    </div>
+  </div>
+<div class="pane" id="pane-recordings">
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button id="mainRecBtn" onclick="toggleRecording()" style="flex:1;background:var(--red);color:#fff;border:none;padding:14px;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer">⏺ Record</button>
+        <div id="recTimer" style="font-size:13px;color:var(--muted);min-width:50px;text-align:center">00:00</div>
+      </div>
+      <div id="recStatus" data-i18n="Ready to record" style="font-size:12px;color:var(--muted);text-align:center">Ready to record</div>
+      <div style="border-top:1px solid var(--border);padding-top:12px">
+        <div class="acc-header" onclick="toggleAcc('acc-rec-files')" style="margin-bottom:6px">
+          <span data-i18n="Recordings">Recordings</span><span class="acc-arrow" id="arr-rec-files">▼</span>
+        </div>
+        <div class="acc-body" id="acc-rec-files">
+          <div class="rec-list" style="display:flex;flex-direction:column;gap:6px"></div>
+          <button onclick="loadRecordings()" style="margin-top:8px;width:100%;background:var(--card);border:1px solid var(--accent);color:var(--accent);padding:8px;border-radius:8px;cursor:pointer;font-size:12px" data-i18n="Refresh">Refresh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div style="height:20px;flex-shrink:0"></div>
+</div>
+<script>
+const CSS_LED={cyan:'#00ffff',blue:'#1144ff',violet:'#cc00ff',red:'#ff2200',green:'#00ee44',white:'#ffffff',yellow:'#ffee00',orange:'#ff6600'};
+function ledCss(c){return c&&c.startsWith('#')?c:(CSS_LED[c]||'#888')}
+
+// ── État de l'interface ─────────────────────────────────────────────────────
+let state={chain:[]}, plugins={}, pluginsUI={}, openP={}, lastInstant={};
+let allPresets=[], activePicker=-1, _selectedPluginUri=null, _selectedPluginName='';
+let _blockColorUpdate=false, _presetModified=false;
+let _tunerOn=false, _tunerTimer=null;
+const TABS=['chain','presets','recordings','tuner','settings','terminal','stats'];
+
+// ── Utilitaires ─────────────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtSize=b=>b>1048576?(Math.round(b/1048576*10)/10)+' MB':Math.round(b/1024)+' KB';
+const fmtMin=m=>{m=Math.round(m);return m<60?m+'min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0');};
+const fmtAuto=m=>m>0?(m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')+'min':m+'min'):'--';
+// POST JSON ; renvoie la réponse décodée, ou null si le serveur ne répond pas
+async function api(url,body){
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+    return await r.json();
+  }catch(e){return null;}
+}
+async function getJson(url){try{return await(await fetch(url)).json();}catch(e){return null;}}
+// Message d'erreur d'une réponse d'API (le serveur répond en anglais : traduit si possible)
+const errText=r=>r&&r.error?t(String(r.error)):t('Error');
+function showToast(msg, color){
+  const el=document.createElement('div');
+  el.textContent=msg;
+  el.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:'+(color||'var(--accent)')+';color:#000;padding:8px 16px;border-radius:20px;font-weight:700;font-size:13px;z-index:9999;pointer-events:none';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),2000);
+}
+
+// ── Onglets ─────────────────────────────────────────────────────────────────
+function switchTab(name){
+  if(!TABS.includes(name)) name='chain';
+  try{sessionStorage.setItem('activeTab', name);}catch(e){}
+  openP={};
+  // Refermer tous les tiroirs
+  document.querySelectorAll('.acc-body').forEach(b=>{
+    b.classList.remove('open');
+    const arr=$('arr-'+b.id.replace('acc-',''));
+    if(arr) arr.style.transform='';
+  });
+  document.querySelectorAll('.tab,.pane').forEach(e=>e.classList.remove('active'));
+  $('tab-'+name).classList.add('active');
+  $('pane-'+name).classList.add('active');
+  document.querySelectorAll('.pane').forEach(p=>p.scrollTop=0);
+  closeColorPicker();
+  if(name==='chain') renderChain();
+  if(name==='stats') loadStats();
+  if(name==='terminal') termCheck();
+  if(name==='settings'){loadRecordings();loadLogFiles();loadBackupFiles();loadSleepConfig();}
+  if(name==='recordings'){loadRecordings();syncRecorder();}
+  if(name!=='tuner'&&_tunerOn) stopTuner();
+}
+
+// ── Rafraîchissements périodiques de l'en-tête ──────────────────────────────
+let _batHistory=[];
+async function pollBattery(){
+  try{
+    const d=await getJson('/api/instant');
+    if(!d||!d.ok) return;
+    lastInstant=d;
+    _batHistory.push(d);
+    if(_batHistory.length>4) _batHistory.shift();
+    const avg=k=>_batHistory.reduce((s,x)=>s+x[k],0)/_batHistory.length;
+    const pct=Math.round(avg('percent')), volt=avg('voltage').toFixed(1), pw=avg('power');
+    const amin=Math.round(avg('autonomy_min'));
+    lastInstant.autonomy_min=amin;
+    const el=$('batPill');
+    if(d.power<0){           // puissance négative = la batterie se charge
+      const whLeft=(100-pct)/100*(d.battery_wh||21.5);
+      const chargePw=Math.abs(pw);
+      const chMin=chargePw>0.05?Math.round(whLeft/chargePw*60):0;
+      el.textContent='⚡ '+pct+'% '+volt+'V | '+fmtAuto(chMin);
+    } else {
+      el.textContent=pct+'% '+volt+'V '+pw.toFixed(1)+'W | '+fmtAuto(amin);
+    }
+    el.style.color='var(--green)';
+  }catch(e){}
+}
+function levelColor(v,warn,crit){return v>crit?'var(--red)':v>warn?'var(--yellow)':'var(--green)';}
+async function pollSystem(){
+  const temp=await getJson('/api/temp');
+  if(temp&&temp.ok){const el=$('tempPill');el.textContent=temp.temp+'°C';el.style.color=levelColor(temp.temp,60,75);}
+  const cpu=await getJson('/api/cpu');
+  if(cpu&&cpu.ok){const el=$('cpuPill');el.textContent='CPU: '+cpu.cpu+'%';el.style.color=levelColor(cpu.cpu,50,80);}
+}
+async function pollBT(){
+  const d=await getJson('/api/bt_status');
+  if(!d) return;
+  const el=$('btPill');
+  el.className=d.connected?'pill bt-on':'pill';
+  el.textContent='BT';
+}
+// Adresse IP actuelle du Pi (elle peut changer d'un démarrage à l'autre)
+async function pollIp(){
+  const el=$('ipTag');
+  if(!el) return;
+  const d=await getJson('/api/ip');
+  if(d&&d.ok&&d.ip){
+    el.textContent=d.ip;
+    const others=(d.ips||[]).map(x=>(x.iface?x.iface+': ':'')+x.ip);
+    el.title=[d.hostname,...others].filter(Boolean).join('\n');
+  } else if(d){
+    el.textContent=t('No network');
+    el.title='';
+  } else {
+    el.textContent='--';
+  }
+}
+function updateVolPill(d){
+  const vp=$('volPill');
+  if(!vp||d.hw_vol===undefined) return;
+  const vmin=d.vol_min||0, vmax=d.vol_max||127;
+  const pct=Math.max(0,Math.min(100,Math.round((d.hw_vol-vmin)/Math.max(1,vmax-vmin)*100)));
+  vp.textContent='Vol: '+pct+'%';
+  vp.style.color=pct<20?'var(--red)':pct<40?'var(--yellow)':'var(--green)';
+}
+
+// ── Preset en cours ─────────────────────────────────────────────────────────
+async function pollState(){
+  try{
+    const d=await(await fetch('/api/state')).json();
+    const editing=$('presetEditPopup').style.display!=='none';
+    if(!editing){
+      if(!_blockColorUpdate) $('hdrDot').style.background=d.preset_color||'var(--accent)';
+      const nm=d.preset_name||'--';
+      $('hdrName').textContent=_presetModified?nm+' *':nm;
+    }
+    // Le preset a changé (boutons de la guitare, autre navigateur) : tout recharger,
+    // sinon Min/Max volume et Buffer resteraient ceux de l'ancien preset et un « Save » les écraserait.
+    if(d.preset_name!==state.preset_name) await fetchState();
+    updateVolPill(d);
+  }catch(e){}
+}
+async function fetchState(){
+  try{
+    const prev=state.preset_name;
+    state=await(await fetch('/api/state')).json();
+    if(state.preset_name!==prev){openP={};setPresetModified(false);}
+    renderChain();
+    const vm=$('volMin'), vx=$('volMax');
+    if(vm&&vx){vm.value=state.vol_min||0;vx.value=state.vol_max||127;}
+    const pq=$('presetQuantum');
+    if(pq) pq.value=state.quantum||512;
+    updateVolPill(state);
+  }catch(e){}
+}
+function setPresetModified(v){
+  _presetModified=v;
+  const el=$('hdrName');
+  if(el){const name=el.textContent.replace(' *',''); el.textContent=v?name+' *':name;}
+  const rb=$('revertBtn');
+  if(rb) rb.style.display=v?'':'none';
+}
+async function revertPreset(){
+  if(!confirm(t('Discard changes and reload the preset?'))) return;
+  const name=$('hdrName').textContent.replace(' *','');
+  const p=allPresets.find(x=>x.name===name);
+  if(!p) return;
+  await api('/api/presets/load',{file:p.file});
+  setPresetModified(false);
+  loadPluginsUI().then(()=>fetchState());
+}
+function updateVolRange(){
+  state.vol_min=parseInt($('volMin').value)||0;
+  state.vol_max=parseInt($('volMax').value)||127;
+}
+
+// ── Catégories de plugins ───────────────────────────────────────────────────
+function categoryKey(uri, name, params){
+  const u=uri.toLowerCase(), n=name.toLowerCase();
+  params=params||{};
+  // ── AMPLI ──────────────────────────────────────────────────
+  if(u.includes('toob-tone-stack')){
+    const m=params['ampmodel']!=null?Math.round(params['ampmodel']):-1;
+    if(m===0) return 'Transistor amp (Fender Twin Reverb)';
+    if(m===1) return 'Tube amp (Marshall JCM800)';
+    if(m===2) return 'Tube amp (Vox AC30)';
+    return 'Vintage amp (Fender/Marshall/Vox)';
+  }
+  if(u.includes('toob-power-stage')) return 'Amp power stage';
+  if(u.includes('gxmetal_amp')||u.includes('metalamp')) return 'Metal amp (Simulation)';
+  if(u.includes('gxmetal_head')||u.includes('metalhead')) return 'Metal amp head';
+  if(u.includes('gx_jcm800')||u.includes('jcm800')) return 'Tube amp (Marshall JCM800)';
+  if(u.includes('gx_studiopre')||u.includes('studiopre')) return 'Studio preamp';
+  if(n.includes('amplifier-x')||n.includes('amplifier x')) return 'Amp (simulation)';
+  if(n.includes('alembic')) return 'Alembic preamp (Funk/Fusion)';
+  if(u.includes('toob-input-stage')||n.includes('input stage')) return 'Preamp input stage';
+  // ── CABINET ─────────────────────────────────────────────────
+  if(u.includes('toob-cab')) return 'Guitar cabinet simulation';
+  if(u.includes('cab-ir')||n.includes('cab ir')) return 'Cabinet simulation (Convolution IR)';
+  if(n.includes('gxcabinet')||u.includes('gx_cabinet')) return 'Cabinet simulation';
+  // ── NOISE GATE ──────────────────────────────────────────────
+  if(u.includes('toob-noise-gate')||u.includes('zamgate')) return 'Noise gate';
+  if(n.includes('calf gate')||n.includes('sidechain gate')||n.includes('multiband gate')) return 'Noise gate';
+  if(n.includes('gxexpander')||n.includes('expander')) return 'Noise gate / Expander';
+  // ── COMPRESSION ─────────────────────────────────────────────
+  if(n.includes('multiband compressor')||n.includes('multiband comp')) return 'Multiband compressor';
+  if(n.includes('sidechain compressor')) return 'Sidechain compressor';
+  if(n.includes('mono compressor')) return 'Mono compressor';
+  if(n.includes('deesser')||n.includes('de-ess')) return 'De-esser (sibilants)';
+  if(n.includes('transient')) return 'Transient designer';
+  if(n.includes('compressor')||n.includes('zamcomp')) return 'Dynamic compressor';
+  if(n.includes('multiband limiter')||n.includes('sidechain limiter')) return 'Multiband limiter';
+  if(n.includes('limiter')||n.includes('zamaximx')) return 'Limiter';
+  if(n.includes('dynamics')) return 'Dynamics (compression+expansion)';
+  // ── DISTORSION / OVERDRIVE ──────────────────────────────────
+  if(n.includes('tube screamer')||u.includes('gxts9')) return 'Overdrive (Ibanez Tube Screamer TS9)';
+  if(n.includes('boss ds1')||n.includes('gxboss')) return 'Distortion (Boss DS-1)';
+  if(n.includes('big muff')||u.includes('muff')) return 'Fuzz (Electro-Harmonix Big Muff)';
+  if(n.includes('fuzz face')||n.includes('fuzzface')) return 'Fuzz (Fuzz Face)';
+  if(n.includes('tonebender')) return 'Fuzz (Tonebender)';
+  if(n.includes('mxr distortion')) return 'Distortion (MXR Distortion+)';
+  if(n.includes('gxrat')||n.includes('gx rat')) return 'Distortion (ProCo RAT)';
+  if(n.includes('redeye')) return 'Distortion (tweed)';
+  if(n.includes('screaming bird')) return 'Treble booster (Electro-Harmonix)';
+  if(n.includes('hogsfoot')) return 'Bass distortion (HogsFoot)';
+  if(n.includes('hornet')) return 'Distortion (Hornet)';
+  if(n.includes('fuzz master')) return 'Fuzz (Fuzz Master)';
+  if(n.includes('gxfuzz')||n.includes('gx fuzz')) return 'Fuzz pedal';
+  if(n.includes('mole')) return 'Bass booster (Electro-Harmonix Mole)';
+  if(n.includes('gxbooster')||n.includes('booster')) return 'Signal booster';
+  if(n.includes('crusher')) return 'Bit crusher (Lo-fi)';
+  if(n.includes('saturator')||n.includes('saturation')) return 'Saturation / soft distortion';
+  if(n.includes('zamautosat')) return 'Auto saturation';
+  if(n.includes('exciter')||n.includes('enhancer')) return 'Harmonic exciter';
+  if(n.includes('overdrive')||n.includes('distortion')) return 'Overdrive / distortion pedal';
+  // ── WAH / MODULATION SPÉCIALE ───────────────────────────────
+  if(n.includes('gcb-95')||u.includes('gcb_95')) return 'Wah-wah (Cry Baby GCB-95)';
+  if(n.includes('wah')) return 'Wah-wah pedal';
+  if(n.includes('range master')||n.includes('rangemaster')) return 'Treble booster (Dallas Rangemaster)';
+  if(n.includes('auto wah')||n.includes('autowah')||n.includes('envelope filter')) return 'Auto-wah / envelope filter';
+  if(n.includes('sustainer')) return 'Sustainer';
+  if(n.includes('detune')||n.includes('gxdetune')) return 'Detune (slight detuning)';
+  if(n.includes('octave')||u.includes('gxoc_2')) return 'Octaver (Octave)';
+  if(n.includes('ring mod')) return 'Ring modulator';
+  if(n.includes('tilt tone')) return 'Tilt filter';
+  if(n.includes('pitch')) return 'Pitch shifter';
+  // ── CHORUS / MODULATION ─────────────────────────────────────
+  if(n.includes('bf-2')||n.includes('bf2')) return 'Flanger (Boss BF-2)';
+  if(n.includes('multi chorus')||n.includes('multichorus')) return 'Multi-voice chorus';
+  if(n.includes('chorus')) return 'Chorus pedal';
+  if(n.includes('flanger')) return 'Flanger pedal';
+  if(n.includes('phaser')) return 'Phaser pedal';
+  if(n.includes('pulsator')) return 'Tremolo / auto-pan';
+  if(n.includes('tremolo')||n.includes('tremelo')) return 'Tremolo pedal';
+  if(n.includes('vibrato')) return 'Vibrato pedal';
+  if(n.includes('rotary')||n.includes('leslie')) return 'Rotary (Leslie simulation)';
+  if(n.includes('stereo')||n.includes('haas')) return 'Stereo widener';
+  if(n.includes('spread')) return 'Stereo multi-spread';
+  // ── DELAY ───────────────────────────────────────────────────
+  if(n.includes('vintage delay')) return 'Vintage delay (tape echo)';
+  if(n.includes('reverse delay')) return 'Reverse delay';
+  if(n.includes('compensation delay')) return 'Compensation delay';
+  if(n.includes('tube delay')||n.includes('tubedelay')) return 'Tube delay';
+  if(n.includes('duck delay')||n.includes('duckdelay')) return 'Ducking delay';
+  if(n.includes('echocat')) return 'Echo (EchoCat)';
+  if(n.includes('echo')||n.includes('thru-zero')||n.includes('thruzero')) return 'Echo / flanger';
+  if(n.includes('dub delay')) return 'Dub delay';
+  if(n.includes('multibanddelay')||n.includes('multiband delay')) return 'Multiband delay';
+  if(n.includes('delay')) return 'Delay pedal';
+  // ── REVERB ──────────────────────────────────────────────────
+  if(n.includes('convolution reverb')||n.includes('convolution')) return 'Convolution reverb (IR)';
+  if(n.includes('freeverb')) return 'Algorithmic reverb (Freeverb)';
+  if(n.includes('zita')||n.includes('shimmi')) return 'Studio reverb (Zita)';
+  if(n.includes('room simulator')||n.includes('room_simulator')) return 'Room simulator';
+  if(n.includes('multiband reverb')||n.includes('multibandrev')) return 'Multiband reverb';
+  if(n.includes('ambience')) return 'Ambience / light reverb';
+  if(n.includes('zamverb')) return 'Stereo reverb';
+  if(n.includes('reverb')) return 'Reverb pedal';
+  // ── EQ / FILTRE ─────────────────────────────────────────────
+  if(n.includes('parametric eq')||n.includes('parametric-eq')) return 'Parametric EQ';
+  if(n.includes('3 band eq')||n.includes('3band')) return '3-band EQ';
+  if(n.includes('graphic eq')||n.includes('graphiceq')) return 'Graphic EQ';
+  if(n.includes('equalizer 30')) return '30-band graphic EQ';
+  if(n.includes('equalizer 12')) return '12-band graphic EQ';
+  if(n.includes('equalizer 8')) return '8-band graphic EQ';
+  if(n.includes('equalizer 5')) return '5-band graphic EQ';
+  if(n.includes('zameq2')) return '2-band parametric EQ';
+  if(n.includes('zamgeq31')) return '31-band graphic EQ';
+  if(n.includes('zamdynamiceq')||n.includes('dynamic eq')) return 'Dynamic EQ';
+  if(n.includes('tone')&&!n.includes('tonebender')&&!n.includes('tape')) return 'Tone control';
+  if(n.includes('bark graphic')) return 'Psychoacoustic graphic EQ';
+  if(n.includes('hf brightener')) return 'High frequency brightener';
+  if(n.includes('filterclavier')) return 'Keyboard filter';
+  if(n.includes('filter')) return 'Low-pass/high-pass filter';
+  if(n.includes('emphasis')) return 'Pre/de-emphasis filter';
+  // ── SIMULATION LAMPE ────────────────────────────────────────
+  if(n.includes('zamtube')||n.includes('tube')) return 'Tube simulation (preamp)';
+  if(n.includes('tape')) return 'Tape simulation';
+  if(n.includes('vinyl')) return 'Vinyl simulation (lo-fi)';
+  // ── LOOPER ──────────────────────────────────────────────────
+  if(n.includes('looper')||n.includes('livelooper')) return 'Looper (loop recording)';
+  // ── OUTILS ──────────────────────────────────────────────────
+  if(n.includes('tuner')||n.includes('gxtuner')) return 'Chromatic tuner';
+  if(n.includes('spectrum')||n.includes('analyzer')) return 'Spectrum analyzer';
+  if(n.includes('volume')) return 'Volume control';
+  if(n.includes('mix')||n.includes('splitter')) return 'Mixer / splitter';
+  if(n.includes('record input')||n.includes('file player')) return 'Playback / recording';
+  if(n.includes('x-over')||n.includes('crossover')) return 'Crossover (frequency splitter)';
+  if(n.includes('mono input')||n.includes('stereo tools')) return 'Stereo/mono tool';
+  // ── INSTRUMENTS (inutiles pour guitare) ─────────────────────
+  if(n.includes('organ')||n.includes('monosynth')||n.includes('wavetable')||n.includes('fluidsynth')) return 'Synthesizer (instrument)';
+  if(n.includes('piano')||n.includes('epiano')||n.includes('dx10')||n.includes('jx10')) return 'Digital piano (instrument)';
+  if(n.includes('beatbox')||n.includes('subsynth')) return 'Bass synthesizer';
+  if(n.includes('vocoder')||n.includes('vocinput')||n.includes('talkbox')) return 'Vocoder / Talk Box';
+  return 'Audio effect';
+}
+
+// ── Liste des plugins ───────────────────────────────────────────────────────
+async function fetchPlugins(){
+  plugins=await(await fetch('/api/plugins')).json();
+  buildAccordion();
+}
+function toggleAccordion(){
+  const w=$('pluginAccordionWrap');
+  w.style.display=w.style.display==='none'?'block':'none';
+}
+// Catégorie lisible d'un plugin, traduite
+function getCategory(uri, name, params){ return t(categoryKey(uri, name, params)); }
+
+// Charge CPU estimée : 1 = légère, 2 = moyenne, 3 = lourde
+function cpuLevel(uri, name){
+  const u=uri.toLowerCase(), n=name.toLowerCase();
+  if(n.includes('neural amp')||n.includes('ml amplifier')||u.includes('neural-amp')||u.includes('ml_amp')) return 3;
+  if(n.includes('convolution reverb')||n.includes('multiband compressor')||n.includes('multiband limiter')||n.includes('zamulticomp')||n.includes('vocoder')) return 3;
+  const heavy=['calf reverb','calf multi chorus','calf compressor','calf flanger','calf phaser','calf rotary','toob-power-stage','zamtube','zita','gxzita','multiband reverb','multiband delay','multiband echo','multiband gate','calf multiband'];
+  if(heavy.some(h=>n.includes(h)||u.includes(h))) return 3;
+  const medium=['calf saturator','toob-tone-stack','toob-cab','toob-freeverb','toob-parametric','toob-delay','toob-chorus','zamcomp','zamdelay','zamverb','gxmetal','jcm800','studiopre','chorus','calf equalizer 12','calf equalizer 30','calf deesser','transient','room_simulator'];
+  if(medium.some(m=>n.includes(m)||u.includes(m))) return 2;
+  return 1;
+}
+function cpuDotsSvg(level){
+  const col=level===3?'var(--red)':level===2?'#d29922':'#3fb950';
+  return '<svg width=28 height=10>'+[0,1,2].map(k=>
+    '<circle cx='+(5+9*k)+' cy=5 r=4 '+(k<level?'fill="'+col+'"':'fill="none" stroke="'+col+'" stroke-width=1.5')+'/>').join('')+'</svg>';
+}
+
+const PLUGIN_GROUPS={
+  'Amp / Simulation':['toob-tone-stack','toob-power-stage','toob-ml','gx_jcm800','gxmetal','gx_amp','GxAmp','GxAmplifier','jcm800','metalamp','metalhead','studiopre','alembic','GxMetal','Gxjcm','GxStudio','Gx Studio','Gx Alembic'],
+  'Cabinet IR':['toob-cab-sim','CabSim','CabIR'],
+  'Cabinet':['gx_cabinet','GxCabinet','GxCab'],
+  'Noise Gate / Dynamics':['noise-gate','Gate','Compressor','Limiter','ZamGate','ZamComp','GxComp','Expander'],
+  'Distortion / Overdrive':['ts9','muff','Overdrive','Saturator','Distortion','Fuzz','Booster','Screamer','Clipper'],
+  'Chorus / Modulation':['toob-chorus','Chorus','Flanger','Phaser','Tremolo','Vibrato','Pulsator','Rotary','Wah'],
+  'Delay':['toob-delay','Delay','Echo','Looper'],
+  'Reverb':['toob-freeverb','Reverb','Room','ZamVerb'],
+  'EQ / Filter':['toob-parametric','Equalizer','EQ','Filter','Tilt'],
+  'Others':[]
+};
+function buildAccordion(){
+  const acc=$('pluginAccordion');
+  if(!acc) return;
+  acc.innerHTML='';
+  const grouped={};
+  Object.keys(PLUGIN_GROUPS).forEach(g=>grouped[g]=[]);
+  Object.entries(plugins).forEach(([uri,info])=>{
+    const name=info.name||uri.split('/').pop();
+    const grp=Object.keys(PLUGIN_GROUPS).find(g=>g!=='Others'&&PLUGIN_GROUPS[g].some(k=>
+      uri.toLowerCase().includes(k.toLowerCase())||name.toLowerCase().includes(k.toLowerCase())))||'Others';
+    grouped[grp].push([uri,name]);
+  });
+  Object.entries(grouped).forEach(([grp,items])=>{
+    if(!items.length) return;
+    const og=document.createElement('div');
+    const cat=document.createElement('div');
+    cat.className='acc-cat';
+    cat.innerHTML=esc(t(grp))+'<span style="font-size:10px">&#9660;</span>';
+    const itemsDiv=document.createElement('div');
+    itemsDiv.className='acc-items';
+    // Plugins légers d'abord, puis par ordre alphabétique
+    items.sort((a,b)=>cpuLevel(a[0],a[1])-cpuLevel(b[0],b[1])||a[1].localeCompare(b[1])).forEach(([uri,name])=>{
+      const it=document.createElement('div');
+      it.className='acc-item';
+      it.dataset.uri=uri;
+      it.dataset.name=name;
+      it.style.position='relative';
+      it.innerHTML='<span style="font-size:12px">'+esc(name)+'</span> <span style="font-size:10px;color:var(--muted)">'+esc(getCategory(uri,name,{}))+'</span>';
+      const dots=document.createElement('span');
+      dots.style.cssText='position:absolute;right:10px;top:50%;transform:translateY(-50%)';
+      dots.innerHTML=cpuDotsSvg(cpuLevel(uri,name));
+      it.appendChild(dots);
+      it.onclick=()=>{
+        document.querySelectorAll('.acc-item').forEach(x=>x.classList.remove('selected'));
+        it.classList.add('selected');
+        _selectedPluginUri=uri;
+        _selectedPluginName=name;
+        const sd=$('selectedPlugin');
+        sd.style.display='block';
+        sd.textContent='✓ '+name;
+        // Refermer les tiroirs et la liste
+        document.querySelectorAll('.acc-items').forEach(x=>x.classList.remove('open'));
+        document.querySelectorAll('.acc-cat').forEach(x=>x.classList.remove('open'));
+        $('pluginAccordionWrap').style.display='none';
+      };
+      itemsDiv.appendChild(it);
+    });
+    cat.onclick=()=>{
+      cat.classList.toggle('open');
+      itemsDiv.classList.toggle('open');
+    };
+    og.appendChild(cat);
+    og.appendChild(itemsDiv);
+    acc.appendChild(og);
+  });
+}
+
+// ── Interface des plugins (plugins_ui.json décrit libellés, unités, échelles, boutons radio) ──
+function loadPluginsUI(){
+  return fetch('/api/plugins_ui')
+    .then(r=>r.json())
+    .then(d=>{ pluginsUI=d; })
+    .catch(()=>{ pluginsUI={}; });
+}
+// Définition UI d'un paramètre, ou null
+function getPUI(uri, sym){
+  return (pluginsUI[uri]&&pluginsUI[uri].params&&pluginsUI[uri].params[sym])||null;
+}
+const paramValue=(p,pr)=>(p.param_values&&p.param_values[pr.symbol]!=null)?p.param_values[pr.symbol]:(pr.default||0);
+// Paramètres sans widget dans plugins_ui.json qui sont quand même des choix de modèle d'ampli
+const AMP_MODELS={0:'Fender',1:'Marshall JCM800',2:'Vox AC30'};
+const IMPLICIT_RADIO={ampmodel:AMP_MODELS,model:AMP_MODELS};
+
+async function resetTechParams(idx){
+  const p=state.chain[idx];
+  const info=plugins[p.uri]||{};
+  const techParams=(info.params||[]).filter(pr=>{
+    if(!pr.symbol) return false;
+    const pui=getPUI(p.uri||'', pr.symbol);
+    return pui&&pui.show!==false&&pui.advanced===true;
+  });
+  for(const pr of techParams){
+    const pui=getPUI(p.uri||'', pr.symbol);
+    const def=(pui&&pui.default!=null)?pui.default:(pr.default!=null?pr.default:0);
+    await api('/api/chain/param',{index:idx,symbol:pr.symbol,value:def});
+  }
+  fetchState();
+  showToast(t('↺ Advanced settings reset'));
+}
+
+// ── Conversion valeur réelle <-> échelle affichée (0-10) ────────────────────
+function realToDisp0to10(val, m){
+  return ((val - m.r0) / (m.r1 - m.r0)) * (m.d1 - m.d0) + m.d0;
+}
+function disp0to10ToReal(disp, m){
+  return ((disp - m.d0) / (m.d1 - m.d0)) * (m.r1 - m.r0) + m.r0;
+}
+// Texte d'un potard : la valeur exacte (3 décimales au plus), pour que l'affichage soit toujours ce qui est envoyé
+function fmtKnobVal(v, unit){
+  return (+Number(v).toFixed(3))+(unit?' '+unit:'');
+}
+
+// ── Boutons radio ───────────────────────────────────────────────────────────
+// Un choix de l'utilisateur : envoi au serveur + mémorisation locale
+function setRadio(i, sym, v){
+  api('/api/chain/param',{index:i,symbol:sym,value:v});
+  const c=state.chain[i];
+  if(c){c.param_values=c.param_values||{};c.param_values[sym]=v;}
+  setPresetModified(true);
+}
+function radioButtons(i, sym, prefix, cur, opts){
+  return Object.entries(opts).map(([v,lbl])=>
+    '<label style="display:flex;align-items:center;gap:3px;font-size:11px;cursor:pointer">'
+    +'<input type="radio" name="'+prefix+i+'_'+sym+'" value="'+esc(v)+'" '+(Math.round(cur)==v?'checked':'')
+    +' onchange="setRadio('+i+',\''+sym+'\','+Number(v)+')" style="accent-color:var(--accent)"> '+esc(lbl)+'</label>').join('');
+}
+
+// ── Potards ─────────────────────────────────────────────────────────────────
+// Un potard (canvas + libellé + valeur) pour le paramètre `pr` du plugin n°i.
+// Les attributs data-* décrivent l'échelle affichée ; data-0to10 : conversion vers la valeur réelle à l'envoi.
+function knobHtml(i, p, pr){
+  const pui=getPUI(p.uri||'', pr.symbol);
+  const cur=paramValue(p,pr);
+  const mn=pr.min!=null?pr.min:(pr.minimum!=null?pr.minimum:0);
+  const mx=pr.max!=null?pr.max:(pr.maximum!=null?pr.maximum:1);
+  const step=(pui&&pui.step)?pui.step:(mx-mn)/200;
+  const unit=(pui&&pui.unit)||'';
+  let dMin=mn, dMax=mx, conv=null;
+  if(pui){
+    if(unit){
+      dMin=pui.real_min!=null?pui.real_min:mn;
+      dMax=pui.real_max!=null?pui.real_max:mx;
+    } else if(pui.display_min!==undefined){
+      conv={d0:pui.display_min,d1:pui.display_max,r0:pui.real_min,r1:pui.real_max};
+      dMin=pui.display_min; dMax=pui.display_max;
+    }
+  }
+  const val=conv?realToDisp0to10(cur,conv):cur;
+  const dataConv=conv?' data-0to10="1" data-r0="'+conv.r0+'" data-r1="'+conv.r1+'" data-d0="'+conv.d0+'" data-d1="'+conv.d1+'"':'';
+  const ticks=(pui&&pui.show_ticks&&pui.ticks)?" data-ticks='"+JSON.stringify(pui.ticks).replace(/'/g,'&#39;')+"'":'';
+  const range=(pui&&pui.show_range)?'<div style="font-size:9px;color:var(--muted);text-align:center;margin-bottom:2px">'+dMin+'-'+dMax+(unit?' '+esc(unit):'')+'</div>':'';
+  return '<div class="knob-wrap" data-pi="'+i+'" data-sym="'+pr.symbol+'" data-min="'+dMin+'" data-max="'+dMax+'" data-val="'+val+'" data-step="'+step+'" data-unit="'+esc(unit)+'"'+dataConv+ticks+'>'
+    +range
+    +'<canvas class="knob-canvas" width="68" height="68"></canvas>'
+    +'<div class="knob-label">'+esc((pui&&pui.label)||pr.name||pr.symbol)+'</div>'
+    +'<div class="knob-val" id="kv_'+i+'_'+pr.symbol+'" onclick="editKnobVal(this,'+i+',\''+pr.symbol+'\','+dMin+','+dMax+')" style="cursor:pointer" title="'+esc(t('Click to edit'))+'">'+esc(fmtKnobVal(val,unit))+'</div>'
+    +'</div>';
+}
+// Valeur réelle (celle du plugin) d'après la valeur affichée d'un potard
+function knobRealValue(w, val){
+  if(w.dataset['0to10']!=='1') return val;
+  return disp0to10ToReal(val,{d0:+w.dataset.d0,d1:+w.dataset.d1,r0:+w.dataset.r0,r1:+w.dataset.r1});
+}
+// Met à jour le dessin et le texte d'un potard
+function knobRefresh(w, val){
+  w.dataset.val=val;
+  const canvas=w.querySelector('canvas');
+  if(canvas) drawKnob(canvas,val,+w.dataset.min,+w.dataset.max,w.dataset.ticks?JSON.parse(w.dataset.ticks):null);
+  const el=w.querySelector('.knob-val');
+  if(el&&el.tagName!=='INPUT') el.textContent=fmtKnobVal(val,w.dataset.unit||'');
+}
+// Envoi au serveur, regroupé : un seul appel 300 ms après le dernier mouvement
+function knobSend(w, val){
+  clearTimeout(w._knobTimer);
+  const pi=parseInt(w.dataset.pi), sym=w.dataset.sym, real=knobRealValue(w,val);
+  w._knobTimer=setTimeout(()=>{api('/api/chain/param',{index:pi,symbol:sym,value:real});setPresetModified(true);},300);
+}
+// Saisie directe d'une valeur en cliquant sur le texte du potard
+function editKnobVal(el, pi, sym, mn, mx){
+  const w=el.closest('.knob-wrap');
+  const inp=document.createElement('input');
+  inp.type='number'; inp.value=parseFloat(el.textContent); inp.min=mn; inp.max=mx; inp.step=(mx-mn)/200;
+  inp.style.cssText='width:52px;background:var(--bg);border:1px solid var(--accent);color:var(--text);font-size:9px;text-align:center;border-radius:4px;padding:1px';
+  el.replaceWith(inp);
+  inp.focus(); inp.select();
+  let done=false;
+  function finish(save){
+    if(done) return;
+    done=true;
+    if(save){
+      const disp=+Math.max(mn,Math.min(mx,parseFloat(inp.value)||0)).toFixed(3);
+      knobRefresh(w,disp);
+      inp.replaceWith(el);
+      el.textContent=fmtKnobVal(disp,w.dataset.unit||'');
+      api('/api/chain/param',{index:pi,symbol:sym,value:knobRealValue(w,disp)});
+      setPresetModified(true);
+    } else {
+      inp.replaceWith(el);
+    }
+  }
+  inp.onblur=()=>finish(true);
+  inp.onkeydown=e=>{ if(e.key==='Enter') finish(true); else if(e.key==='Escape') finish(false); };
+}
+function drawKnob(canvas, val, mn, mx, ticks){
+  const ctx=canvas.getContext('2d');
+  const sz=canvas.width, cx=sz/2, cy=sz/2;
+  // Si ticks, laisser de l'espace autour du potard
+  const r = ticks && ticks.length ? 28 : sz/2-5;
+  ctx.clearRect(0,0,sz,sz);
+  const sa=0.75*Math.PI, ea=2.25*Math.PI, sweep=ea-sa;
+  const pct=Math.max(0,Math.min(1,(val-mn)/(mx-mn)));
+  const va=sa+pct*sweep;
+  const cs=getComputedStyle(document.documentElement);
+  // Graduations autour du potard
+  if(ticks && ticks.length){
+    ctx.font='8px -apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';
+    ticks.forEach((tk,ti)=>{
+      const ta=sa+ti/(ticks.length-1)*sweep;
+      ctx.beginPath();
+      ctx.moveTo(cx+(r+3)*Math.cos(ta), cy+(r+3)*Math.sin(ta));
+      ctx.lineTo(cx+(r+7)*Math.cos(ta), cy+(r+7)*Math.sin(ta));
+      ctx.strokeStyle='#fff';
+      ctx.lineWidth=1; ctx.stroke();
+      ctx.fillText(String(tk), cx+(r+14)*Math.cos(ta), cy+(r+14)*Math.sin(ta));
+    });
+  }
+  // Arc de fond
+  ctx.beginPath(); ctx.arc(cx,cy,r,sa,ea);
+  ctx.strokeStyle=cs.getPropertyValue('--border').trim()||'#333'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
+  // Arc de valeur
+  if(pct>0){
+    ctx.beginPath(); ctx.arc(cx,cy,r,sa,va);
+    ctx.strokeStyle=cs.getPropertyValue('--accent').trim()||'#00c870'; ctx.lineWidth=5; ctx.lineCap='round'; ctx.stroke();
+  }
+  // Corps du potard
+  ctx.beginPath(); ctx.arc(cx,cy,r-7,0,2*Math.PI);
+  const grad=ctx.createRadialGradient(cx-3,cy-3,2,cx,cy,r-7);
+  grad.addColorStop(0,cs.getPropertyValue('--knob-top').trim()||'#3a3a3a'); grad.addColorStop(1,cs.getPropertyValue('--knob-bot').trim()||'#1a1a1a');
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx,cy,r-7,0,2*Math.PI);
+  ctx.strokeStyle='#444'; ctx.lineWidth=1; ctx.stroke();
+  // Repère
+  ctx.beginPath();
+  ctx.moveTo(cx+5*Math.cos(va), cy+5*Math.sin(va));
+  ctx.lineTo(cx+(r-12)*Math.cos(va), cy+(r-12)*Math.sin(va));
+  ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.stroke();
+}
+function drawAllKnobs(){
+  document.querySelectorAll('.knob-wrap').forEach(w=>{
+    const canvas=w.querySelector('canvas');
+    if(!canvas) return;
+    const ticks=w.dataset.ticks?JSON.parse(w.dataset.ticks):null;
+    if(ticks&&ticks.length&&canvas.width<100){canvas.width=100;canvas.height=100;}
+    else if(!ticks&&canvas.width>68){canvas.width=68;canvas.height=68;}
+    drawKnob(canvas,parseFloat(w.dataset.val),parseFloat(w.dataset.min),parseFloat(w.dataset.max),ticks);
+  });
+}
+// Glisser verticalement sur un potard (souris ou doigt) : écouteurs posés une seule fois sur le document
+let _knobDrag=null;
+function knobDragStart(e,y){
+  const c=e.target.closest&&e.target.closest('.knob-canvas');
+  if(!c) return false;
+  const w=c.closest('.knob-wrap');
+  _knobDrag={canvas:c,lastY:y,raw:parseFloat(w.dataset.val)};   // raw : position continue, non arrondie
+  return true;
+}
+// Pleine course = 150 px de glisser, quelle que soit l'échelle ; la valeur affichée est alignée sur le pas.
+function knobDragMove(y){
+  if(!_knobDrag) return;
+  const w=_knobDrag.canvas.closest('.knob-wrap');
+  if(!w) return;
+  const dy=_knobDrag.lastY-y;
+  _knobDrag.lastY=y;
+  const mn=parseFloat(w.dataset.min), mx=parseFloat(w.dataset.max), step=parseFloat(w.dataset.step);
+  _knobDrag.raw=Math.max(mn,Math.min(mx,_knobDrag.raw+dy*(mx-mn)/150));
+  const val=Math.max(mn,Math.min(mx,+(Math.round((_knobDrag.raw-mn)/step)*step+mn).toFixed(6)));
+  if(val===parseFloat(w.dataset.val)) return;
+  knobRefresh(w,val);
+  knobSend(w,val);
+}
+document.addEventListener('mousedown',e=>{ if(knobDragStart(e,e.clientY)) e.preventDefault(); });
+document.addEventListener('touchstart',e=>{ if(knobDragStart(e,e.touches[0].clientY)) e.preventDefault(); },{passive:false});
+document.addEventListener('mousemove',e=>knobDragMove(e.clientY));
+document.addEventListener('touchmove',e=>{ if(_knobDrag){ knobDragMove(e.touches[0].clientY); e.preventDefault(); } },{passive:false});
+['mouseup','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{_knobDrag=null;}));
+
+// ── Réglages avancés d'un plugin ────────────────────────────────────────────
+function renderTechParams(p,i,info){
+  const techParams=(info.params||[]).filter(pr=>{
+    if(!pr.symbol) return false;
+    if(pr.symbol.startsWith('clip')||pr.symbol.startsWith('meter')) return false;
+    const pui=getPUI(p.uri||'', pr.symbol);
+    return pui&&pui.show!==false&&pui.advanced===true;
+  });
+  if(!techParams.length) return '';
+  const isChoice=pr=>pr.symbol.toLowerCase()==='bypass'||(getPUI(p.uri||'',pr.symbol)||{}).widget==='radio';
+  const choices=techParams.filter(isChoice).map(pr=>{
+    const pui=getPUI(p.uri||'', pr.symbol);
+    const cur=paramValue(p,pr);
+    if(pui&&pui.widget==='radio'&&pui.options){
+      return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+esc(pui.label||pr.symbol)+'</span>'
+        +radioButtons(i,pr.symbol,'bp_',cur,pui.options)+'</div>';
+    }
+    // Bypass standard 0/1
+    return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+esc((pui&&pui.label)||pr.symbol)+' (default='+(pr.default!=null?pr.default:'?')+')</span>'
+      +radioButtons(i,pr.symbol,'bp_',cur,{0:'0',1:'1'})+'</div>';
+  }).join('');
+  const knobs=techParams.filter(pr=>!isChoice(pr)).map(pr=>knobHtml(i,p,pr)).join('');
+  return '<div style="border-top:1px solid var(--border)">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 12px;cursor:pointer" onclick="const _b=this.nextElementSibling;const _open=_b.style.display===\'none\';_b.style.display=_open?\'block\':\'none\';this.querySelector(\'._rst\').style.display=_open?\'inline\':\'none\';">'
+    +'<span style="font-size:11px;color:var(--muted);user-select:none;line-height:1.4">&#9881; '+esc(t('Advanced settings'))+' ▾</span>'
+    +'<button class="_rst" onclick="event.stopPropagation();resetTechParams('+i+')" style="display:none;font-size:10px;color:var(--red);background:none;border:1px solid var(--red);padding:2px 8px;border-radius:6px;cursor:pointer">'+esc(t('↺ Default'))+'</button>'
+    +'</div>'
+    +'<div style="display:none;padding:4px 0 8px">'+(choices?'<div style="padding:0 4px">'+choices+'</div>':'')+'<div class="knob-grid">'+knobs+'</div></div>'
+    +'</div>';
+}
+
+// ── Plugins à présentation groupée (ex. GxAmplifier-X : préampli / égalisation / cabinet) ──
+function renderGroupedPlugin(i, p, params){
+  const puiP=pluginsUI[p.uri||''];
+  if(!puiP||!puiP.no_radio_group) return null;
+  const defs=puiP.params||{};
+  const groups=(puiP.groups&&puiP.groups.length)?puiP.groups:[];
+  function radioRow(pr){
+    const def=defs[pr.symbol]||{};
+    const opts=def.options||{};
+    const btns=radioButtons(i,pr.symbol,'rc_',paramValue(p,pr),opts);
+    const label=esc(def.label||pr.symbol);
+    if(Object.keys(opts).length>4)
+      return '<div style="padding:2px 12px"><div style="font-size:11px;color:var(--muted);margin-bottom:4px">'+label+'</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px;max-height:100px;overflow-y:auto">'+btns+'</div></div>';
+    return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+label+'</span><div style="display:flex;align-items:center;gap:8px">'+btns+'</div></div>';
+  }
+  let html='';
+  groups.forEach(grp=>{
+    const inGroup=params.filter(pr=>{const d=defs[pr.symbol];return d&&d.group===grp.id;});
+    const radioPr=params.find(pr=>pr.symbol===grp.radio);
+    if(!inGroup.length&&!radioPr) return;
+    const isRadio=pr=>(defs[pr.symbol]||{}).widget==='radio';
+    html+='<div style="border-bottom:1px solid var(--border);padding-bottom:6px;margin-bottom:6px">';
+    html+='<div style="font-size:12px;font-weight:700;color:var(--accent);padding:4px 12px">'+esc(grp.label)+'</div>';
+    if(radioPr) html+=radioRow(radioPr);
+    inGroup.filter(isRadio).forEach(pr=>{html+=radioRow(pr);});
+    const knobs=inGroup.filter(pr=>!isRadio(pr));
+    if(knobs.length) html+='<div class="knob-grid">'+knobs.map(pr=>knobHtml(i,p,pr)).join('')+'</div>';
+    html+='</div>';
+  });
+  return html||null;
+}
+// Choix (boutons radio) d'un plugin ordinaire
+function renderRadioSection(i, p, params){
+  const uri=p.uri||'';
+  if(pluginsUI[uri]&&pluginsUI[uri].no_radio_group) return '';
+  const rp=params.filter(pr=>{const pui=getPUI(uri,pr.symbol);return (pui&&pui.widget==='radio')||IMPLICIT_RADIO[pr.symbol];});
+  if(!rp.length) return '';
+  return '<div style="padding:0 0 4px">'+rp.map(pr=>{
+    const pui=getPUI(uri,pr.symbol);
+    const opts=(pui&&pui.options)||IMPLICIT_RADIO[pr.symbol]||{};
+    return '<div class="knob-radio-row"><span style="font-size:11px;color:var(--muted)">'+esc((pui&&pui.label)||pr.name||pr.symbol)+'</span>'
+      +'<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px">'+radioButtons(i,pr.symbol,'rc_',paramValue(p,pr),opts)+'</div></div>';
+  }).join('')+'</div>';
+}
+
+function renderChain(){
+  const w=$('chainWrap');
+  if(!state.chain||!state.chain.length){
+    w.innerHTML='<div style="color:var(--muted);text-align:center;padding:24px;font-size:13px">'+esc(t('Empty chain'))+'</div>';
+    return;
+  }
+  w.innerHTML=state.chain.map((p,i)=>{
+    const info=plugins[p.uri]||{};
+    // Paramètres affichés dans la zone principale (les « avancés » vont dans leur tiroir)
+    const params=(info.params||[]).filter(pr=>{
+      if(!pr.symbol) return false;
+      if(pr.symbol.startsWith('clip')||pr.symbol.startsWith('meter')) return false;
+      const pui=getPUI(p.uri||'', pr.symbol);
+      return pui?(pui.show!==false&&pui.advanced!==true):true;
+    });
+    const grouped=pluginsUI[p.uri||'']&&pluginsUI[p.uri||''].no_radio_group;
+    const knobs=grouped?[]:params.filter(pr=>{
+      const pui=getPUI(p.uri||'',pr.symbol);
+      return !(pui&&pui.widget==='radio')&&!IMPLICIT_RADIO[pr.symbol];
+    });
+    const off=p.enabled===false;
+    return '<div class="plugin-card">'
+      +'<div class="plugin-head" onclick="toggleP('+i+')">'
+      +'<span class="plugin-idx">'+(i+1)+'</span>'
+      +'<span class="plugin-name">'+esc(info.name||p.uri.split('/').pop())+'<span style="font-size:14px;color:var(--muted);font-weight:400"> ('+esc(getCategory(p.uri,info.name||'',p.param_values||{}))+')</span></span>'
+      +'<div class="plugin-btns">'
+      +'<button class="pbtn" style="'+(off?'background:var(--red);color:#fff':'background:var(--accent);color:#000')+'" onclick="event.stopPropagation();toggleBypass('+i+')">'+(off?'OFF':'ON')+'</button>'
+      +'<button class="pbtn" onclick="event.stopPropagation();mvPlugin('+i+',\'up\')">&uarr;</button>'
+      +'<button class="pbtn" onclick="event.stopPropagation();mvPlugin('+i+',\'down\')">&darr;</button>'
+      +'<button class="pbtn del" onclick="event.stopPropagation();rmPlugin('+i+')">x</button>'
+      +'</div></div>'
+      +'<div class="params'+(openP[i]?' open':'')+'" id="pp'+i+'">'
+      +(renderGroupedPlugin(i,p,params)||renderRadioSection(i,p,params))
+      +'<div class="knob-grid" id="kg'+i+'">'+knobs.map(pr=>knobHtml(i,p,pr)).join('')+'</div>'
+      +renderTechParams(p,i,info)
+      +'</div></div>';
+  }).join('');
+  drawAllKnobs();
+}
+function toggleP(i){
+  const opening=!openP[i];
+  // Fermer tous les autres
+  Object.keys(openP).forEach(k=>{
+    if(parseInt(k)!==i&&openP[k]){
+      openP[k]=false;
+      const el=$('pp'+k);
+      if(el) el.classList.remove('open');
+    }
+  });
+  openP[i]=opening;
+  const el=$('pp'+i);
+  if(el) el.classList.toggle('open',opening);
+  if(opening) setTimeout(drawAllKnobs,10);
+}
+async function toggleBypass(i){
+  const p=state.chain[i];
+  const enabled=p.enabled===false;
+  await api('/api/plugin/bypass',{index:i,enabled});
+  state.chain[i].enabled=enabled;
+  setPresetModified(true);
+  renderChain();
+}
+async function rmPlugin(i){
+  if(!confirm(t('Delete this plugin?'))) return;
+  state.chain.splice(i,1);
+  renderChain();
+  setPresetModified(true);
+  await api('/api/chain/remove',{index:i});
+  fetchState();
+}
+async function mvPlugin(i,d){
+  await api('/api/chain/move',{index:i,direction:d});
+  setPresetModified(true);
+  fetchState();
+}
+async function addPlugin(){
+  if(!_selectedPluginUri){alert(t('Choose a plugin first'));return;}
+  const uri=_selectedPluginUri, pname=_selectedPluginName||uri.split('/').pop();
+  // Affichage immédiat, le serveur suit en arrière-plan
+  _selectedPluginUri=null; _selectedPluginName='';
+  $('selectedPlugin').style.display='none';
+  document.querySelectorAll('.acc-item').forEach(x=>x.classList.remove('selected'));
+  $('pluginAccordionWrap').style.display='none';
+  state.chain.push({uri,name:pname,param_values:{},params:plugins[uri]?plugins[uri].params:[],enabled:true,instance:state.chain.length});
+  renderChain();
+  showToast('✓ '+pname+' '+t('added'));
+  setPresetModified(true);
+  const r=await api('/api/chain/add',{uri});
+  if(!r||!r.ok) alert(t('Error')+': '+(r&&r.error?t(String(r.error)):t('Could not add the plugin')));
+  fetchState();     // resynchronise avec le serveur dans tous les cas
+}
+
+// ── Accordeur : cordes et accordages ────────────────────────────────────────
+const TUNINGS={
+  standard:[{n:'Mi2',f:82.41},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Mi4',f:329.63}],
+  dropd:   [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Mi4',f:329.63}],
+  openg:   [{n:'Re2',f:73.42},{n:'Sol2',f:98.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'Si3',f:246.94},{n:'Re4',f:293.66}],
+  dadgad:  [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Sol3',f:196.00},{n:'La3',f:220.00},{n:'Re4',f:293.66}],
+  opend:   [{n:'Re2',f:73.42},{n:'La2',f:110.00},{n:'Re3',f:146.83},{n:'Fa#3',f:185.00},{n:'La3',f:220.00},{n:'Re4',f:293.66}],
+  halfdown:[{n:'Eb2',f:77.78},{n:'Ab2',f:103.83},{n:'Db3',f:138.59},{n:'Gb3',f:185.00},{n:'Bb3',f:233.08},{n:'Eb4',f:311.13}],
+};
+
+function updateTuningDisplay(){
+  const key=document.getElementById('tnTuning').value;
+  const strings=TUNINGS[key]||TUNINGS.standard;
+  document.getElementById('tnStrings').innerHTML=strings.map(s=>
+    '<span style="font-size:11px;color:var(--muted);background:var(--card);border:1px solid var(--border);padding:3px 7px;border-radius:8px">'+s.n+'</span>'
+  ).join('');
+}
+
+function findClosestString(freq){
+  const key=document.getElementById('tnTuning').value;
+  const strings=TUNINGS[key]||TUNINGS.standard;
+  let best=null,bestCents=9999;
+  strings.forEach(s=>{
+    const cents=Math.round(1200*Math.log2(freq/s.f));
+    if(Math.abs(cents)<Math.abs(bestCents)){bestCents=cents;best=s;}
+  });
+  return{string:best,cents:bestCents};
+}
+
+
+// ── Liste des presets ───────────────────────────────────────────────────────
+const fileOf=el=>el.closest('[data-file]').dataset.file;
+async function loadPresets(){
+  allPresets=await(await fetch('/api/presets')).json();
+  allPresets.sort((a,b)=>(a.order??99)-(b.order??99));
+  $('listAll').innerHTML=allPresets.map(pCard).join('');
+}
+function pCard(p){
+  const col=ledCss(p.color);
+  const fid=p.file.replace(/[^a-zA-Z0-9]/g,'_');
+  const attrs=' data-file="'+esc(p.file)+'" data-fid="'+fid+'"';
+  const on=p.on_button!==false;
+  return '<div class="preset-card"'+attrs+'>'
+    +'<div class="pdot" style="background:'+esc(col)+'" onclick="openCP(this)"></div>'
+    +'<div class="pinfo" onclick="loadPreset(fileOf(this))"><div class="pname">'+esc(p.name)+'</div></div>'
+    +'<button class="pact" onclick="event.stopPropagation();toggleOnButton(fileOf(this),this)" data-on="'+(on?'1':'0')+'" title="'+esc(t('Toggle RGB button access'))+'" style="width:44px;padding:5px 0;font-size:10px;font-weight:700;'+(on?'background:var(--accent);color:#000;border-color:var(--accent)':'background:var(--red);color:#fff;border-color:var(--red)')+'">'+esc(on?t('Show'):t('Hide'))+'</button>'
+    +'<button class="pact" onclick="editPreset(fileOf(this))" title="'+esc(t('Edit preset'))+'">&#9999;</button>'
+    +'<div class="pacts">'
+    +'<button class="pact" onclick="mvPreset(fileOf(this),\'up\')">&#9650;</button>'
+    +'<button class="pact" onclick="mvPreset(fileOf(this),\'down\')">&#9660;</button>'
+    +'<button class="pact del" onclick="delPreset(fileOf(this))">x</button>'
+    +'</div></div>'
+    +'<div class="cpicker" id="cp_'+fid+'"'+attrs+'>'
+    +Object.entries(CSS_LED).map(([c,hex])=>'<div class="cpick'+(p.color===c?' sel':'')+'" style="background:'+hex+'" onclick="setColor(fileOf(this),\''+c+'\')"></div>').join('')
+    +'</div>';
+}
+// Palette rapide des couleurs de la LED (un seul tiroir ouvert à la fois)
+function closeColorPicker(){
+  if(activePicker===-1) return;
+  const el=$('cp_'+activePicker);
+  if(el) el.classList.remove('open');
+  activePicker=-1;
+}
+function openCP(dot){
+  const fid=dot.closest('.preset-card').dataset.fid;
+  if(activePicker===fid){closeColorPicker();return;}
+  closeColorPicker();
+  $('cp_'+fid).classList.add('open');
+  activePicker=fid;
+}
+async function loadPreset(fp){
+  if(_presetModified&&!confirm(t('Preset modified without saving. Switch anyway?'))) return;
+  await api('/api/presets/load',{file:fp});
+  setPresetModified(false);
+  fetchState();pollState();switchTab('chain');
+}
+async function setColor(fp,color){
+  await api('/api/presets/color',{file:fp,color});
+  closeColorPicker();
+  loadPresets();
+}
+async function mvPreset(fp,dir){await api('/api/presets/move',{file:fp,direction:dir});loadPresets();}
+async function toggleOnButton(fp,btn){
+  const on=btn.dataset.on!=='1';
+  const r=await api('/api/presets/on_button',{file:fp,on_button:on});
+  if(!r||!r.ok) showToast('✗ '+errText(r),'var(--red)');
+  loadPresets();
+}
+async function createPreset(){
+  const name=prompt(t('Enter new preset name (based on current preset):'));
+  if(!name) return;
+  const r=await api('/api/presets/create',{name});
+  if(r&&r.ok){await loadPresets();alert(t('Preset "{name}" created!',{name}));}
+  else alert(t('Error')+': '+errText(r));
+}
+async function delPreset(fp){
+  if(!confirm(t('Delete this preset?'))) return;
+  await api('/api/presets/delete',{file:fp});
+  loadPresets();
+}
+async function savePreset(){
+  const name=(state.preset_name||'').trim();
+  if(!name){alert(t('No preset loaded'));return;}
+  updateVolRange();
+  state.quantum=parseInt($('presetQuantum').value)||512;
+  const d=await api('/api/preset/save',{name,vol_min:state.vol_min,vol_max:state.vol_max,quantum:state.quantum});
+  if(d&&d.ok){setPresetModified(false);alert(t('Preset "{name}" saved!',{name}));}
+  else alert(t('Error')+': '+errText(d));
+}
+
+// ── Fenêtre « Edit preset » : nom + couleur de la LED (sélecteur teinte / saturation / luminosité) ──
+let _popupCustomHex='#00ffff', _pickerHue=180, _pickerX=1, _pickerY=0;
+let _editTargetFile=null, _editTargetName='', _editTargetColor='';
+let _cpBound=false, _cpDrag=false;
+
+function hsvToRgb(h,s,v){
+  h=h%360;s/=100;v/=100;
+  const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;
+  let r=0,g=0,b=0;
+  if(h<60){r=c;g=x;}else if(h<120){r=x;g=c;}else if(h<180){g=c;b=x;}
+  else if(h<240){g=x;b=c;}else if(h<300){r=x;b=c;}else{r=c;b=x;}
+  return [Math.round((r+m)*255),Math.round((g+m)*255),Math.round((b+m)*255)];
+}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function hexToHsv(hex){
+  const h=hex.replace('#','');
+  const r=parseInt(h.substr(0,2),16)/255, g=parseInt(h.substr(2,2),16)/255, b=parseInt(h.substr(4,2),16)/255;
+  const max=Math.max(r,g,b), d=max-Math.min(r,g,b);
+  let hue=0;
+  if(d){
+    if(max===r) hue=((g-b)/d+(g<b?6:0))*60;
+    else if(max===g) hue=((b-r)/d+2)*60;
+    else hue=((r-g)/d+4)*60;
+  }
+  return {h:Math.round(hue)%360, s:max?d/max:0, v:max};
+}
+function drawColorPicker(){
+  const canvas=$('colorPickerCanvas');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height;
+  const [pr,pg,pb]=hsvToRgb(_pickerHue,100,100);
+  const gh=ctx.createLinearGradient(0,0,W,0);
+  gh.addColorStop(0,'#fff');gh.addColorStop(1,`rgb(${pr},${pg},${pb})`);
+  ctx.fillStyle=gh;ctx.fillRect(0,0,W,H);
+  const gv=ctx.createLinearGradient(0,0,0,H);
+  gv.addColorStop(0,'rgba(0,0,0,0)');gv.addColorStop(1,'#000');
+  ctx.fillStyle=gv;ctx.fillRect(0,0,W,H);
+  const cx=_pickerX*W, cy=_pickerY*H;
+  ctx.beginPath();ctx.arc(cx,cy,7,0,2*Math.PI);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,6,0,2*Math.PI);ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.stroke();
+}
+function updateHue(){
+  _pickerHue=parseInt($('hueSlider').value);
+  drawColorPicker();
+  updatePickerColor();
+}
+function updatePickerColor(){
+  const [r,g,b]=hsvToRgb(_pickerHue,_pickerX*100,(1-_pickerY)*100);
+  _popupCustomHex=rgbToHex(r,g,b);
+  $('colorPreviewDot').style.background=_popupCustomHex;
+}
+function initColorPicker(){
+  const canvas=$('colorPickerCanvas');
+  if(!canvas||_cpBound) return;
+  _cpBound=true;
+  function pick(e){
+    const rect=canvas.getBoundingClientRect();
+    const x=e.touches?e.touches[0].clientX:e.clientX;
+    const y=e.touches?e.touches[0].clientY:e.clientY;
+    _pickerX=Math.max(0,Math.min(1,(x-rect.left)/rect.width));
+    _pickerY=Math.max(0,Math.min(1,(y-rect.top)/rect.height));
+    drawColorPicker();updatePickerColor();
+  }
+  canvas.addEventListener('mousedown',e=>{_cpDrag=true;pick(e);});
+  canvas.addEventListener('touchstart',e=>{_cpDrag=true;pick(e);e.preventDefault();},{passive:false});
+  document.addEventListener('mousemove',e=>{if(_cpDrag)pick(e);});
+  document.addEventListener('touchmove',e=>{if(_cpDrag){pick(e);e.preventDefault();}},{passive:false});
+  ['mouseup','touchend','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{_cpDrag=false;}));
+}
+function editPreset(fp){
+  const target=allPresets.find(x=>x.file===fp);
+  if(!target){alert(t('Preset not found'));return;}
+  _editTargetFile=fp;
+  _editTargetName=target.name;
+  _editTargetColor=target.color;
+  showPresetEditPopup();
+}
+function showPresetEditPopup(){
+  if(!_editTargetName){alert(t('No preset selected'));return;}
+  $('popupPresetName').value=_editTargetName;
+  const pc=_editTargetColor||'cyan';
+  _popupCustomHex=pc.startsWith('#')?pc:(CSS_LED[pc]||'#00ffff');
+  $('colorPreviewDot').style.background=_popupCustomHex;
+  const hsv=hexToHsv(_popupCustomHex);
+  _pickerHue=hsv.h; _pickerX=hsv.s; _pickerY=1-hsv.v;
+  $('hueSlider').value=_pickerHue;
+  $('presetEditOverlay').style.display='block';
+  $('presetEditPopup').style.display='block';
+  initColorPicker();
+  drawColorPicker();
+}
+function closePresetEditPopup(){
+  $('presetEditOverlay').style.display='none';
+  $('presetEditPopup').style.display='none';
+}
+async function applyPresetEdit(){
+  const newName=$('popupPresetName').value.trim();
+  const oldName=_editTargetName||'';
+  if(!newName){alert(t('Empty name'));return;}
+  if(!_editTargetFile){alert(t('No preset loaded'));return;}
+  const isActivePreset=state.preset_name===oldName;
+  let targetFile=_editTargetFile;
+  // Renommer si nécessaire — n'affecte jamais le preset en cours de lecture
+  if(newName!==oldName){
+    const r=await api('/api/presets/rename',{file:_editTargetFile,name:newName});
+    if(!r||!r.ok){alert(t('Rename failed')+': '+errText(r));return;}
+    if(r.file) targetFile=r.file;
+    if(isActivePreset){
+      state.preset_name=newName;
+      $('hdrName').textContent=newName;
+    }
+  }
+  // Changer la couleur — sans recharger le preset actif
+  await api('/api/presets/color',{file:targetFile,color:_popupCustomHex,hex:_popupCustomHex});
+  if(isActivePreset){
+    state.led_color=_popupCustomHex;
+    state.preset_color=_popupCustomHex;
+    $('hdrDot').style.background=_popupCustomHex;
+  }
+  _blockColorUpdate=true; closePresetEditPopup(); await loadPresets(); _blockColorUpdate=false;
+}
+
+// ── Accordeur ───────────────────────────────────────────────────────────────
+// (TUNINGS, updateTuningDisplay, findClosestString : repris tels quels du fichier d'origine)
+function tnReset(){
+  $('tnNote').textContent='--';
+  $('tnNote').style.color='var(--accent)';
+  $('tnFreq').textContent='-- Hz';
+  $('tnString').textContent='--';
+  const c=$('tnCents');c.textContent='0 cents';c.style.color='var(--muted)';
+  const b=$('tnBar');b.style.width='50%';b.style.background='var(--muted)';
+}
+function updateTunerBtn(){
+  const b=$('tnBtn');
+  if(!b) return;
+  b.textContent=_tunerOn?t('Stop'):t('Start');
+  b.style.background=_tunerOn?'var(--red)':'var(--accent)';
+}
+async function toggleTuner(){ if(_tunerOn) await stopTuner(); else await startTuner(); }
+async function startTuner(){
+  try{await fetch('/api/tuner/start');}catch(e){return;}
+  _tunerOn=true;
+  updateTunerBtn();
+  _tunerTimer=setInterval(updateTuner,120);
+  updateTuningDisplay();
+}
+async function stopTuner(){
+  try{await fetch('/api/tuner/stop');}catch(e){}
+  _tunerOn=false;
+  if(_tunerTimer){clearInterval(_tunerTimer);_tunerTimer=null;}
+  updateTunerBtn();
+  tnReset();
+}
+async function updateTuner(){
+  const d=await getJson('/api/tuner');
+  if(!d) return;
+  if(d.freq>50){
+    const{string,cents}=findClosestString(d.freq);
+    $('tnNote').textContent=string?string.n:'--';
+    $('tnFreq').textContent=Math.round(d.freq*10)/10+' Hz';
+    $('tnString').textContent=string?t('String:')+' '+string.n:'--';
+    $('tnCents').textContent=(cents>=0?'+':'')+cents+' cents';
+    const col=Math.abs(cents)<=5?'var(--green)':Math.abs(cents)<=15?'var(--yellow)':'var(--red)';
+    $('tnBar').style.width=Math.max(2,Math.min(98,50+cents))+'%';
+    $('tnBar').style.background=col;
+    $('tnNote').style.color=col;
+    $('tnCents').style.color=col;
+  } else tnReset();
+}
+
+// ── WiFi ────────────────────────────────────────────────────────────────────
+let _wifiHasPass=false, _wifiSsid='';
+function wifiPassPlaceholder(){
+  const el=$('wifiPass');
+  if(el) el.placeholder=t(_wifiHasPass?'Unchanged (leave empty to keep)':'Password');
+}
+async function loadWifiConfig(){
+  const d=await getJson('/api/wifi/config');
+  if(!d||!d.ok) return;
+  _wifiHasPass=!!d.has_password; _wifiSsid=d.ssid||'';
+  $('wifiSsid').value=_wifiSsid;
+  $('wifiPass').value='';          // the server never sends the password
+  wifiPassPlaceholder();
+  const wc=$('wifiCurrent');
+  if(wc) wc.textContent='SSID: '+(_wifiSsid||'?')+' | '+t('Password')+': '+(_wifiHasPass?'\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022':t('none'));
+}
+async function saveWifi(){
+  const ssid=$('wifiSsid').value.trim(), pass=$('wifiPass').value;
+  if(!ssid){alert(t('SSID required'));return;}
+  const body={ssid};
+  // Empty field + same network = keep the current password (not sent).
+  if(pass!==''||ssid!==_wifiSsid) body.password=pass;
+  if(!confirm(t('Change the WiFi network to "{ssid}"?',{ssid}))) return;
+  if(body.password===''&&!confirm(t('No password: join "{ssid}" as an open network?',{ssid}))) return;
+  const r=await api('/api/wifi/save',body);
+  if(!(r&&r.ok)){alert(t('Error')+': '+errText(r));return;}
+  loadWifiConfig();
+  if(confirm(t('WiFi saved. Apply now? This page loses its connection while the Pi changes network; its new IP is shown at the top of the page. Cancel to apply at the next startup.'))){
+    await api('/api/wifi/apply',{});
+    alert(t('Applying the WiFi settings. Reconnect to your network, then reopen the page.'));
+  }else alert(t('WiFi updated — restart to apply'));
+}
+
+// ── Sauvegardes de presets, batterie, statistiques ──────────────────────────
+async function saveBackup(){
+  if(!confirm(t('Save current configuration?'))) return;
+  const r=await api('/api/presets/save_backup',{});
+  if(r&&r.ok) alert(t('Configuration saved!'));
+  else alert(t('Error')+': '+errText(r));
+}
+async function restoreBackup(){
+  if(!confirm(t('Restore from backup? Current presets will be replaced.'))) return;
+  const r=await api('/api/presets/restore_backup',{});
+  if(r&&r.ok){await loadPresets();alert(t('Backup restored!'));}
+  else alert(t('Error')+': '+errText(r));
+}
+async function saveFactory(){
+  if(!confirm(t('Set current presets as factory version?'))) return;
+  const r=await api('/api/presets/save_factory',{});
+  if(r&&r.ok) showToast(t('✓ Factory version saved'));
+  else showToast('✗ '+errText(r),'var(--red)');
+}
+async function resetAllPresets(){
+  if(!confirm(t('Restore all presets to factory version?'))) return;
+  const r=await api('/api/presets/factory_reset',{});
+  await loadPresets();
+  if(r&&r.ok) alert(t('Presets restored!'));
+  else alert(t('Error')+': '+errText(r));
+}
+async function deleteCustomPresets(){
+  if(!confirm(t('Delete all custom presets? This cannot be undone.'))) return;
+  await api('/api/presets/reset',{});
+  await loadPresets();
+  showToast(t('✓ Custom presets deleted'));
+}
+async function resetBattery(){
+  if(!confirm(t('Reset the battery calculation?'))) return;
+  const r=await api('/api/battery/reset',{});
+  if(r&&r.ok){_batHistory=[];lastInstant={};showToast(t('Battery calculation reset'));pollBattery();}
+  else showToast('✗ '+errText(r),'var(--red)');
+}
+async function resetStats(){
+  if(!confirm(t('Reset all statistics?'))) return;
+  await api('/api/stats/reset',{});
+  lastInstant={};_batHistory=[];
+  await loadStats();
+}
+async function loadStats(){
+  const d=await getJson('/api/stats');
+  if(!d||!d.ok) return;
+  const amin=lastInstant.autonomy_min||d.autonomy_min||0;
+  const pw=lastInstant.power>0?lastInstant.power.toFixed(1)+' W':'-- W';
+  const v=d.voltage||0;
+  const card=(label,value,cls)=>'<div class="scard"><div class="slabel">'+esc(label)+'</div><div class="sval '+(cls||'')+'">'+esc(value)+'</div></div>';
+  $('statsGrid').innerHTML=
+    card(t('Estimated runtime'),fmtAuto(amin),amin<30?'danger':amin<60?'warn':'')+
+    card(t('Current session'),fmtMin(d.session_min),'')+
+    card(t('Total usage'),fmtMin(d.total_min),'')+
+    card(t('Sessions'),(d.sessions||1)+' '+t('boots'),'')+
+    card(t('Real-time consumption'),pw,'warn')+
+    card(t('Session consumption'),Math.abs(d.session_power||0).toFixed(1)+' W','warn')+
+    card(t('Voltage'),v.toFixed(1)+' V',v>0&&v<6.5?'danger':v<7.0?'warn':'')+
+    card(t('Current'),Math.round(d.current||0)+' mA','');
+}
+
+// ── Terminal ────────────────────────────────────────────────────────────────
+const TERM_PROMPT='<span style="color:#3fb950">rg2w@RG2W</span><span style="color:#58a6ff">:~ $ </span>\n';
+let _termHistory=[], _termHistIdx=-1;
+function termClear(){ $('termOutput').innerHTML=TERM_PROMPT; }
+async function termCheck(){
+  const d=await getJson('/api/terminal/status');
+  if(!d) return;                        // network error: leave the display as it is
+  const off=!d.enabled;
+  $('termOff').style.display=off?'block':'none';
+  $('termPwd').style.display=off?'none':'block';
+  $('termCmd').disabled=off;
+}
+async function termRun(){
+  const cmd=$('termCmd').value.trim();
+  if(!cmd) return;
+  const pwd=$('termPwd').value;
+  if(!pwd){alert(t('Enter the terminal password first'));$('termPwd').focus();return;}
+  _termHistory.unshift(cmd); if(_termHistory.length>50) _termHistory.pop(); _termHistIdx=-1;
+  const out=$('termOutput');
+  out.innerHTML+='<span style="color:#e6edf3">'+esc(cmd)+'</span>\n';
+  const d=await api('/api/terminal',{cmd,pwd});
+  const refused=!!d&&d.ok===false;
+  if(d&&d.disabled) termCheck();
+  out.innerHTML+=d
+    ?'<span class="term-out" style="color:'+(refused?'#ff5555':'#cccccc')+'">'+esc(refused?t(d.output||'Error'):(d.output||''))+'</span>'+(refused?'\n':'')+TERM_PROMPT
+    :'<span style="color:#ff5555">'+esc(t('Error'))+'</span>\n'+TERM_PROMPT;
+  out.scrollTop=out.scrollHeight;
+  if(!refused) $('termCmd').value='';
+}
+function termSendCmd(el){
+  $('termCmd').value=el.textContent;
+  $('termCmd').focus();
+}
+function copyLastTerm(){
+  const last=[...$('termOutput').querySelectorAll('.term-out')].reverse().map(s=>s.textContent).find(s=>s.trim());
+  if(!last){alert(t('Nothing to copy'));return;}
+  const modal=document.createElement('div');
+  modal.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;z-index:9999;width:90%;max-width:400px;box-shadow:0 8px 32px rgba(0,0,0,.5)';
+  const label=document.createElement('div');
+  label.style.cssText='font-size:12px;color:var(--muted);margin-bottom:8px';
+  label.textContent=t('Select and copy:');
+  const ta=document.createElement('textarea');
+  ta.style.cssText='width:100%;height:120px;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-family:monospace;font-size:11px;resize:none;box-sizing:border-box';
+  ta.value=last;
+  const btn=document.createElement('button');
+  btn.style.cssText='margin-top:8px;width:100%;padding:8px;background:var(--accent);color:#000;border:none;border-radius:8px;cursor:pointer;font-weight:700';
+  btn.textContent=t('Close');
+  btn.onclick=()=>modal.remove();
+  modal.append(label,ta,btn);
+  document.body.appendChild(modal);
+  ta.select();
+}
+document.addEventListener('keydown',e=>{
+  if(document.activeElement.id!=='termCmd') return;
+  if(e.key==='Enter'){termRun();}
+  else if(e.key==='ArrowUp'){
+    e.preventDefault();
+    if(!_termHistory.length) return;
+    _termHistIdx=Math.min(_termHistIdx+1,_termHistory.length-1);
+    $('termCmd').value=_termHistory[_termHistIdx];
+  }
+  else if(e.key==='ArrowDown'){
+    e.preventDefault();
+    _termHistIdx=Math.max(_termHistIdx-1,-1);
+    $('termCmd').value=_termHistIdx>=0?_termHistory[_termHistIdx]:'';
+  }
+});
+
+// ── Tiroirs des réglages, procédure de restauration ─────────────────────────
+function toggleSubAcc(id){
+  // Fermer tous les autres sous-dossiers
+  document.querySelectorAll('.sub-acc-body').forEach(b=>{
+    if(b.id!==id){
+      b.classList.remove('open');
+      const a=$('arr-sub-'+b.id.replace('sub-',''));
+      if(a) a.style.transform='';
+    }
+  });
+  const body=$(id), arr=$('arr-sub-'+id.replace('sub-',''));
+  if(body){
+    body.classList.toggle('open');
+    if(arr) arr.style.transform=body.classList.contains('open')?'rotate(180deg)':'';
+  }
+}
+function toggleAcc(id){
+  // Fermer tous les autres
+  document.querySelectorAll('.acc-body').forEach(b=>{
+    if(b.id!==id){
+      b.classList.remove('open');
+      const a=$('arr-'+b.id.replace('acc-',''));
+      if(a) a.style.transform='';
+    }
+  });
+  const body=$(id), arr=$('arr-'+id.replace('acc-',''));
+  if(body){
+    body.classList.toggle('open');
+    if(arr) arr.style.transform=body.classList.contains('open')?'rotate(180deg)':'';
+  }
+}
+const PROCEDURE_CMDS=['sudo ','echo ','wget ','python3 ','cd ','curl ','grep ','ls ','ping ','mkdir ','cp ','chmod ','chown ','sed ','tee ','systemctl ','export ','sleep ','git ','journalctl ','aplay ','which '];
+async function toggleProcedure(){
+  const panel=$('procedurePanel');
+  if(panel.style.display!=='none'){panel.style.display='none';return;}
+  if(panel.innerHTML===''){
+    const d=await getJson('/api/procedure');
+    if(!d||d.ok===false){panel.innerHTML='<span style="color:var(--red)">'+esc(t('File not found'))+'</span>';panel.style.display='block';return;}
+    panel.innerHTML=d.content.split('\n').map(l=>{
+      const s=l.trim();
+      if(PROCEDURE_CMDS.some(c=>s.startsWith(c)))
+        return '<div onclick="termSendCmd(this)" style="cursor:pointer;background:#2a2a2a;border-radius:4px;padding:3px 6px;margin:1px 0;color:#7ee787;font-family:monospace;font-size:11px" title="'+esc(t('Click to send to the terminal'))+'">'+esc(l)+'</div>';
+      if(l.startsWith('===')||l.startsWith('ETAPE')||l.startsWith('FICHIER')||l.startsWith('A NE'))
+        return '<div style="color:var(--accent);font-weight:700;font-size:11px;margin-top:8px">'+esc(l)+'</div>';
+      return '<div style="color:#aaa;font-size:11px;font-family:monospace">'+esc(l)+'</div>';
+    }).join('');
+  }
+  panel.style.display='block';
+}
+
+// ── Éditeur de plugins_ui.json ──────────────────────────────────────────────
+async function loadPluginsUiEditor(){
+  const d=await getJson('/api/plugins_ui');
+  if(d) $('pluginsUiEditor').value=JSON.stringify(d,null,2);
+}
+async function savePluginsUiEditor(){
+  let d;
+  try{ d=JSON.parse($('pluginsUiEditor').value); }
+  catch(e){ alert(t('Invalid JSON')+': '+e.message); return; }
+  const r=await api('/api/plugins_ui',d);
+  if(r&&r.ok){ pluginsUI=d; showToast(t('✓ Saved')); renderChain(); }
+  else alert(t('Error')+': '+errText(r));
+}
+
+// ── Enregistrements, sauvegardes système, journaux ──────────────────────────
+const FILE_BTN='font-size:11px;text-decoration:none;padding:4px 8px;border-radius:6px;';
+const ROW_STYLE='background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin-bottom:4px;';
+const delBtn=attr=>'<button onclick="deleteFile(this)" '+attr+' style="'+FILE_BTN+'color:var(--red);background:none;border:1px solid var(--red);cursor:pointer">&#10005;</button>';
+const dlLink=href=>'<a href="'+href+'" download style="'+FILE_BTN+'color:var(--accent);border:1px solid var(--accent)">&#8659;</a>';
+const emptyMsg=txt=>'<div style="color:var(--muted);font-size:12px">'+esc(txt)+'</div>';
+
+// Supprime des fichiers par lots ; ceux qui sont cochés, sinon celui dont on a cliqué la croix
+async function deleteFile(btn){
+  const kind=btn.dataset.kind, name=btn.dataset.name;
+  const selected=[...new Set([...document.querySelectorAll('.sel-item.is-sel[data-kind="'+kind+'"]')].map(el=>el.dataset.name))];
+  const names=selected.length>0?selected:[name];
+  const msg=names.length>1
+    ?(kind==='backup'?t('Delete these {n} backups?',{n:names.length}):t('Delete these {n} recordings?',{n:names.length}))+'\n\n'+names.join('\n')
+    :t('Delete "{name}"?',{name});
+  if(!confirm(msg)) return;
+  let failed=0;
+  for(const n of names){
+    const r=await api('/api/files/delete',{type:kind,name:n});
+    if(!r||!r.ok) failed++;
+  }
+  if(failed) showToast('✗ '+t('Error'),'var(--red)');
+  ({backup:loadBackupFiles,log:loadLogFiles,recording:loadRecordings})[kind]();
+}
+function toggleSel(el){
+  const sel=el.classList.toggle('is-sel');
+  el.style.background=sel?'rgba(0,200,112,0.12)':'var(--bg)';
+  el.style.borderColor=sel?'var(--accent)':'var(--border)';
+}
+
+async function loadRecordings(){
+  const lists=document.querySelectorAll('.rec-list');
+  if(!lists.length) return;
+  const d=await getJson('/api/recordings');
+  let html;
+  if(!d||!d.ok) html='<div style="color:var(--red);font-size:12px">'+esc(t('Error'))+'</div>';
+  else if(!d.files.length) html=emptyMsg(t('No recording'));
+  else html=d.files.map(f=>{
+    const src='/recordings/'+encodeURIComponent(f.name);
+    return '<div class="sel-item audio-wrap" data-kind="recording" data-name="'+esc(f.name)+'" onclick="toggleSel(this)" style="'+ROW_STYLE+'cursor:pointer;transition:.15s">'
+      +'<div style="display:flex;justify-content:space-between;align-items:center">'
+      +'<div style="flex:1"><span style="font-size:12px;color:var(--text)">'+esc(f.name)+'</span><br>'
+      +'<span style="font-size:10px;color:var(--muted)">'+esc(f.date||'')+' &middot; '+esc(f.duration||'')+' &middot; '+fmtSize(f.size)+'</span></div>'
+      +'<div style="display:flex;gap:6px" onclick="event.stopPropagation()">'
+      +'<button onclick="togglePlayer(this)" data-src="'+esc(src)+'" style="font-size:14px;background:none;border:none;color:var(--accent);cursor:pointer;padding:4px 8px">&#9654;</button>'
+      +dlLink(esc(src))
+      +delBtn('data-kind="recording" data-name="'+esc(f.name)+'"')
+      +'</div></div>'
+      +'<div class="audio-player" style="display:none;margin-top:6px"></div>'
+      +'</div>';
+  }).join('');
+  lists.forEach(el=>{el.innerHTML=html;});
+}
+function togglePlayer(btn){
+  const player=btn.closest('.audio-wrap').querySelector('.audio-player');
+  if(player.style.display!=='none'){
+    player.innerHTML='';
+    player.style.display='none';
+    return;
+  }
+  player.innerHTML='<audio controls autoplay style="width:100%;height:32px;margin-top:2px"><source src="'+esc(btn.dataset.src)+'" type="audio/wav"></audio>';
+  player.style.display='block';
+}
+
+async function loadBackupFiles(){
+  const el=$('backupFiles');
+  const d=await getJson('/api/backups/list');
+  if(!d||!d.files){el.innerHTML='<div style="color:var(--red);font-size:12px">'+esc(t('Error'))+'</div>';return;}
+  if(!d.files.length){el.innerHTML=emptyMsg(t('No backup available'));return;}
+  el.innerHTML=d.files.map(f=>
+    '<div class="sel-item" data-kind="backup" data-name="'+esc(f.name)+'" onclick="toggleSel(this)" style="'+ROW_STYLE+'display:flex;align-items:center;gap:8px;cursor:pointer;transition:.15s">'
+    +'<div style="flex:1"><span style="font-size:12px;color:var(--text)">'+esc(f.name)+'</span><br><span style="font-size:10px;color:var(--muted)">'+fmtSize(f.size)+'</span></div>'
+    +'<div style="display:flex;gap:6px" onclick="event.stopPropagation()">'+dlLink('/backups/'+encodeURIComponent(f.name))
+    +delBtn('data-kind="backup" data-name="'+esc(f.name)+'"')+'</div></div>'
+  ).join('');
+}
+async function createBackup(){
+  const btn=document.querySelector('[onclick="createBackup()"]');
+  if(btn){btn.textContent=t('In progress...');btn.disabled=true;}
+  const d=await api('/api/backups/create',{});
+  if(d&&d.ok) showToast(t('✓ Backup created:')+' '+d.name);
+  else showToast('✗ '+t('Backup failed'),'var(--red)');
+  await loadBackupFiles();
+  if(btn){btn.textContent=t('+ Create backup');btn.disabled=false;}
+}
+
+async function loadLogFiles(){
+  const el=$('logFiles');
+  const d=await getJson('/api/logs/list');
+  if(!d||!d.files){el.innerHTML='<div style="color:var(--red);font-size:12px">'+esc(t('Error'))+'</div>';return;}
+  if(!d.files.length){el.innerHTML=emptyMsg(t('No log available'));return;}
+  el.innerHTML=d.files.map(f=>{
+    const href='/logs/'+encodeURIComponent(f.name);
+    return '<div style="display:flex;justify-content:space-between;align-items:center;'+ROW_STYLE+'">'
+      +'<div><span style="font-size:12px;color:var(--text)">'+esc(f.name)+'</span><br><span style="font-size:10px;color:var(--muted)">'+fmtSize(f.size)+'</span></div>'
+      +'<div style="display:flex;gap:6px">'
+      +'<a href="'+href+'" target="_blank" style="'+FILE_BTN+'color:var(--accent);border:1px solid var(--accent)">'+esc(t('Open'))+'</a>'
+      +'<a href="'+href+'" download style="'+FILE_BTN+'color:var(--muted);border:1px solid var(--border)">&#8659;</a>'
+      +delBtn('data-kind="log" data-name="'+esc(f.name)+'"')
+      +'</div></div>';
+  }).join('');
+}
+
+async function uploadBtSound(type){
+  const input=$('bt'+type.charAt(0).toUpperCase()+type.slice(1)+'File');
+  if(!input.files.length){alert(t('Select a WAV file'));return;}
+  const fd=new FormData();
+  fd.append('file',input.files[0]);
+  fd.append('type',type);
+  let d=null;
+  try{ d=await(await fetch('/api/bt/sound',{method:'POST',body:fd})).json(); }catch(e){}
+  if(d&&d.ok) alert(type==='connect'?t('BT connection sound updated!'):t('BT disconnection sound updated!'));
+  else alert(t('Error')+': '+errText(d));
+}
+
+// ── Enregistreur (le même processus que le potard push-pull de la guitare) ───
+const _rec={active:false,busy:false,t0:0,timer:null};
+function recTick(){
+  const s=Math.max(0,Math.floor((Date.now()-_rec.t0)/1000));
+  const el=$('recTimer');
+  if(el) el.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+}
+function setRecUi(active){
+  _rec.active=active;
+  const btn=$('mainRecBtn');
+  if(btn){btn.textContent=active?t('⏹ Stop'):t('⏺ Record');btn.style.background=active?'var(--muted)':'var(--red)';}
+  const status=$('recStatus');
+  if(status) status.textContent=active?t('Recording in progress...'):t('Ready to record');
+  const pill=$('recPill');
+  if(pill) pill.style.display=active?'':'none';
+  clearInterval(_rec.timer);
+  _rec.timer=null;
+  if(active){
+    if(!_rec.t0) _rec.t0=Date.now();
+    _rec.timer=setInterval(recTick,1000);
+    recTick();
+  } else {
+    _rec.t0=0;
+    const el=$('recTimer');
+    if(el) el.textContent='00:00';
+  }
+}
+// Reprend l'état réel du serveur : enregistrement lancé depuis la guitare, page rechargée, arrêt ailleurs
+async function syncRecorder(){
+  if(_rec.busy) return;
+  const d=await getJson('/api/recorder/status');
+  if(!d||!d.ok) return;
+  if(d.recording){
+    const t0=Date.now()-(d.elapsed||0)*1000;
+    if(!_rec.active){ _rec.t0=t0; setRecUi(true); }
+    else if(Math.abs(t0-_rec.t0)>1500){ _rec.t0=t0; recTick(); }     // dérive de plus de 1,5 s : on se recale sur le serveur
+  } else if(_rec.active){
+    setRecUi(false);
+    $('recStatus').textContent=t('Recording saved');
+    loadRecordings();
+  }
+}
+async function toggleRecording(){
+  if(_rec.busy) return;
+  _rec.busy=true;
+  try{
+    if(!_rec.active){
+      for(const n of ['3...','2...','1...']){showToast(n);await sleep(1000);}
+      showToast(t('Go!'));
+      const r=await api('/api/recorder/start',{});
+      if(r&&r.ok){_rec.t0=Date.now();setRecUi(true);}
+      else showToast('✗ '+errText(r),'var(--red)');
+    } else {
+      const r=await api('/api/recorder/stop',{});
+      if(r&&r.ok){
+        setRecUi(false);
+        $('recStatus').textContent=t('Recording saved');
+        loadRecordings();
+      } else showToast('✗ '+errText(r),'var(--red)');
+    }
+  } finally {
+    _rec.busy=false;
+  }
+  if(!_rec.active) syncRecorder();     // un enregistrement déjà en cours côté guitare : on le reprend
+}
+
+// ── Réglages ────────────────────────────────────────────────────────────────
+const HW_VOL_MIN=25, HW_VOL_MAX=127;     // échelle matérielle du volume (stable, contrairement aux bornes d'un preset)
+async function saveBtSoundVol(){
+  const pct=parseInt($('setBtSoundVol').value);
+  await api('/api/settings/bt_sound_vol',{percent:pct});
+  showToast(t('✓ BT sound volume:')+' '+pct+'%');
+}
+async function saveBtGain(){
+  const pct=parseInt($('setBtGain').value);
+  await api('/api/settings/bt_gain',{gain:pct/100});
+  showToast(t('✓ Bluetooth boost:')+' '+pct+'%');
+}
+async function saveBtBuffer(v){
+  showToast(t('Applying buffer change...'));
+  const r=await api('/api/settings/bt-buffer',{value:v});
+  if(r&&r.ok) showToast(t('✓ BT buffer changed'));
+  else showToast('✗ '+errText(r),'var(--red)');
+}
+async function saveDefVol(){
+  const pct=parseInt($('setDefVol').value);
+  await api('/api/settings/defvol',{percent:Math.round(pct/100*(HW_VOL_MAX-HW_VOL_MIN)+HW_VOL_MIN)});
+  showToast(t('✓ Default volume:')+' '+pct+'%');
+}
+async function saveSink(){
+  const v=parseInt($('setSink').value);
+  await api('/api/settings/sink',{percent:v});
+  showToast(t('✓ Speaker sink level:')+' '+v+'%');
+}
+async function saveSinkHP(){
+  const v=parseInt($('setSinkHP').value);
+  await api('/api/settings/sink_headphone',{percent:v});
+  showToast(t('✓ Headphone sink level:')+' '+v+'%');
+}
+async function changeQuantum(){
+  const v=parseInt($('presetQuantum').value);
+  await api('/api/settings/quantum',{value:v});
+  state.quantum=v;
+  setPresetModified(true);
+}
+async function loadSleepConfig(){
+  const d=await getJson('/api/settings/sleep');
+  if(d&&d.ok){
+    $('sleepEnabled').checked=d.enabled;
+    $('sleepMinutes').value=d.minutes;
+  }
+}
+async function saveSleepConfig(){
+  const enabled=$('sleepEnabled').checked;
+  const minutes=parseInt($('sleepMinutes').value);
+  await api('/api/settings/sleep',{enabled,minutes});
+  showToast(enabled?t('✓ Auto shutdown enabled'):t('✓ Auto shutdown disabled'));
+}
+async function shutdownDevice(){
+  if(!confirm(t('Shut down the RG2W?'))) return;
+  await api('/api/shutdown',{});
+  showToast(t('Shutting down...'));
+}
+async function restartService(){
+  if(!confirm(t('Restart GuitarFX?'))) return;
+  await api('/api/restart_service',{});
+  showToast(t('Restarting...'));
+}
+function setSlider(id, value, suffix){
+  const el=$(id);
+  if(!el||value==null) return;
+  el.value=value;
+  $(id+'Val').textContent=value+suffix;
+}
+// Valeurs enregistrées -> curseurs de l'onglet Settings
+async function loadSettings(){
+  const [dv,sink,sinkHP,btVol,btGain,btBuf]=await Promise.all(
+    ['/api/settings/defvol/get','/api/settings/sink/get','/api/settings/sink_headphone/get',
+     '/api/settings/bt_sound_vol/get','/api/settings/bt_gain/get','/api/bt_buffer/get'].map(getJson));
+  setSlider('setSink',sink&&sink.value,'%');
+  setSlider('setSinkHP',sinkHP&&sinkHP.value,'%');
+  if(btVol&&btVol.ok) setSlider('setBtSoundVol',btVol.value,'%');
+  if(btGain&&btGain.ok) setSlider('setBtGain',Math.round(btGain.value*100),'%');
+  if(btBuf&&btBuf.ok&&$('btBufferSelect')) $('btBufferSelect').value=btBuf.value;
+  if(dv&&dv.value!=null)
+    setSlider('setDefVol',Math.max(0,Math.min(100,Math.round((dv.value-HW_VOL_MIN)/(HW_VOL_MAX-HW_VOL_MIN)*100))),'%');
+}
+
+// ── Langues ─────────────────────────────────────────────────────────────────
+async function loadLangs(){
+  const d=await getJson('/api/langs');
+  const sel=$('langSelect');
+  if(!sel||!d||!d.langs) return;
+  d.langs.forEach(l=>{
+    const opt=document.createElement('option');
+    opt.value=l.name;
+    opt.textContent=l.name;
+    if(l.name===_lang) opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+async function loadLang(lang){
+  TRANSLATIONS={};
+  if(lang){
+    try{
+      const r=await fetch('/lang/'+encodeURIComponent(lang)+'.txt?v='+Date.now());
+      if(r.ok){
+        (await r.text()).split('\n').forEach(line=>{
+          const eq=line.indexOf(' = ');
+          if(eq===-1||line.startsWith('#')) return;
+          const key=line.substring(0,eq).trim(), val=line.substring(eq+3).trim();
+          if(key&&val) TRANSLATIONS[key]=val;
+        });
+      }
+    }catch(e){}
+  }
+  applyLang();
+}
+// Après un changement de langue : refaire les textes construits en JavaScript
+function refreshTexts(){
+  buildAccordion();
+  renderChain();
+  loadPresets();
+  loadRecordings();
+  loadLogFiles();
+  loadBackupFiles();
+  setRecUi(_rec.active);
+  pollIp();
+  loadWifiConfig();
+  if($('pane-stats').classList.contains('active')) loadStats();
+}
+
+// ── Démarrage ───────────────────────────────────────────────────────────────
+async function init(){
+  try{ setTheme(localStorage.getItem('theme')||'dark'); }catch(e){ setTheme('dark'); }
+  termClear();
+  termCheck();
+  // En-tête : tout de suite, sans attendre le chargement des plugins
+  pollIp(); pollBattery(); pollSystem(); pollBT();
+  setInterval(pollIp,15000);
+  setInterval(pollBattery,3000);
+  setInterval(()=>{pollSystem();syncRecorder();},3000);
+  setInterval(pollBT,20000);
+  setInterval(()=>{if($('pane-stats').classList.contains('active'))loadStats();},5000);
+  for(const step of [loadLangs,()=>loadLang(_lang),fetchPlugins,loadPluginsUI,fetchState,loadSettings,loadWifiConfig,loadPresets,syncRecorder]){
+    try{ await step(); }catch(e){ console.error(e); }
+  }
+  updateTuningDisplay();
+  setPresetModified(false);
+  pollState();
+  setInterval(pollState,2000);
+  let tab='chain';
+  try{ tab=sessionStorage.getItem('activeTab')||'chain'; }catch(e){}
+  if(tab!=='chain'&&TABS.includes(tab)) switchTab(tab);
+}
+init();
+</script>
+<div id="presetEditOverlay" class="preset-edit-overlay" style="display:none" onclick="closePresetEditPopup()"></div>
+<div id="presetEditPopup" class="preset-edit-popup" style="display:none">
+  <div style="font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text)" data-i18n="Edit preset">Edit preset</div>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><div id="colorPreviewDot" style="width:28px;height:28px;border-radius:50%;background:#00ffff;border:2px solid var(--border);flex-shrink:0;cursor:pointer"></div><input type="text" id="popupPresetName" placeholder="Preset name" data-i18n-placeholder="Preset name" style="flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:13px;box-sizing:border-box"></div>
+  <canvas id="colorPickerCanvas" width="240" height="150" style="border-radius:8px;cursor:crosshair;width:100%;display:block;margin-bottom:8px"></canvas>
+  <div style="margin-bottom:12px">
+    <div style="font-size:10px;color:var(--muted);margin-bottom:4px" data-i18n="Tint">Tint</div>
+    <input type="range" id="hueSlider" min="0" max="360" value="180" oninput="updateHue()" style="width:100%;height:12px;border-radius:6px;cursor:pointer;border:none;outline:none;background:linear-gradient(to right,#f00 0%,#ff0 17%,#0f0 33%,#0ff 50%,#00f 67%,#f0f 83%,#f00 100%);-webkit-appearance:none;appearance:none">
+  </div>
+  <div style="display:flex;gap:8px">
+    <button onclick="closePresetEditPopup()" ontouchend="event.preventDefault();closePresetEditPopup()" style="flex:1;padding:8px;background:var(--card);border:1px solid var(--border);color:var(--muted);border-radius:8px;cursor:pointer" data-i18n="Cancel">Cancel</button>
+    <button onclick="applyPresetEdit()" ontouchend="event.preventDefault();applyPresetEdit()" style="flex:1;padding:8px;background:var(--accent);color:#000;border:none;border-radius:8px;font-weight:700;cursor:pointer" data-i18n="Apply">Apply</button>
+  </div>
+</div>
+</body>
+</html>

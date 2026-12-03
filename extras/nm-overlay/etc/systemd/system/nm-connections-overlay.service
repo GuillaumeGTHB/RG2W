@@ -1,0 +1,16 @@
+[Unit]
+Description=Overlay protection for NetworkManager connection profiles
+DefaultDependencies=no
+Before=NetworkManager.service
+After=local-fs.target
+Requires=local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/bin/mkdir -p /run/nm-overlay/upper /run/nm-overlay/work
+ExecStart=/usr/bin/mount -t overlay overlay -o lowerdir=/etc/NetworkManager/system-connections-golden,upperdir=/run/nm-overlay/upper,workdir=/run/nm-overlay/work /etc/NetworkManager/system-connections
+ExecStop=/usr/bin/umount /etc/NetworkManager/system-connections
+
+[Install]
+WantedBy=multi-user.target

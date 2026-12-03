@@ -1,0 +1,25 @@
+# RG2W - WiFi settings. Install it as /boot/firmware/wifi.txt
+#
+# That file lives on the boot partition: you can edit it from any PC (put the SD
+# card in the reader), or from the guitar's web page (Settings > Network).
+# The service reads it when it starts; to apply a change without rebooting:
+#   sudo systemctl restart guitarfx-wifi
+#
+# Rules:
+#  - a comment must be on its own line (a "#" after a value is part of the value);
+#  - no spaces around "=" are needed; the password may contain "=" and spaces.
+
+# The network to join (2.4 GHz). Leave SSID empty to use a network the system
+# already knows, or the rescue access point.
+SSID=
+# 8 to 63 characters. Leave empty only for an open network.
+PASSWORD=
+
+# Uncomment if the network does not broadcast its name:
+#HIDDEN=1
+
+# Rescue access point, created when no network can be joined (the guitar is then
+# reachable at http://192.168.4.1). If AP_PASSWORD is missing or invalid, the
+# publicly known default "rg2w-guitar" is used: set your own.
+#AP_SSID=RG2W
+#AP_PASSWORD=choose-a-password

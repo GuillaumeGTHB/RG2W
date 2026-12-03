@@ -1,0 +1,15 @@
+[Unit]
+Description=GuitarFX RG2W - WiFi (wifi.txt, point d'acces de secours)
+After=NetworkManager.service nm-connections-overlay.service
+Wants=NetworkManager.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -u /usr/local/bin/guitarfx-wifi.py
+Restart=always
+RestartSec=10
+Nice=10
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

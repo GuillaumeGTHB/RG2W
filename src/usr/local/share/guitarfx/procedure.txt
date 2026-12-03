@@ -1,0 +1,113 @@
+RG2W - PROCEDURE D'INSTALLATION DEPUIS ZERO
+(version complète et à jour : docs/installation.md dans le dépôt https://github.com/GuillaumeGTHB/RG2W)
+
+Statut : ces étapes ont été vérifiées sur un faux système de fichiers, pas encore rejouées sur une carte SD vierge.
+Aucun fichier à copier à la main : on clone le dépôt sur le Pi et on lance un script.
+
+================================================================
+ETAPE 1 — CARTE SD
+================================================================
+Raspberry Pi Imager -> Raspberry Pi Zero 2 W -> Raspberry Pi OS Lite 64 bits (Debian 13)
+Options : nom d'hôte RG2W, utilisateur rg2w (obligatoire) + mot de passe de votre choix,
+WiFi de votre domicile (2,4 GHz), pays, SSH activé.
+Puis, depuis le PC :
+ssh rg2w@rg2w.local
+
+================================================================
+ETAPE 2 — PAQUETS SYSTEME
+================================================================
+sudo apt update && sudo apt full-upgrade -y
+sudo DEBIAN_FRONTEND=noninteractive apt install -y pipewire pipewire-pulse pipewire-jack pipewire-alsa pipewire-audio-client-libraries wireplumber libspa-0.2-bluetooth pulseaudio-utils bluez bluez-tools rfkill iw psmisc upower alsa-utils ffmpeg calf-plugins guitarix-lv2 zam-plugins lilv-utils python3-flask python3-rpi.gpio python3-smbus python3-aubio python3-pip i2c-tools netcat-openbsd git build-essential pkg-config libreadline-dev liblilv-dev liblo-dev libfftw3-dev libjack-jackd2-dev
+python3 -m pip install pi-ina219 --break-system-packages
+# calf-plugins guitarix-lv2 zam-plugins lilv-utils OBLIGATOIRES
+# python3-aubio : accordeurs. pi-ina219 : mesure de la batterie.
+python3 -c "import flask, RPi.GPIO, ina219, aubio; print('ok')"
+
+================================================================
+ETAPE 3 — TOOBAMP (.deb uniquement, pas de compilation)
+================================================================
+# Page des versions : https://github.com/rerdavies/ToobAmp/releases
+# Prendre le .deb pour Raspberry Pi 64 bits (nom terminé par arm64 ou aarch64).
+# Version utilisée pendant le développement : 1.2.75.
+cd /tmp
+wget <adresse du .deb copiée depuis la page des versions>
+sudo apt-get install -y ./<fichier>.deb
+ls /usr/lib/lv2 | grep -i toob
+
+================================================================
+ETAPE 4 — MOD-HOST (moteur de plugins, compilé sur place)
+================================================================
+cd /tmp
+git clone https://github.com/mod-audio/mod-host.git
+cd mod-host
+make
+sudo make install
+which mod-host
+
+================================================================
+ETAPE 5 — DEPOT ET DEPLOIEMENT
+================================================================
+cd ~
+git clone https://github.com/GuillaumeGTHB/RG2W.git
+cd RG2W
+sudo python3 tools/deploy.py --dry-run
+sudo python3 tools/deploy.py --first-install
+# Le script sauvegarde ce qu'il remplace dans /var/backups/rg2w/<date>/ (retour arrière : --restore <dossier>)
+# Il crée /boot/firmware/wifi.txt avec un mot de passe aléatoire pour le point d'accès de secours (affiché une fois : le noter).
+# Mises à jour ultérieures : cd ~/RG2W && git pull && sudo python3 tools/deploy.py
+
+================================================================
+ETAPE 6 — MOT DE PASSE DU TERMINAL WEB (facultatif)
+================================================================
+# Sans mot de passe, l'onglet Terminal de la page est désactivé.
+sudo python3 tools/deploy.py --random-terminal-password
+sudo python3 tools/deploy.py --set-terminal-password
+sudo python3 tools/deploy.py --disable-terminal
+
+================================================================
+ETAPE 7 — WIFI
+================================================================
+Fichier /boot/firmware/wifi.txt (modifiable depuis un PC, ou depuis la page Réglages > Network) :
+    SSID=MonReseau
+    PASSWORD=MonMotDePasse          (8 à 63 caractères ; vide = réseau ouvert)
+    HIDDEN=1                        (facultatif : réseau caché)
+    AP_SSID=RG2W                    (facultatif : point d'accès de secours)
+    AP_PASSWORD=...                 (facultatif : 8 à 63 caractères)
+Au démarrage le service guitarfx-wifi connecte le Pi à ce réseau (s'il est à portée), sinon à un réseau déjà connu,
+sinon il crée le point d'accès de secours WPA2 « RG2W » (adresse 192.168.4.1, page web sur http://192.168.4.1).
+Il quitte le point d'accès (s'il n'a aucun client) dès que le réseau revient.
+Appliquer sans redémarrer (la connexion SSH/page peut être coupée) :
+sudo systemctl restart guitarfx-wifi
+journalctl -u guitarfx-wifi -n 50 --no-pager
+
+================================================================
+ETAPE 8 — REDEMARRAGE ET VERIFICATIONS
+================================================================
+sudo reboot
+# Attendre 45 s, se reconnecter. Premier démarrage : jusqu'à 2 minutes (lecture des réglages des plugins).
+systemctl is-active guitarfx guitarfx-wifi
+aplay -l | grep -i wm8960
+curl -s localhost/api/state | head -c 300
+journalctl -u guitarfx -n 60 --no-pager
+
+================================================================
+RECONSTRUIRE LE CATALOGUE DE PLUGINS (si la liste est vide ou incomplète)
+================================================================
+sudo rm -f /usr/local/share/guitarfx/plugins_cache.json
+sudo systemctl restart guitarfx
+
+================================================================
+ENREGISTREMENT AUDIO
+================================================================
+Capture le signal avec effets via ffmpeg (sortie du WM8960, paquet ffmpeg obligatoire).
+Format WAV avec limiteur ; ffmpeg est arrêté par SIGINT pour finir proprement le fichier.
+Depuis la page : onglet Enregistrements. Depuis la guitare : potard de tonalité tiré puis relâché en moins de 2 s.
+
+================================================================
+A NE JAMAIS FAIRE
+================================================================
+Ne pas mettre systemd.run= dans cmdline.txt -> le démarrage se bloque
+Ne pas compiler ToobAmp depuis les sources -> utiliser le .deb
+Ne pas installer le .deb avec apt -> utiliser apt-get
+Ne pas redémarrer au milieu de l'installation
+Ne pas publier une sauvegarde faite depuis la page : elle contient le mot de passe WiFi

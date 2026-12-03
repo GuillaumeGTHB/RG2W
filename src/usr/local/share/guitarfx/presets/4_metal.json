@@ -1,0 +1,95 @@
+{
+  "name": "Metal",
+  "led_color": "red",
+  "order": 3,
+  "vol_min": 70,
+  "vol_max": 127,
+  "vol_step": 1,
+  "quantum": 512,
+  "plugins": [
+    {
+      "instance": 0,
+      "uri": "http://two-play.com/plugins/toob-noise-gate",
+      "name": "TooB Noise Gate",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "enabled": true,
+      "params": {},
+      "param_values": {
+        "threshold": -42,
+        "hysteresis": -10,
+        "reduction": -55,
+        "attack": 1,
+        "hold": 20,
+        "release": 60
+      }
+    },
+    {
+      "instance": 1,
+      "uri": "http://guitarix.sourceforge.net/plugins/gxts9#ts9sim",
+      "name": "GxTubeScreamer",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "enabled": true,
+      "params": {},
+      "param_values": {
+        "BYPASS": 1.0,
+        "fslider0_": 4.0,
+        "fslider1_": 500,
+        "fslider2_": 0.65
+      }
+    },
+    {
+      "instance": 2,
+      "uri": "http://guitarix.sourceforge.net/plugins/gx_amp#GUITARIX",
+      "name": "GxAmplifier-X",
+      "audio_in": "in",
+      "audio_out_l": "out",
+      "audio_out_r": "out",
+      "enabled": true,
+      "params": {},
+      "param_values": {
+        "BYPASS": 1.0,
+        "MasterGain": 5,
+        "PreGain": 5,
+        "Distortion": 68,
+        "Drive": 0.78,
+        "Middle": 0.35,
+        "Bass": 0.55,
+        "Treble": 0.7,
+        "Cabinet": 5,
+        "Presence": 7.0,
+        "model": 9,
+        "t_model": 9,
+        "c_model": 5,
+        "HIGHGAIN": 1
+      }
+    },
+    {
+      "instance": 3,
+      "uri": "http://calf.sourceforge.net/plugins/Reverb",
+      "name": "Calf Reverb",
+      "audio_in": "in_l",
+      "audio_out_l": "out_l",
+      "audio_out_r": "out_r",
+      "enabled": true,
+      "params": {},
+      "param_values": {
+        "decay_time": 0.5,
+        "hf_damp": 5000,
+        "room_size": 0.3,
+        "diffusion": 0.5,
+        "amount": 0.05,
+        "dry": 1.0,
+        "predelay": 0,
+        "bass_cut": 150,
+        "treble_cut": 5000,
+        "on": 1.0,
+        "level_in": 1.0,
+        "level_out": 1.0
+      }
+    }
+  ]
+}
