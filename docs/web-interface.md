@@ -913,8 +913,8 @@ Two lists of files stored on the guitar.
 
 <img src="images/web/st-39-problem-logs.png" width="426" alt="The Problem logs list">
 
-*Created automatically on serious error*: when the guitar meets a serious problem (for example the battery sensor not answering)
-it writes a file `Log_problem_YYYYMMDD-HHMMSS.txt` (the date and time of the problem) in the home folder. Keep it when you ask for help.
+*Created automatically on serious error*: when the guitar meets a serious audio problem that it could not repair by itself (the
+plugin engine no longer answers, or the audio chain is no longer linked) it writes a file `Log_problem_YYYYMMDD-HHMMSS.txt` (the date and time of the problem) in the home folder. Keep it when you ask for help.
 
 ### 7.40 Open, download, delete a log
 

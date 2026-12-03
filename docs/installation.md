@@ -35,6 +35,37 @@ Write the card, insert it into the Pi, power it on and wait 1 to 2 minutes.
 ssh rg2w@rg2w.local          # or the IP address given by your router
 ```
 
+### SSH in two minutes
+
+**SSH** lets you type commands on the Pi from your own computer: what you type goes to the guitar, and what the guitar answers
+appears in your window. Every command of these guides is typed that way.
+
+| Your computer | How to open the session |
+|---|---|
+| Windows 10 or 11 | open *Terminal* or *PowerShell* and type `ssh rg2w@rg2w.local` (SSH is built in). Or use **PuTTY**: *Host Name* `rg2w.local`, *Port* 22, *Connection type* SSH, **Open**, then the user `rg2w` |
+| macOS, Linux | open the *Terminal* and type `ssh rg2w@rg2w.local` |
+
+What you will see and do:
+
+- The **first time**, the computer asks whether to trust the guitar (*"The authenticity of host … can't be established"*, or in
+  PuTTY a *Security Alert*): answer `yes` (PuTTY: **Accept**).
+- When it asks for the **password**, type the one you gave in the Imager. **Nothing appears while you type**, not even dots: this
+  is normal. Press Enter.
+- When the line ends with `rg2w@RG2W:~ $`, you are in. Everything you type now runs **on the guitar**.
+- To **paste** a command: in PuTTY, a right-click; in a Windows terminal, right-click or `Ctrl+V`; on macOS, `Cmd+V`. A block of
+  several lines can be pasted at once. The text after a `#` is a comment and can be pasted too.
+- **Do not close the window** while a long command (the installation of the packages, the build of `mod-host`) is running. If the
+  session drops, open it again and run the command again; most of them can be repeated safely.
+- To **leave** the session, type `exit`.
+- A command that starts with `sudo` runs with administrator rights. If it asks for a password, it is the same one as the login.
+
+If `rg2w.local` is **not found**, use the IP address of the guitar instead: look for the device named `RG2W` in the list of your
+router's connected devices, then `ssh rg2w@<that address>`. When your computer is connected to the guitar's own network `RG2W`,
+the address is always `192.168.4.1` ([`wifi.md`](wifi.md)).
+
+If you reinstall the SD card and the computer refuses to connect (*"REMOTE HOST IDENTIFICATION HAS CHANGED"*), the guitar has a
+new identity: run `ssh-keygen -R rg2w.local` on your computer, then connect again.
+
 ### 1b. Protect the WiFi profile (optional, before installing anything)
 
 On a battery-powered build, a power cut can leave NetworkManager's WiFi profile damaged and the Pi unreachable. The
@@ -225,7 +256,7 @@ NetworkManager profiles can additionally be protected by a RAM overlay: see
 |---|---|
 | No sound | does `aplay -l` show `wm8960`? `journalctl -u guitarfx`; `/tmp/mod-host.log`; was the iRig plugged in at boot? |
 | The page does not answer | `systemctl status guitarfx`; port 80 requires the `setcap` of step 5 (`getcap $(readlink -f $(which python3))`); after a `python3` update, run `sudo python3 tools/deploy.py --first-install` again |
-| The Pi cannot be reached | wait 2 min; look for the `RG2W` WiFi network (fallback access point, see `wifi.md`) |
+| The Pi cannot be reached | wait 2 min; look for the `RG2W` WiFi network (fallback access point, see [`wifi.md`](wifi.md)) |
 | `mod-host` missing | `which mod-host`; redo step 4 |
 | Plugin list empty or incomplete | delete `/usr/local/share/guitarfx/plugins_cache.json` then `sudo systemctl restart guitarfx`; `lv2info <URI>` must answer for every plugin (are the Calf, Guitarix, Zam and ToobAmp packages installed?) |
 | Very quiet after a reboot (around 40 %) | PipeWire resets the output level when `mod-host` starts; `guitarfx-start.sh` sets it again afterwards (level in *Settings*). To test by hand: `pactl set-sink-volume @DEFAULT_SINK@ 200%` |
@@ -238,4 +269,4 @@ NetworkManager profiles can additionally be protected by a RAM overlay: see
 - Do not build ToobAmp from source (use the `.deb`).
 - Do not install the `.deb` with `apt` (use `apt-get install ./file.deb`).
 - Do not reboot in the middle of the installation.
-- Do not publish a backup made from the page: it contains the WiFi password (see `security.md`).
+- Do not publish a backup made from the page: it contains the WiFi password (see [`security.md`](security.md)).

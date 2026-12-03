@@ -31,7 +31,7 @@ What the diagram shows, in short:
 |---|---|---|
 | Computer | Raspberry Pi Zero 2 W | 4 cores; core 3 is reserved for audio processing (see [how it works](how-it-works.md)) |
 | Storage | microSD card, 16 GB or more | Raspberry Pi OS Lite 64-bit (Debian 13 "Trixie") |
-| Guitar input | **IK Multimedia iRig UA** USB interface | the name of the sound card (`alsa_input.usb-IK_Multimedia_iRig_UA-00…`) is written in the code; another USB interface requires changing `INPUT_SOURCE` in `guitarfx_chain.py` and the WirePlumber rule `55-no-auto-irig.conf` |
+| Guitar input | **IK Multimedia iRig UA** USB interface | the name of the sound card (`alsa_input.usb-IK_Multimedia_iRig_UA-00…`) is written in the code; for another USB interface see [customising](customising.md#use-another-usb-audio-interface) |
 | Audio output | I²S HAT with a **WM8960** codec (Raspberry Pi Zero + WM8960 HAT) | used with the `wm8960-soundcard` overlay; its headphone output feeds the amplifiers |
 | Amplification | 2 × **XYSP‑5W** amplifier modules | powered from 5 V; their mute is driven by the Pi (anti-"pop" and headphone mode) |
 | Speakers | 2 × speakers matching the amplifiers | |
@@ -48,7 +48,7 @@ What the diagram shows, in short:
 > the runtime shown will be wrong.
 
 To use a battery pack of a different capacity, edit `CELL_MAH`, `CELLS_SERIES`, `CELLS_PARALLEL`, `V_MIN` and `V_MAX`
-at the top of the "BATTERY" section of `guitarfx-web.py`.
+at the top of the "BATTERY" section of `guitarfx-web.py` (see [customising](customising.md#change-the-battery-pack)).
 
 ## GPIO pinout (BCM numbering)
 
@@ -81,6 +81,36 @@ USB goes through the Pi's data connector (the controller is forced into "host" m
 
 The page offers the same functions and more (presets, recorder, tuner, shutdown): see
 [`web-interface.md`](web-interface.md).
+
+## First power-up
+
+The order below limits the damage of a wiring mistake: you check each stage with the multimeter **before** the next one
+receives power. Nothing here is specific to this project; it is the usual way to bring up a lithium-powered build.
+
+1. **Before any power**: with the multimeter in continuity (or resistance) mode, check that there is **no connection between the
+   positive and the negative** of the battery wiring, of the converter input, and of the Pi power input.
+2. **Cells and protection board**: measure each cell. Put in series only two cells at **about the same voltage** (the same
+   charge level). Connect the protection board (BMS) as its own data sheet shows, and measure the output of the pack: it must
+   be about twice the voltage of one cell (6.0 to 8.4 V).
+3. **Converter alone**: connect the pack to the **input** of the MP1584 only, with **nothing** on its output. Turn the
+   adjustment screw until the output reads **5.0 V**. Measure again with the pack at another charge level if you can.
+4. **Polarity at the Pi**: with the converter still disconnected from the Pi, check that the wires that will reach the Pi power
+   input are marked and wired the way the diagram shows (+5 V and ground).
+5. **Pi alone**: with the SD card prepared ([`installation.md`](installation.md), step 1), connect the converter to the Pi. Leave
+   the amplifiers, the iRig and the speakers **unplugged**. The Pi must start (its own LED blinks while it reads the card).
+
+   > **Warning**: never connect a USB power supply to the Pi while the converter feeds it, and never the other way round.
+   > Two supplies on one Pi can send current back into one of them.
+
+6. **Install the software** (chapter [Installation](installation.md)). Most of it only needs the Pi and a network; the checks
+   of step 8 of the installation need the WM8960 HAT and the iRig, so come back to it when they are connected.
+7. **Add the other parts one by one**, switching off between steps: the WM8960 HAT; the INA219 (`i2cdetect -y 1` must then
+   show `40`); the iRig; then the amplifiers **with the volume at its minimum** and the speakers.
+8. **First sound**: turn the volume up slowly. If you hear a loud hum, a buzz or nothing at all, stop and read
+   [`troubleshooting.md`](troubleshooting.md#no-sound).
+9. **Charging**: plug the USB-C socket of the panel into a charger and check that the charge LED of the module lights up, then
+   that the pack voltage goes up, in the header of the page or with the multimeter. The first time, stay near the guitar and
+   feel whether the battery gets hot: it should stay at room temperature or slightly warm.
 
 ## System settings tied to the hardware
 

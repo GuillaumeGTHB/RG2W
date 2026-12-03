@@ -1,0 +1,59 @@
+# Building the PDF guide
+
+The guide of the release zip (`RG2W-Guide.pdf`) is **built from the Markdown files of this repository**. Nothing in it is written
+twice: to change the book, change the Markdown and build it again.
+
+## Build it
+
+You need Python 3.10 or later with three packages, and the Chromium browser that Playwright uses:
+
+```bash
+pip install markdown-it-py playwright pypdf
+playwright install chromium
+python3 docs/book/build.py --out RG2W-Guide.pdf --version 1.0.0
+```
+
+The build takes about 15 seconds. Options:
+
+| Option | Meaning |
+|---|---|
+| `--out FILE` | the guide to write (default `RG2W-Guide.pdf`) |
+| `--readme-out FILE` | also write the README as a PDF whose links point into the guide |
+| `--version X` | the version printed on the cover (default `1.0.0`) |
+| `--date TEXT` | the date printed on the cover (default: the current month) |
+| `--repo-url URL` | the address of the repository, for the links to files that are not in the zip (default: the one in the README) |
+| `--zip-box` | add the list of the files of the release zip to the first chapter |
+| `--workdir DIR` | keep the intermediate HTML and PDF files in this folder |
+
+## What is in the book
+
+| Part of the book | Source |
+|---|---|
+| cover, contents, part pages, chapter openers | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function) |
+| *How to use this guide* | [`docs/README.md`](../README.md) |
+| chapter 1, *RG2W at a glance* | the top of [`README.md`](../../README.md) (without the wiring diagram, the repository layout and the tests, which have their own chapters) |
+| chapters 2 to 17 | the other files of `docs/` |
+| appendices A and B | [`examples/README.md`](../../examples/README.md) and [`extras/nm-overlay/README.md`](../../extras/nm-overlay/README.md) |
+| appendix C | the last section of the README, and the text of `LICENSE` |
+
+The order of the chapters, their titles and the part pages are the `plan()` function of `build.py`. A new file of `docs/` appears in
+the book only when it is added there.
+
+## How it works
+
+1. **Links.** Every heading gets a unique identifier (the GitHub rule, prefixed with the chapter). Every link of the Markdown is
+   rewritten: a link to another guide becomes a link inside the book with its page number, a link to a file of the zip becomes a
+   relative link, any other link points to the repository on GitHub. A file name written as a link text (`` [`wifi.md`](wifi.md) ``)
+   is replaced by the title of the chapter.
+2. **Printing.** Chromium prints the whole book in one go. The running header (chapter title), the footer (part, page number), the
+   cover and the part pages are CSS page rules (`docs/book/book.css`, one named page per chapter).
+3. **Page numbers.** The first printing tells where every heading landed; the contents and the cross-references are then filled in and
+   the book is printed again, until the numbers no longer move (usually two printings).
+4. **Finishing.** `pypdf` adds the bookmarks (parts, chapters, sections), the title and author of the document, and turns the
+   links to the files of the zip into relative links.
+
+## Checks
+
+`python3 docs/book/build.py` prints a warning for a link to a section that is not in the book and for a file name written in code
+that should be a link, and stops if a heading has no destination in the PDF. It also reports pictures that did not load and code
+blocks that were too wide for the page (they are wrapped).
