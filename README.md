@@ -37,13 +37,22 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 | **Recording** | records the processed sound to WAV, downloadable from the page |
 | **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/security.md`](docs/security.md) |
 
+## The web page
+
+Everything is tuned from a phone or a computer. [`docs/web-interface.md`](docs/web-interface.md) explains **every button of
+the page, step by step, with one screenshot per step** (the red frame marks the zone being explained).
+
+| Effects: knobs of a plugin | Presets: order, colour, hide | Tuner: string in tune |
+|---|---|---|
+| <img src="docs/images/web/fx-03-params.png" width="250" alt="The knobs of an amplifier plugin in the Effects tab"> | <img src="docs/images/web/pr-01-list.png" width="250" alt="The list of presets in the Presets tab"> | <img src="docs/images/web/tn-07-intune.png" width="250" alt="The tuner showing a string in tune"> |
+
 ## Project status — please read before you start
 
 - The code in this repository is **the code running in the guitar** (one guitar, one prototype), with two exceptions
   added while preparing this repository and **not yet tried on the guitar**: the web terminal password (it used to be
   hard-coded) and the WiFi page (the server no longer sends the WiFi password to the page). See
   [`docs/security.md`](docs/security.md).
-- The automated tests (over 1,500 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
+- The automated tests (over 2,000 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
   electrical or audio behaviour. See [`tests/`](tests/) and the *Tests* section below.
 - **Installing from a blank SD card with this repository has not been replayed end to end yet**: the deployment script is
   tested on a fake file system, and the procedure ([`docs/installation.md`](docs/installation.md)) reuses the steps that were
@@ -58,8 +67,9 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 1. Hardware: [`docs/hardware.md`](docs/hardware.md) (parts list, wiring, GPIO pinout).
 2. Installation: [`docs/installation.md`](docs/installation.md) (SD card, packages, plugins, deploying the files).
 3. WiFi: [`docs/wifi.md`](docs/wifi.md).
-4. How it works: [`docs/how-it-works.md`](docs/how-it-works.md) and [`docs/api.md`](docs/api.md).
-5. Security: [`docs/security.md`](docs/security.md).
+4. Using the web page, step by step with screenshots: [`docs/web-interface.md`](docs/web-interface.md).
+5. How it works: [`docs/how-it-works.md`](docs/how-it-works.md) and [`docs/api.md`](docs/api.md).
+6. Security: [`docs/security.md`](docs/security.md).
 
 Quick install, once the base system is ready (Raspberry Pi OS Lite 64-bit, user `rg2w`):
 

@@ -78,6 +78,9 @@ USB goes through the Pi's data connector (the controller is forced into "host" m
   (red ≤ 25 %, orange ≤ 50 %, blue ≤ 75 %, green above).
 - **Sleep mode** (adjustable from the page): automatic shutdown after *N* minutes without signal on the guitar input.
 
+The page offers the same functions and more (presets, recorder, tuner, shutdown): see
+[`web-interface.md`](web-interface.md).
+
 ## System settings tied to the hardware
 
 File `/boot/firmware/config.txt`, `[all]` section (the deployment script adds them if they are missing):

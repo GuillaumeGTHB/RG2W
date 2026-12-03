@@ -147,6 +147,33 @@ def t_docs(c):
                 continue
             c.check(os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))),
                     '%s: the link "%s" exists' % (rel(path), target))
+    slugs = {}                                       # file -> anchors that exist in it (GitHub's rule for heading ids)
+    for path in md:
+        heads = re.findall(r'(?m)^#{1,6}\s+(.+?)\s*$', open(path, encoding='utf-8').read())
+        slugs[os.path.normpath(path)] = {re.sub(r'\s', '-', re.sub(r'[^\w\s-]', '', h.replace('`', '').replace('*', '').lower())) for h in heads}
+    for path in md:
+        text = open(path, encoding='utf-8').read()
+        for m in re.finditer(r'(?<!\!)\[[^\]]*\]\(([^)\s#]*)#([^)\s]+)\)', text):
+            target = os.path.normpath(os.path.join(os.path.dirname(path), m.group(1))) if m.group(1) else os.path.normpath(path)
+            if target in slugs:
+                c.check(m.group(2) in slugs[target], '%s: the anchor "%s#%s" exists' % (rel(path), m.group(1), m.group(2)))
+    # HTML <img> tags (the screenshots of the web page): the image exists, has a text alternative and a width
+    for path in md:
+        for tag in re.findall(r'<img\b[^>]*>', open(path, encoding='utf-8').read()):
+            src = re.search(r'src="([^"]+)"', tag)
+            c.check(bool(src) and os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), src.group(1)))),
+                    '%s: the image %s exists' % (rel(path), src.group(1) if src else tag[:40]))
+            c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'width="\d+"', tag)),
+                    '%s: the image %s has an alt text and a width' % (rel(path), src.group(1) if src else tag[:40]))
+    guide = open(os.path.join(REPO, 'docs/web-interface.md'), encoding='utf-8').read()
+    shots = sorted(os.listdir(os.path.join(REPO, 'docs/images/web')))
+    c.check(len(shots) >= 100 and all(n.endswith('.png') for n in shots), '%d screenshots of the web page' % len(shots))
+    for n in shots:
+        c.check(guide.count('images/web/' + n + '"') == 1, 'the web guide shows %s exactly once' % n)
+    c.check(guide.count('<img ') == len(shots), 'the web guide has one image per screenshot (%d)' % len(shots))
+    for n in re.findall(r'<img src="images/web/([^"]+)"', guide):
+        c.check(n in shots, 'the web guide only uses published screenshots (%s)' % n)
+    c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/web-interface.md', 'the README links the web guide')
     readme = open(os.path.join(REPO, 'README.md'), encoding='utf-8').read()
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')

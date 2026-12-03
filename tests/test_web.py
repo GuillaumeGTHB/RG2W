@@ -64,6 +64,7 @@ def fresh_state(name='Clean', chain=None):
 
 # ----------------------------------------------------------------------------------------------- page and state
 def t_page_and_state(c):
+    c.check(webfixture.guitarfx_lv2.CACHE_FILE.startswith(TMP), 'the tests never write the real plugin cache')
     r = get('/')
     c.eq(r.status_code, 200, 'GET / serves the page')
     c.contains(r.get_data(as_text=True), '<html', 'the page is HTML')

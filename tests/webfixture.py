@@ -25,8 +25,10 @@ os.makedirs(HOME)
 os.makedirs(os.path.join(HOME, 'Audio Backup'))
 
 import guitarfx_chain             # noqa: E402
+import guitarfx_lv2               # noqa: E402
 
 guitarfx_chain.STATE_FILE = os.path.join(SHARE, 'current_chain.json')
+guitarfx_lv2.CACHE_FILE = os.path.join(SHARE, 'plugins_cache.json')      # never write the real /usr/local
 
 spec = importlib.util.spec_from_file_location('guitarfx_web', os.path.join(BIN, 'guitarfx-web.py'))
 web = importlib.util.module_from_spec(spec)

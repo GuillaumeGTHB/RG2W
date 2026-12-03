@@ -168,7 +168,7 @@ sudo reboot
 ```
 
 After about 45 seconds, the status LED goes out and the page answers at `http://rg2w.local` (or the IP address shown by
-your router). Checks:
+your router); what each button of the page does is explained in [`web-interface.md`](web-interface.md). Checks:
 
 ```bash
 systemctl is-active guitarfx guitarfx-wifi          # active / active

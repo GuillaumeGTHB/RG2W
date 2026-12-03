@@ -24,6 +24,10 @@ The *Terminal* tab runs commands **with the rights of the `rg2w` user** (15 seco
 On the prototype this user can also become `root` without a password (`sudo`), so giving access to the terminal
 amounts to giving full control of the system.
 
+The tab as it looks, and the notice shown while it is disabled ([step by step](web-interface.md#8-terminal-tab)):
+
+<img src="images/web/tm-01-disabled.png" width="330" alt="The notice shown while the web terminal is disabled"> <img src="images/web/tm-02-password-field.png" width="330" alt="The terminal password field">
+
 How it is protected:
 
 - **disabled by default**: as long as the file `/etc/guitarfx/terminal_password` does not exist (or contains fewer than
@@ -61,6 +65,10 @@ not yet been tried on the guitar itself (it is covered by the automated tests).
 *Settings → Backup → + Create backup* produces `/home/rg2w/Backup_DD_MM_YY_HHhMM.tar.gz`. It contains, among other things:
 `/boot/firmware/wifi.txt`, the folder of the "golden" NetworkManager profiles (`/etc/NetworkManager/system-connections-golden/`,
 if it exists), `/etc/sudoers.d/`, your presets and your usage statistics.
+
+The *Backup* drawer ([step by step](web-interface.md#725-backup)):
+
+<img src="images/web/st-26-backup-files.png" width="330" alt="The list of backups and the Create backup button">
 
 > **Never publish a backup** (public GitHub repository, forum, message). It contains your WiFi password. If that happens:
 > change that password on your router right away, then update the guitar.
