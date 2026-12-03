@@ -36,15 +36,16 @@ What the diagram shows, in short:
 | Amplification | 2 × **XYSP‑5W** amplifier modules | powered from 5 V; their mute is driven by the Pi (anti-"pop" and headphone mode) |
 | Speakers | 2 × speakers matching the amplifiers | |
 | Battery measurement | **INA219** module (I²C, address `0x40`) | 0.1 Ω shunt resistor |
-| Battery | 2 × **18650** in series (2S1P), 3,500 mAh | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
+| Battery | 2 × **18650** in series (2S1P), 3,500 mAh each (EFEST cells on the author's guitar) | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
 | Protection | **2S 8.4 V BMS** (low cut-off around 6.0 V) | **essential**: the software measures, it does not protect |
 | Charging | **2S MRB045** charger + panel USB‑C socket + charge LED | |
 | Pi power supply | **MP1584** DC‑DC converter set to 5 V | sized for the Pi + the two amplifiers; **set the no-load voltage before connecting the Pi** |
 | Controls | 1 metal **6 V RGB** push button (momentary, built-in RGB LED); 1 **Bourns EC11** encoder with push switch; 2 **push‑pull** potentiometers (volume: power switch; tone: GPIO 4); 1 status LED, 3–6 V | pinout below |
 
-> **To check on your build**: on the diagram, the cells are drawn with the inscription "ICR18650 1800 mAh", whereas the
-> legend and the code (`CELL_MAH = 3500`) count 3,500 mAh per cell. Only the **real** capacity of your cells matters: if it
-> differs, correct `CELL_MAH` (see below), otherwise the percentage and the runtime shown will be wrong.
+> **Cell capacity**: the author's guitar uses two EFEST 18650 cells of 3,500 mAh, which is what the code counts
+> (`CELL_MAH = 3500`). The inscription "ICR18650 1800 mAh" drawn on the cells of the diagram is a drawing mistake. Only the
+> **real** capacity of your own cells matters: if it differs, correct `CELL_MAH` (see below), otherwise the percentage and
+> the runtime shown will be wrong.
 
 To use a battery pack of a different capacity, edit `CELL_MAH`, `CELLS_SERIES`, `CELLS_PARALLEL`, `V_MIN` and `V_MAX`
 at the top of the "BATTERY" section of `guitarfx-web.py`.

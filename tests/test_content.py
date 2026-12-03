@@ -173,6 +173,12 @@ def t_docs(c):
     c.check(guide.count('<img ') == len(shots), 'the web guide has one image per screenshot (%d)' % len(shots))
     for n in re.findall(r'<img src="images/web/([^"]+)"', guide):
         c.check(n in shots, 'the web guide only uses published screenshots (%s)' % n)
+    for chapter in re.split(r'(?m)^## ', guide):                  # every tab starts with the whole page, nothing framed
+        m = re.match(r'([2-9])\. ', chapter)
+        if m:
+            c.check('images/web/pg-' in chapter.split('\n### ')[0], 'chapter %s of the web guide starts with a whole page' % m.group(1))
+    c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/images/web/pg-00-overview.png',
+               'the README shows the seven tabs of the page')
     c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/web-interface.md', 'the README links the web guide')
     readme = open(os.path.join(REPO, 'README.md'), encoding='utf-8').read()
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')

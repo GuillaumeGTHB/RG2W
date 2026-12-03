@@ -1,14 +1,23 @@
 # RG2W — a smart electric guitar built on a Raspberry Pi Zero 2 W
 
-RG2W is a self-contained electric guitar with a built-in multi-effects processor. A Raspberry Pi Zero 2 W runs
-PipeWire and [mod-host](https://github.com/mod-audio/mod-host) with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…).
-The guitar plays through two small amplifiers (WM8960 codec), is controlled with a button, a rotary encoder and a
-push-pull pot, and is configured from a web page served by the guitar itself: effect chain, presets, tuner, recorder,
-battery statistics, WiFi. When no known network is in range, it creates its own WiFi access point so that it can always
-be reached.
+> An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
+> the sound from your phone: no computer, no pedalboard.
 
-The processor, the amplifier, the battery and the settings server are **inside the guitar**: no computer, no
-pedalboard — switch it on, play, and tune everything from a phone.
+<img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
+
+*The web page served by the guitar, as it looks on a phone. [Every button is explained, step by step, with screenshots →](docs/web-interface.md)*
+
+## What RG2W is
+
+A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
+with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
+guitar plays through two small amplifiers (WM8960 codec) and is played and controlled with a button, a rotary encoder and
+push-pull pots. Everything else is done from a **web page served by the guitar itself**: effect chain, presets, tuner,
+recorder, battery statistics, WiFi. When no known network is in range, the guitar creates its own WiFi access point, so that
+it can always be reached.
+
+It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
+can understand it, reuse parts of it or build your own.
 
 ```
 Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
@@ -30,8 +39,8 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 | **Effects** | LV2 plugin chain (noise gate, compressor, overdrive, amps, chorus, delay, reverb…) editable live: add, reorder, tweak, bypass |
 | **Presets** | stored in the guitar, ordered, colour-coded (RGB LED), recalled with the button or from the page |
 | **Physical controls** | RGB button (next / previous preset / shutdown), encoder (volume, battery level, tuner), push-pull pot (headphone mode, recording) |
-| **Web page** | tabs Effects, Presets, Recordings, Tuner, Settings, Terminal, Stats; translatable interface (French provided) |
-| **Battery** | 2 × 18650 in series, INA219 measurement, percentage estimate, consumption history, clean shutdown |
+| **Web page** | tabs Effects, Presets, Recordings, Tuner, Settings, Terminal, Stats, made for a phone; translatable interface (French provided) |
+| **Battery** | 2 × 18650 (3,500 mAh each) in series, INA219 measurement, percentage and runtime estimate, consumption history, clean shutdown |
 | **WiFi** | joins the network chosen in `wifi.txt`, otherwise creates its own `RG2W` access point so you can always configure it |
 | **Bluetooth** | the guitar shows up as an "RG2W" speaker: play along with a track streamed from your phone |
 | **Recording** | records the processed sound to WAV, downloadable from the page |
@@ -39,8 +48,21 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 
 ## The web page
 
-Everything is tuned from a phone or a computer. [`docs/web-interface.md`](docs/web-interface.md) explains **every button of
-the page, step by step, with one screenshot per step** (the red frame marks the zone being explained).
+Open `http://rg2w.local` (or `http://192.168.4.1` on the guitar's own WiFi) from a phone or a computer.
+[`docs/web-interface.md`](docs/web-interface.md) shows **each tab as a whole page**, then explains **every button, step by
+step, with one screenshot per step** (the red frame marks the zone being explained):
+
+| Tab | What you do there |
+|---|---|
+| [Effects](docs/web-interface.md#3-effects-tab) | edit the chain of plugins: knobs, order, bypass, add or remove a plugin, volume range, buffer size |
+| [Presets](docs/web-interface.md#4-presets-tab) | load, rename, recolour, reorder, hide or delete the presets the guitar's button steps through |
+| [Recordings](docs/web-interface.md#5-recordings-tab) | record the processed sound, listen, download, delete |
+| [Tuner](docs/web-interface.md#6-tuner-tab) | tune each string, in six tunings |
+| [Settings](docs/web-interface.md#7-settings-tab) | language and theme, audio levels, WiFi, Bluetooth, backups, logs, shutdown |
+| [Terminal](docs/web-interface.md#8-terminal-tab) | type commands on the guitar (disabled until you set a password) |
+| [Stats](docs/web-interface.md#9-stats-tab) | runtime left, consumption, voltage, sessions |
+
+The step-by-step screenshots look like this:
 
 | Effects: knobs of a plugin | Presets: order, colour, hide | Tuner: string in tune |
 |---|---|---|
@@ -48,11 +70,11 @@ the page, step by step, with one screenshot per step** (the red frame marks the 
 
 ## Project status — please read before you start
 
-- The code in this repository is **the code running in the guitar** (one guitar, one prototype), with two exceptions
-  added while preparing this repository and **not yet tried on the guitar**: the web terminal password (it used to be
-  hard-coded) and the WiFi page (the server no longer sends the WiFi password to the page). See
-  [`docs/security.md`](docs/security.md).
-- The automated tests (over 2,000 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
+- The code in this repository is **the code running in the guitar** (one guitar, one prototype). Two changes were made
+  while preparing this repository: the web terminal password (it used to be hard-coded) and the WiFi page (the server no
+  longer sends the WiFi password to the page). They are covered by the automated tests and were installed on the author's
+  guitar on 3 December 2026; they have had little real-world use so far. See [`docs/security.md`](docs/security.md).
+- The automated tests (over 2,400 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
   electrical or audio behaviour. See [`tests/`](tests/) and the *Tests* section below.
 - **Installing from a blank SD card with this repository has not been replayed end to end yet**: the deployment script is
   tested on a fake file system, and the procedure ([`docs/installation.md`](docs/installation.md)) reuses the steps that were

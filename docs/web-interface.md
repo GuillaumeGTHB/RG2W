@@ -4,7 +4,9 @@ Everything on the guitar that is not a physical control is done from a web page 
 (`guitarfx-web.py`, port 80): choose and edit the sound, manage the presets, record, tune, change the settings, make
 backups, read the statistics. This guide goes through the page one step at a time.
 
-- **How to read it.** Each step has **one picture with one red frame**: the frame marks exactly the zone the text talks about.
+- **Whole pages first.** Each chapter starts with **the whole tab as it looks on a phone, with nothing framed**, so that you
+  see the page before the steps.
+- **How to read the steps.** Each step has **one picture with one red frame**: the frame marks exactly the zone the text talks about.
 - **Pop-up windows** of the browser (questions with *OK / Cancel*, notices) cannot be captured: their text is quoted
   in the step, and all of them are listed again in [appendix A](#appendix-a--every-message-of-the-page).
 - **The screenshots** were made on the real page (the real `index.html` served by the real `guitarfx-web.py`) in a virtual
@@ -35,14 +37,20 @@ backups, read the statistics. This guide goes through the page one step at a tim
 3. If the guitar cannot join a network it creates its own one, `RG2W`: connect to it and open `http://192.168.4.1`
    (see [`wifi.md`](wifi.md)).
 
-The page is made for a phone held upright (it also works on a computer). It refreshes itself: you never have to reload it,
-except after *Restart GuitarFX* (see [step 7.42](#742-restart-guitarfx)).
+The page is made for a phone held upright (it also works on a computer). The seven tabs, side by side:
+
+<img src="images/web/pg-00-overview.png" width="880" alt="The seven tabs of the page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
+
+The page is one screen wide: a header that stays at the top, a row of tabs, and the content of the tab that scrolls under them.
+It refreshes itself: you never have to reload it, except after *Restart GuitarFX* (see [step 7.42](#742-restart-guitarfx)).
 
 ---
 
 ## 2. The header
 
 The header stays at the top of every tab.
+
+<img src="images/web/pg-01-header.png" width="430" alt="The whole header: logo, address, preset, status pills and the row of tabs">
 
 ### 2.1 IP address
 
@@ -113,6 +121,10 @@ sideways. The page remembers the tab you were on while the browser tab stays ope
 
 The *Effects* tab shows the **chain of effects** of the active preset: the sound of the guitar goes through the plugins
 from the top of the list to the bottom, then to the amplifiers.
+
+The tab as it opens (left), and with one plugin open (right):
+
+<img src="images/web/pg-02-effects.png" width="330" alt="The whole Effects tab, all plugins closed"> <img src="images/web/pg-03-effects-open.png" width="330" alt="The whole Effects tab with one plugin open">
 
 ### 3.1 The chain
 
@@ -297,6 +309,8 @@ forgets your changes, after a confirmation: *Discard changes and reload the pres
 A preset is a complete sound: effects chain, settings, volume range, buffer, and the colour of the guitar's LED. Pressing the
 button of the guitar changes preset: **1 click = next preset, 2 clicks = previous preset** (in the order of this list).
 
+<img src="images/web/pg-04-presets.png" width="360" alt="The whole Presets tab">
+
 ### 4.1 The list
 
 <img src="images/web/pr-01-list.png" width="430" alt="The list of presets">
@@ -408,6 +422,10 @@ The page can record **what the guitar plays** (the sound after the effects, as i
 can be started and stopped from the guitar itself (tone push-pull pot, see [`hardware.md`](hardware.md)): the page notices it
 within a few seconds.
 
+The tab as it opens (left), and with the list of recordings open (right):
+
+<img src="images/web/pg-05-recordings.png" width="330" alt="The whole Recordings tab as it opens"> <img src="images/web/pg-06-recordings-list.png" width="330" alt="The whole Recordings tab with the list open">
+
 ### 5.1 Record
 
 <img src="images/web/rec-01-record-button.png" width="426" alt="The Record button">
@@ -514,6 +532,10 @@ The tuner listens to the guitar and tells you which string it hears and how far 
 is on, the effects are removed: you hear the plain guitar.** When you stop it, or when you leave the tab, the preset is
 restored.
 
+Stopped (left) and listening to a string that is in tune (right):
+
+<img src="images/web/pg-07-tuner.png" width="330" alt="The whole Tuner tab, stopped"> <img src="images/web/pg-08-tuner-running.png" width="330" alt="The whole Tuner tab with a string in tune">
+
 ### 6.1 Choose the tuning
 
 <img src="images/web/tn-01-tuning.png" width="426" alt="The tuning choice">
@@ -587,6 +609,10 @@ bar, and the number of cents under it.
 
 The settings are grouped in **drawers**. Opening one closes the previous one.
 
+All drawers closed (left), and with the *General* drawer open (right):
+
+<img src="images/web/pg-09-settings.png" width="330" alt="The whole Settings tab, all drawers closed"> <img src="images/web/pg-10-settings-general.png" width="330" alt="The whole Settings tab with the General drawer open">
+
 ### 7.1 The seven drawers
 
 <img src="images/web/st-01-sections.png" width="430" alt="The seven drawers of the Settings tab">
@@ -618,7 +644,9 @@ repository delivers *Français*). The choice applies at once and is remembered *
 
 <img src="images/web/st-05-theme-light.png" width="426" alt="The Light theme selected">
 
-With **Light** the whole page switches to light colours. The choice is remembered in this browser.
+With **Light** the whole page switches to light colours (here the *Effects* tab). The choice is remembered in this browser.
+
+<img src="images/web/pg-14-effects-light.png" width="330" alt="The whole Effects tab with the Light theme">
 
 ### 7.6 Auto shutdown
 
@@ -886,6 +914,10 @@ muted, the LED blinks, then power-off (*Shutting down...*). The same as a long p
 A small terminal to type commands on the guitar from the page. **It is disabled until a password is set**, because anyone who
 can reach the page could otherwise run commands on the guitar (see [`security.md`](security.md)).
 
+Disabled, as delivered (left), and enabled after two commands (right):
+
+<img src="images/web/pg-11-terminal-disabled.png" width="330" alt="The whole Terminal tab, disabled"> <img src="images/web/pg-12-terminal.png" width="330" alt="The whole Terminal tab, enabled, after two commands">
+
 ### 8.1 Terminal disabled
 
 <img src="images/web/tm-01-disabled.png" width="430" alt="The notice shown when the terminal is disabled">
@@ -962,6 +994,8 @@ Only the prompt remains.
 ## 9. Stats tab
 
 The statistics of use, kept on the guitar. They are updated while you use it and saved regularly and at shutdown.
+
+<img src="images/web/pg-13-stats.png" width="360" alt="The whole Stats tab">
 
 ### 9.1 Reset
 
