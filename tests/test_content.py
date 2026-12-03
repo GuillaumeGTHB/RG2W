@@ -194,6 +194,19 @@ def t_docs(c):
     c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/web-interface.md', 'the README links the web guide')
     readme = open(os.path.join(REPO, 'README.md'), encoding='utf-8').read()
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
+    # README layout: every section folds (markdown only renders inside <details> after a blank line), the logo is shown
+    c.check(readme.count('<details') == readme.count('</details>') >= 9, 'the README has balanced collapsible blocks (%d)' % readme.count('<details'))
+    for title in ('What RG2W is', 'Wiring diagram', 'What it does', 'The web page', 'Project status \u2014 please read before you start',
+                  'Getting started', 'Repository layout', 'Tests', 'Author, licence and credits'):
+        c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
+    c.check(not re.search(r'</summary>\n[^\n]', readme), 'a blank line follows every <summary> (needed to render the markdown inside)')
+    c.check(not re.search(r'(?m)^## ', readme), 'the README sections are all inside collapsible blocks')
+    c.contains(readme, 'docs/images/logo.png', 'the README shows the logo')
+    for name, size in (('logo.png', (512, 512)), ('social-preview.png', (1280, 640))):
+        with open(os.path.join(REPO, 'docs/images', name), 'rb') as fh:
+            head = fh.read(24)
+        c.check(struct.unpack('>II', head[16:24]) == size, '%s is %d x %d pixels' % (name, size[0], size[1]))
+    c.check(os.path.getsize(os.path.join(REPO, 'docs/images/social-preview.png')) < 1000000, 'the social preview is under 1 MB (GitHub limit)')
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')

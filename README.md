@@ -1,3 +1,7 @@
+<div align="center">
+
+<img src="docs/images/logo.png" width="120" alt="The RG2W logo: a round badge with RG in cyan above 2W in orange">
+
 # RG2W — a smart electric guitar built on a Raspberry Pi Zero 2 W
 
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
@@ -5,11 +9,19 @@
 
 <img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
-<img src="docs/images/web/pg-effects-pc.png" width="880" alt="The Effects tab of the guitar's web page on a computer screen (1920 x 1200 pixels)">
-
 *The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/web-interface.md)*
 
-## What RG2W is
+<details>
+<summary>The Effects tab on a computer</summary>
+
+<img src="docs/images/web/pg-effects-pc.png" width="880" alt="The Effects tab of the guitar's web page on a computer screen (1920 x 1200 pixels)">
+
+</details>
+
+</div>
+
+<details open>
+<summary><h2>What RG2W is</h2></summary>
 
 A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
 with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
@@ -28,13 +40,19 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
                       GPIO daemon (button, encoder, pot, LEDs)
 ```
 
-## Wiring diagram
+</details>
+
+<details>
+<summary><h2>Wiring diagram</h2></summary>
 
 [![RG2W wiring diagram](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
 
 *Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/hardware.md`](docs/hardware.md).*
 
-## What it does
+</details>
+
+<details open>
+<summary><h2>What it does</h2></summary>
 
 | | |
 |---|---|
@@ -48,7 +66,10 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 | **Recording** | records the processed sound to WAV, downloadable from the page |
 | **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/security.md`](docs/security.md) |
 
-## The web page
+</details>
+
+<details>
+<summary><h2>The web page</h2></summary>
 
 Open `http://rg2w.local` (or `http://192.168.4.1` on the guitar's own WiFi) from a phone or a computer.
 [`docs/web-interface.md`](docs/web-interface.md) shows **each tab as a whole page, on a phone (1080 x 1920) and on a computer (1920 x 1200)**, then explains **every button, step by
@@ -70,7 +91,10 @@ The step-by-step screenshots look like this:
 |---|---|---|
 | <img src="docs/images/web/fx-03-params.png" width="250" alt="The knobs of an amplifier plugin in the Effects tab"> | <img src="docs/images/web/pr-01-list.png" width="250" alt="The list of presets in the Presets tab"> | <img src="docs/images/web/tn-07-intune.png" width="250" alt="The tuner showing a string in tune"> |
 
-## Project status — please read before you start
+</details>
+
+<details open>
+<summary><h2>Project status — please read before you start</h2></summary>
 
 - The code in this repository is **the code running in the guitar** (one guitar, one prototype). Two changes were made
   while preparing this repository: the web terminal password (it used to be hard-coded) and the WiFi page (the server no
@@ -86,7 +110,10 @@ The step-by-step screenshots look like this:
 - The web page has **no authentication**, except for the terminal: use it on a network you trust. Read
   [`docs/security.md`](docs/security.md).
 
-## Getting started
+</details>
+
+<details open>
+<summary><h2>Getting started</h2></summary>
 
 1. Hardware: [`docs/hardware.md`](docs/hardware.md) (parts list, wiring, GPIO pinout).
 2. Installation: [`docs/installation.md`](docs/installation.md) (SD card, packages, plugins, deploying the files).
@@ -108,7 +135,10 @@ sudo reboot
 
 To update later: `git pull && sudo python3 tools/deploy.py` (your presets and settings are not overwritten).
 
-## Repository layout
+</details>
+
+<details>
+<summary><h2>Repository layout</h2></summary>
 
 ```
 src/        mirror of the guitar's file system (src/usr/local/bin → /usr/local/bin, etc.)
@@ -119,7 +149,10 @@ tools/      deploy.py (install / update), i18n_audit.py (translation check)
 tests/      automated tests (run_all.sh)
 ```
 
-## Tests
+</details>
+
+<details>
+<summary><h2>Tests</h2></summary>
 
 ```bash
 sudo apt install python3-flask python3-pip     # or: pip install flask
@@ -134,7 +167,10 @@ encoder and pot (`test_gpio.py`), the page in a real browser (`test_ui.py`), and
 scripts, services, translations, documentation links, absence of personal data (`test_content.py`). None of these
 tests touches the network or the system of the machine running them.
 
-## Author, licence and credits
+</details>
+
+<details>
+<summary><h2>Author, licence and credits</h2></summary>
 
 Created by **Guillaume HAOUY**. Code under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
 (PipeWire, mod-host, the Guitarix / Calf / ToobAmp / Zam LV2 plugins, Flask, etc.) keeps its own licence; it is installed
@@ -145,3 +181,5 @@ tones created for the project.
 
 The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style; no
 recording or sheet music is included.
+
+</details>
