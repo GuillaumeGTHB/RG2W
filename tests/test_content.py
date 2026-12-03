@@ -9,6 +9,7 @@ import json
 import os
 import py_compile
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -169,7 +170,18 @@ def t_docs(c):
     shots = sorted(os.listdir(os.path.join(REPO, 'docs/images/web')))
     c.check(len(shots) >= 100 and all(n.endswith('.png') for n in shots), '%d screenshots of the web page' % len(shots))
     for n in shots:
-        c.check(guide.count('images/web/' + n + '"') == 1, 'the web guide shows %s exactly once' % n)
+        c.check(guide.count('src="images/web/' + n + '"') == 1, 'the web guide shows %s exactly once' % n)
+    for href in re.findall(r'<a href="([^"]+)"><img', guide):          # a click on a whole-page image opens it full size
+        c.check(os.path.exists(os.path.join(REPO, 'docs', href)), 'the full-size link %s exists' % href)
+    # the seven tabs, each as a whole page on a phone (16:9 portrait, 1080 x 1920) and on a computer (1920 x 1200)
+    for tab in ('effects', 'presets', 'recordings', 'tuner', 'settings', 'terminal', 'stats'):
+        for kind, size in (('phone', (1080, 1920)), ('pc', (1920, 1200))):
+            f = os.path.join(REPO, 'docs/images/web/pg-%s-%s.png' % (tab, kind))
+            c.check(os.path.exists(f), 'whole-page screenshot of the %s tab (%s) exists' % (tab, kind))
+            if os.path.exists(f):
+                with open(f, 'rb') as fh:
+                    head = fh.read(24)
+                c.check(struct.unpack('>II', head[16:24]) == size, 'the %s tab (%s) is %d x %d pixels' % (tab, kind, size[0], size[1]))
     c.check(guide.count('<img ') == len(shots), 'the web guide has one image per screenshot (%d)' % len(shots))
     for n in re.findall(r'<img src="images/web/([^"]+)"', guide):
         c.check(n in shots, 'the web guide only uses published screenshots (%s)' % n)

@@ -5,7 +5,9 @@
 
 <img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
-*The web page served by the guitar, as it looks on a phone. [Every button is explained, step by step, with screenshots →](docs/web-interface.md)*
+<img src="docs/images/web/pg-effects-pc.png" width="880" alt="The Effects tab of the guitar's web page on a computer screen (1920 x 1200 pixels)">
+
+*The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/web-interface.md)*
 
 ## What RG2W is
 
@@ -49,7 +51,7 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 ## The web page
 
 Open `http://rg2w.local` (or `http://192.168.4.1` on the guitar's own WiFi) from a phone or a computer.
-[`docs/web-interface.md`](docs/web-interface.md) shows **each tab as a whole page**, then explains **every button, step by
+[`docs/web-interface.md`](docs/web-interface.md) shows **each tab as a whole page, on a phone (1080 x 1920) and on a computer (1920 x 1200)**, then explains **every button, step by
 step, with one screenshot per step** (the red frame marks the zone being explained):
 
 | Tab | What you do there |

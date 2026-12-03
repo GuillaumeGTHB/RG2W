@@ -37,11 +37,14 @@ backups, read the statistics. This guide goes through the page one step at a tim
 3. If the guitar cannot join a network it creates its own one, `RG2W`: connect to it and open `http://192.168.4.1`
    (see [`wifi.md`](wifi.md)).
 
-The page is made for a phone held upright (it also works on a computer). The seven tabs, side by side:
+The page is made for a phone held upright (it also works on a computer). The seven tabs, side by side, as they look on a phone:
 
 <img src="images/web/pg-00-overview.png" width="880" alt="The seven tabs of the page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
 The page is one screen wide: a header that stays at the top, a row of tabs, and the content of the tab that scrolls under them.
+On a computer it is the same page, spread over the width of the window. Each of the chapters 3 to 9 starts with its tab shown
+whole, on a phone (1080 x 1920 pixels, the 16:9 screen of a phone held upright) and on a computer (1920 x 1200 pixels); click an
+image to see it full size.
 It refreshes itself: you never have to reload it, except after *Restart GuitarFX* (see [step 7.42](#742-restart-guitarfx)).
 
 ---
@@ -122,9 +125,14 @@ sideways. The page remembers the tab you were on while the browser tab stays ope
 The *Effects* tab shows the **chain of effects** of the active preset: the sound of the guitar goes through the plugins
 from the top of the list to the bottom, then to the amplifiers.
 
-The tab as it opens (left), and with one plugin open (right):
+The whole tab, all plugins closed, on a phone (left) and on a computer (right):
 
-<img src="images/web/pg-02-effects.png" width="330" alt="The whole Effects tab, all plugins closed"> <img src="images/web/pg-03-effects-open.png" width="330" alt="The whole Effects tab with one plugin open">
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-effects-phone.png"><img src="images/web/pg-effects-phone.png" width="240" alt="The whole Effects tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-effects-pc.png"><img src="images/web/pg-effects-pc.png" width="510" alt="The whole Effects tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 3.1 The chain
 
@@ -309,7 +317,14 @@ forgets your changes, after a confirmation: *Discard changes and reload the pres
 A preset is a complete sound: effects chain, settings, volume range, buffer, and the colour of the guitar's LED. Pressing the
 button of the guitar changes preset: **1 click = next preset, 2 clicks = previous preset** (in the order of this list).
 
-<img src="images/web/pg-04-presets.png" width="360" alt="The whole Presets tab">
+The whole tab, on a phone (left) and on a computer (right):
+
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-presets-phone.png"><img src="images/web/pg-presets-phone.png" width="240" alt="The whole Presets tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-presets-pc.png"><img src="images/web/pg-presets-pc.png" width="510" alt="The whole Presets tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 4.1 The list
 
@@ -422,9 +437,14 @@ The page can record **what the guitar plays** (the sound after the effects, as i
 can be started and stopped from the guitar itself (tone push-pull pot, see [`hardware.md`](hardware.md)): the page notices it
 within a few seconds.
 
-The tab as it opens (left), and with the list of recordings open (right):
+The whole tab, with the list of recordings open, on a phone (left) and on a computer (right):
 
-<img src="images/web/pg-05-recordings.png" width="330" alt="The whole Recordings tab as it opens"> <img src="images/web/pg-06-recordings-list.png" width="330" alt="The whole Recordings tab with the list open">
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-recordings-phone.png"><img src="images/web/pg-recordings-phone.png" width="240" alt="The whole Recordings tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-recordings-pc.png"><img src="images/web/pg-recordings-pc.png" width="510" alt="The whole Recordings tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 5.1 Record
 
@@ -532,9 +552,14 @@ The tuner listens to the guitar and tells you which string it hears and how far 
 is on, the effects are removed: you hear the plain guitar.** When you stop it, or when you leave the tab, the preset is
 restored.
 
-Stopped (left) and listening to a string that is in tune (right):
+The whole tab, listening to a string that is in tune, on a phone (left) and on a computer (right):
 
-<img src="images/web/pg-07-tuner.png" width="330" alt="The whole Tuner tab, stopped"> <img src="images/web/pg-08-tuner-running.png" width="330" alt="The whole Tuner tab with a string in tune">
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-tuner-phone.png"><img src="images/web/pg-tuner-phone.png" width="240" alt="The whole Tuner tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-tuner-pc.png"><img src="images/web/pg-tuner-pc.png" width="510" alt="The whole Tuner tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 6.1 Choose the tuning
 
@@ -609,9 +634,14 @@ bar, and the number of cents under it.
 
 The settings are grouped in **drawers**. Opening one closes the previous one.
 
-All drawers closed (left), and with the *General* drawer open (right):
+The whole tab, all drawers closed, on a phone (left) and on a computer (right):
 
-<img src="images/web/pg-09-settings.png" width="330" alt="The whole Settings tab, all drawers closed"> <img src="images/web/pg-10-settings-general.png" width="330" alt="The whole Settings tab with the General drawer open">
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-settings-phone.png"><img src="images/web/pg-settings-phone.png" width="240" alt="The whole Settings tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-settings-pc.png"><img src="images/web/pg-settings-pc.png" width="510" alt="The whole Settings tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 7.1 The seven drawers
 
@@ -646,7 +676,6 @@ repository delivers *Français*). The choice applies at once and is remembered *
 
 With **Light** the whole page switches to light colours (here the *Effects* tab). The choice is remembered in this browser.
 
-<img src="images/web/pg-14-effects-light.png" width="330" alt="The whole Effects tab with the Light theme">
 
 ### 7.6 Auto shutdown
 
@@ -914,9 +943,15 @@ muted, the LED blinks, then power-off (*Shutting down...*). The same as a long p
 A small terminal to type commands on the guitar from the page. **It is disabled until a password is set**, because anyone who
 can reach the page could otherwise run commands on the guitar (see [`security.md`](security.md)).
 
-Disabled, as delivered (left), and enabled after two commands (right):
+The whole tab, enabled and after two commands, on a phone (left) and on a computer (right). The tab as delivered, with the
+terminal disabled, is shown in step 8.1.
 
-<img src="images/web/pg-11-terminal-disabled.png" width="330" alt="The whole Terminal tab, disabled"> <img src="images/web/pg-12-terminal.png" width="330" alt="The whole Terminal tab, enabled, after two commands">
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-terminal-phone.png"><img src="images/web/pg-terminal-phone.png" width="240" alt="The whole Terminal tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-terminal-pc.png"><img src="images/web/pg-terminal-pc.png" width="510" alt="The whole Terminal tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 8.1 Terminal disabled
 
@@ -995,7 +1030,14 @@ Only the prompt remains.
 
 The statistics of use, kept on the guitar. They are updated while you use it and saved regularly and at shutdown.
 
-<img src="images/web/pg-13-stats.png" width="360" alt="The whole Stats tab">
+The whole tab, on a phone (left) and on a computer (right):
+
+<table>
+<tr>
+<td valign="top" align="center"><a href="images/web/pg-stats-phone.png"><img src="images/web/pg-stats-phone.png" width="240" alt="The whole Stats tab on a phone (1080 x 1920 pixels)"></a><br><em>Phone, 1080 x 1920</em></td>
+<td valign="top" align="center"><a href="images/web/pg-stats-pc.png"><img src="images/web/pg-stats-pc.png" width="510" alt="The whole Stats tab on a computer (1920 x 1200 pixels)"></a><br><em>Computer, 1920 x 1200</em></td>
+</tr>
+</table>
 
 ### 9.1 Reset
 
