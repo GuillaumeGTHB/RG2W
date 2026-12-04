@@ -13,11 +13,11 @@
 
 <!-- videos:start -->
 
-**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip** (it opens in GitHub's video player).
+**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip** (it opens in your browser's video player).
 
 | Clean | Chorus | Chorus | Disto | Disto |
 |:-:|:-:|:-:|:-:|:-:|
-| <a href="docs/videos/clean-her.mp4"><img src="docs/videos/clean-her.jpg" width="140" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4"><img src="docs/videos/chorus-toxicity.jpg" width="140" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4"><img src="docs/videos/chorus-when-the-smoke-is-going-down.jpg" width="140" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4"><img src="docs/videos/disto-nothing-else-matters.jpg" width="140" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4"><img src="docs/videos/disto-altitudes.jpg" width="140" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
+| <a href="docs/videos/clean-her.mp4?raw=true"><img src="docs/videos/clean-her.jpg" width="140" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4?raw=true"><img src="docs/videos/chorus-toxicity.jpg" width="140" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4?raw=true"><img src="docs/videos/chorus-when-the-smoke-is-going-down.jpg" width="140" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4?raw=true"><img src="docs/videos/disto-nothing-else-matters.jpg" width="140" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4?raw=true"><img src="docs/videos/disto-altitudes.jpg" width="140" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
 | Her<br>*The American Dawn* | Toxicity<br>*SOAD* | When the Smoke Is Going Down<br>*Scorpions* | Nothing Else Matters<br>*Metallica* | Altitudes<br>*Jason Becker* |
 
 <!-- videos:end -->

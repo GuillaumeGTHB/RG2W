@@ -287,7 +287,7 @@ def check_media(c, readme):
         c.check(i > 0 and struct.unpack('>II', data[i + 8:i + 16]) == (0, 0), 'video %s carries no creation date' % n)
         c.check(len(data) < 10000000, 'video %s is under 10 MB (%d bytes), the GitHub limit for an attached video' % (n, len(data)))
         poster = n[:-4] + '.jpg'
-        c.check(readme.count('href="docs/videos/%s"' % n) == 1 and readme.count('src="docs/videos/%s"' % poster) == 1,
+        c.check(readme.count('href="docs/videos/%s?raw=true"' % n) == 1 and readme.count('src="docs/videos/%s"' % poster) == 1,
                 'the README links the video %s once, with its poster' % n)
         pdata = open(os.path.join(videos_dir, poster), 'rb').read()
         c.check(set(jpeg_segments(pdata)) - JPEG_PLAIN == set() and len(pdata) < 200000,
