@@ -208,11 +208,13 @@ def t_docs(c):
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
     # README layout: every section folds (markdown only renders inside <details> after a blank line), the logo is shown
     c.check(readme.count('<details') == readme.count('</details>') >= 9, 'the README has balanced collapsible blocks (%d)' % readme.count('<details'))
-    for title in ('Start here', 'What RG2W is', 'Wiring diagram', 'What it does', 'The web page',
+    for title in ('Start here', 'Wiring diagram', 'What it does', 'The web page',
                   'Project status \u2014 please read before you start',
                   'Quick install', 'Repository layout', 'Tests', 'Author, licence and credits'):
         c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
     c.check(not re.search(r'</summary>\n[^\n]', readme), 'a blank line follows every <summary> (needed to render the markdown inside)')
+    intro = re.sub(r'<!--.*?-->', '', readme.split('<details', 1)[0], flags=re.S)       # what a visitor reads before any drawer
+    c.check(len(re.findall(r'[A-Za-z]{3,}', intro)) >= 80, 'the README opens with a visible introduction (%d words)' % len(re.findall(r'[A-Za-z]{3,}', intro)))
     c.check(not re.search(r'(?m)^## ', readme), 'the README sections are all inside collapsible blocks')
     c.check('<div' not in readme and '</div>' not in readme, 'the README has no stray <div> markup')
     for name, size in (('logo.png', (512, 512)), ('social-preview.png', (1280, 640))):

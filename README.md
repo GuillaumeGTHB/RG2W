@@ -3,7 +3,38 @@
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
 > the sound from your phone: no computer, no pedalboard.
 
-<details open>
+<!-- Photos of the guitar: add them here, between the tagline and the introduction. -->
+
+A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
+with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
+guitar plays through two small amplifiers (WM8960 codec) and is played and controlled with a button, a rotary encoder and
+push-pull pots. Everything else is done from a **web page served by the guitar itself**: effect chain, presets, tuner,
+recorder, battery statistics, WiFi. When no known network is in range, the guitar creates its own WiFi access point, so that
+it can always be reached.
+
+It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
+can understand it, reuse parts of it or build your own.
+It is **one prototype**: open *Project status* below before you start.
+
+```
+Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
+                                        ▲
+                      web page (Flask, port 80)  ◀── phone / PC (home WiFi or the RG2W access point)
+                      GPIO daemon (button, encoder, pot, LEDs)
+```
+
+<img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
+
+*The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/03-web-page.md)*
+
+<details>
+<summary>The Effects tab on a computer</summary>
+
+<img src="docs/images/web/pg-effects-pc.png" width="880" alt="The Effects tab of the guitar's web page on a computer screen (1920 x 1200 pixels)">
+
+</details>
+
+<details>
 <summary><h2>Start here</h2></summary>
 
 **Prefer a book?** The whole guide is a single PDF, with a table of contents, page numbers and bookmarks:
@@ -24,39 +55,6 @@
 
 </details>
 
-<img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
-
-*The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/03-web-page.md)*
-
-<details>
-<summary>The Effects tab on a computer</summary>
-
-<img src="docs/images/web/pg-effects-pc.png" width="880" alt="The Effects tab of the guitar's web page on a computer screen (1920 x 1200 pixels)">
-
-</details>
-
-<details open>
-<summary><h2>What RG2W is</h2></summary>
-
-A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
-with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
-guitar plays through two small amplifiers (WM8960 codec) and is played and controlled with a button, a rotary encoder and
-push-pull pots. Everything else is done from a **web page served by the guitar itself**: effect chain, presets, tuner,
-recorder, battery statistics, WiFi. When no known network is in range, the guitar creates its own WiFi access point, so that
-it can always be reached.
-
-It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
-can understand it, reuse parts of it or build your own.
-
-```
-Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
-                                        ▲
-                      web page (Flask, port 80)  ◀── phone / PC (home WiFi or the RG2W access point)
-                      GPIO daemon (button, encoder, pot, LEDs)
-```
-
-</details>
-
 <details>
 <summary><h2>Wiring diagram</h2></summary>
 
@@ -66,7 +64,7 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 
 </details>
 
-<details open>
+<details>
 <summary><h2>What it does</h2></summary>
 
 | | |
@@ -108,7 +106,7 @@ The step-by-step screenshots look like this:
 
 </details>
 
-<details open>
+<details>
 <summary><h2>Project status — please read before you start</h2></summary>
 
 - The code in this repository is **the code running in the guitar** (one guitar, one prototype). Two changes were made
@@ -127,7 +125,7 @@ The step-by-step screenshots look like this:
 
 </details>
 
-<details open>
+<details>
 <summary><h2>Quick install</h2></summary>
 
 The full procedure, with every step explained, is [05 · Installation](docs/05-installation.md); the parts and the wiring come first ([04 · Hardware and wiring](docs/04-hardware.md)).
@@ -147,7 +145,7 @@ To update later: `git pull && sudo python3 tools/deploy.py` (your presets and se
 
 </details>
 
-<details open>
+<details>
 <summary><h2>Repository layout</h2></summary>
 
 | Folder | What is in it | Do you need it? |
