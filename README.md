@@ -24,33 +24,13 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 
 <!-- videos:start -->
 
-
-https://github.com/user-attachments/assets/8fba0020-7ab4-4d6e-96bf-8b2a6aa17ea7
-
-
-
-https://github.com/user-attachments/assets/c94adc58-d4fe-4f63-8bb2-a3e6626f220d
-
-
-
-https://github.com/user-attachments/assets/461e6564-d42c-4840-9b84-147ced2b16b1
-
-
-
-https://github.com/user-attachments/assets/68f39693-abe8-479b-a9dd-86fbc4cead30
-
-
-
-https://github.com/user-attachments/assets/190dc3cd-04b7-41c9-b4be-faba905f29e6
-
-
 <table>
 <tr>
-<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb" width="160" controls playsinline></video><br><b>Clean</b></td>
-<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e" width="160" controls playsinline></video><br><b>Chorus</b></td>
-<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792" width="160" controls playsinline></video><br><b>Chorus</b></td>
-<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2" width="160" controls playsinline></video><br><b>Disto</b></td>
-<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5" width="160" controls playsinline></video><br><b>Disto</b></td>
+<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/c94adc58-d4fe-4f63-8bb2-a3e6626f220d" width="160" controls playsinline></video><br><b>Clean</b></td>
+<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/68f39693-abe8-479b-a9dd-86fbc4cead30" width="160" controls playsinline></video><br><b>Chorus</b></td>
+<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/461e6564-d42c-4840-9b84-147ced2b16b1" width="160" controls playsinline></video><br><b>Chorus</b></td>
+<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/8fba0020-7ab4-4d6e-96bf-8b2a6aa17ea7" width="160" controls playsinline></video><br><b>Disto</b></td>
+<td align="center" valign="bottom" width="20%"><video src="https://github.com/user-attachments/assets/190dc3cd-04b7-41c9-b4be-faba905f29e6" width="160" controls playsinline></video><br><b>Disto</b></td>
 </tr>
 </table>
 
@@ -253,6 +233,6 @@ tones created for the project.
 
 The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
 presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short
-passages of well-known songs, one with each of the presets *Clean*, *Chorus* and *Disto* (the file name of each video says which song).
+passages of well-known songs, one with each of the presets *Clean*, *Chorus* and *Disto*.
 
 </details>
