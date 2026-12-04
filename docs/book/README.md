@@ -1,6 +1,6 @@
 # Building the PDF guide
 
-The guide of the release zip (`RG2W-Guide.pdf`) is **built from the Markdown files of this repository**. Nothing in it is written
+The guide of the release (`RG2W-Guide.pdf`, attached to the release on its own and also inside the zip) is **built from the Markdown files of this repository**. Nothing in it is written
 twice: to change the book, change the Markdown and build it again.
 
 ## Build it

@@ -700,7 +700,8 @@ def main():
     if o.zip_box:
         extra = ('\n\n## What is in the release zip\n\nThe release zip holds everything needed to rebuild the project; nothing else '
                  'has to be downloaded except what the Pi itself fetches during the installation. On GitHub this guide is a '
-                 'set of Markdown files in `docs/`; in the zip it is this single PDF.\n\n'
+                 'set of Markdown files in `docs/`; in the zip it is this single PDF, which is also attached to the release as a file '
+                 'of its own.\n\n'
                  + zip_table((GUIDE_PDF, None, 'this guide')) + '\n')
         book.front.pieces.append(Piece(text=extra, drop_h1=False))
     book.prepare()

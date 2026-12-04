@@ -226,6 +226,7 @@ def t_docs(c):
     check_media(c, readme)
     check_credits(c, readme)
     check_print_layout(c, readme)
+    check_release_text(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
     c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
@@ -274,12 +275,26 @@ def check_credits(c, readme):
     table = credits[credits.index('### Claude in numbers'):]
     for need in ('| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |',
                  '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '176 sessions', '3,111 calls',
-                 '| **Files sent by the author** | 390 ', '| **The last two days**'):
+                 '| **Files sent by the author** | 390 ', '| **The last two days**',
+                 '| **Approximate cost** | about 135 euros: 22 euros a month for the 187 days of the project |'):
         c.check(need in table, 'the numbers say: %s' % need.strip('| ')[:50])
+    c.check(round(187 / 30.4 * 22) == 135, 'the cost is 22 euros a month over the 187 days')
     c.check(not re.search(r'(?i)busiest|record day|per month|each month', table), 'no breakdown by month and no record day')
     c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence stays the author\'s')
     build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
     c.check('with <b>Claude</b> (Anthropic)' in build, 'the covers of the PDF credit Claude next to the author')
+
+
+def check_release_text(c, readme):
+    """The README sends the reader to the PDF of the release directly: the zip is not needed to read the guide."""
+    start = readme[readme.index('<summary><h2>Start here</h2></summary>'):]
+    start = start[:start.index('**Prefer to read it here?**')]
+    url = 'https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar/releases/latest/download/RG2W-Guide.pdf'
+    c.check(url in start, 'the README links straight to RG2W-Guide.pdf of the latest release')
+    c.check('do **not** have to download or unzip the zip' in start, 'the README says that the zip is not needed to read the guide')
+    c.check('unzip it and open' not in start, 'the README no longer sends the reader through the zip')
+    guides = open(os.path.join(REPO, 'docs/README.md'), encoding='utf-8').read()
+    c.check('attached to each\nrelease on GitHub as a file of its own (`RG2W-Guide.pdf`)' in guides, 'the guides say that the PDF is attached to the release')
 
 
 def check_print_layout(c, readme):

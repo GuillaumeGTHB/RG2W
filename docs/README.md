@@ -4,7 +4,7 @@ Everything about the guitar, in one place: how it is used, how it is built, how 
 when something goes wrong.
 
 The guides are **numbered in the order to read them**: read them one after the other, or pick the one you need. The numbers
-are also the **chapter numbers of the PDF edition** (`RG2W-Guide.pdf`, in the release zip). The introduction of the book is
+are also the **chapter numbers of the PDF edition** (`RG2W-Guide.pdf`, attached to each release). The introduction of the book is
 [RG2W at a glance](../README.md), the README at the root of the repository.
 
 ## Where to start
@@ -62,5 +62,6 @@ are also the **chapter numbers of the PDF edition** (`RG2W-Guide.pdf`, in the re
 
 ## The PDF edition
 
-This guide is also published as **a single PDF**, with a table of contents, page numbers and bookmarks. It is in the release zip
-(`RG2W-Guide.pdf`). The script that builds it from these files is in [`book/`](book/README.md).
+This guide is also published as **a single PDF**, with a table of contents, page numbers and bookmarks. It is attached to each
+release on GitHub as a file of its own (`RG2W-Guide.pdf`): you do not have to download the zip to read it. The release zip holds
+the same PDF, with the software. The script that builds it from these files is in [`book/`](book/README.md).

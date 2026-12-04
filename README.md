@@ -51,7 +51,7 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 <summary><h2>Start here</h2></summary>
 
 **Prefer a book?** The whole guide is a single PDF, with a table of contents, page numbers and bookmarks:
-[download the latest release](https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar/releases/latest), unzip it and open `RG2W-Guide.pdf`.
+[download `RG2W-Guide.pdf`](https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar/releases/latest/download/RG2W-Guide.pdf). It is attached to each [release](https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar/releases/latest) as a file of its own, so you do **not** have to download or unzip the zip (`RG2W-<version>.zip`, the whole project for an installation without git).
 
 **Prefer to read it here?** The guides are in [`docs/`](docs/), **numbered in the order to read them**.
 
@@ -254,13 +254,15 @@ contributor to the project.
 |---|---|
 | **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |
 | **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |
-| **Time in conversation** | about 140 hours of active work (a pause of up to 30 minutes counts as work), in 176 sessions |
+| **Active time** | about 140 hours (a pause of up to 30 minutes counts as work), in 176 sessions |
 | **Text exchanged** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
-| **Tools used by Claude** | 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
-| **Files sent by the author** | 390 (screenshots, photos, backups, plugin models, PDFs) and 99 long texts pasted in the conversation |
+| **Claude's tools** | 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
+| **Files sent by the author** | 390 (screenshots, photos, backups, plugin models, PDFs) and 99 long texts pasted |
 | **The last two days** | 3 and 4 December, the repository and this guide: about 9.5 hours of active work, about 430 million tokens processed (mostly the conversation read again at each step), about 14,400 lines added and 2,000 removed by Claude's editing tools |
+| **Approximate cost** | about 135 euros: 22 euros a month for the 187 days of the project |
 
 *Counted on 4 December 2026 from the data export of the author's Claude account, which holds the whole project. Tokens are estimated
-from the text (3.5 to 4 characters per token); the export gives neither the tokens billed nor the model of each message.*
+from the text (3.5 to 4 characters per token); the export gives neither the tokens billed nor the model of each message. The cost is
+the monthly subscription, not a price per token.*
 
 </details>
