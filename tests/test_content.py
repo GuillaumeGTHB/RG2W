@@ -295,16 +295,17 @@ def check_media(c, readme):
     c.check(len(set(urls)) == 5, 'the five players show five different videos')
     c.check(all(' controls' in t and re.search(r'width="\d+"', t) for t in players), 'each player has its controls and a width')
     c.check('docs/videos/' not in block and '.webp' not in block, 'the player block does not depend on a file of the repository')
-    # the videos were uploaded in this order; the caption under each player says which one it is
-    captions = [('clean-her', 'Clean', 'Her'), ('chorus-toxicity', 'Chorus', 'Toxicity'),
-                ('chorus-when-the-smoke-is-going-down', 'Chorus', 'When the Smoke Is Going Down'),
-                ('disto-nothing-else-matters', 'Disto', 'Nothing Else Matters'), ('disto-altitudes', 'Disto', 'Altitudes')]
-    c.check(sorted(n + '.mp4' for n, _, _ in captions) == videos, 'the five captions are those of the five video files')
-    cells = re.findall(r'<td align="center" valign="top" width="33%">(.*?)</td>', block, re.S)
-    c.check(len(cells) == 5, 'five captioned cells')
-    for (n, preset, song), cell in zip(captions, cells):
-        c.check('<b>%s</b>' % preset in cell and song in cell and n.startswith(preset.lower()),
-                'the caption of the player of %s names the preset and the song' % n)
+    # one line of five players; under each one only the name of its preset (the videos were uploaded in this order)
+    labels = ['Clean', 'Chorus', 'Chorus', 'Disto', 'Disto']
+    cells = re.findall(r'<td align="center" valign="bottom" width="20%">(.*?)</td>', block, re.S)
+    c.check(block.count('<tr>') == 1 and len(cells) == 5, 'the five players are on one line')
+    c.check(sorted(n + '.mp4' for n in ('clean-her', 'chorus-toxicity', 'chorus-when-the-smoke-is-going-down',
+                                        'disto-nothing-else-matters', 'disto-altitudes')) == videos, 'the five video files are the expected ones')
+    for label, cell in zip(labels, cells):
+        c.check(re.sub(r'<video.*?</video>', '', cell, flags=re.S).replace('<br>', '').strip() == '<b>%s</b>' % label,
+                'the caption under a player is just the name of its preset (%s)' % label)
+    c.check('<table' in block and block.count('</table>') == 1 and len(re.sub(r'<[^>]+>', '', block.replace('<video', '<v')).split()) == 5,
+            'no other text in the video block than the five preset names')
     c.check(readme.count('<!-- videos:start -->') == 1 == readme.count('<!-- videos:end -->'),
             'the video block of the README is marked (the PDF edition replaces it by a sentence)')
     c.check(readme.index('<!-- videos:start -->') < readme.index('<details'), 'the videos are in the introduction, above the drawers')
