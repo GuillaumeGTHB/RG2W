@@ -16,7 +16,7 @@
 }
 
 @page {
-  size: A4; margin: 22mm 17mm 19mm;
+  size: A4; margin: 22mm 20mm 20mm;
   @top-left {
     width: 50%; vertical-align: bottom; padding-bottom: 2.6mm; border-bottom: 0.5pt solid var(--line);
     font: 7.6pt 'Inter', sans-serif; letter-spacing: 0.02em; color: #7a8494;

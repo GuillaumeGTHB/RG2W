@@ -490,7 +490,7 @@ class Book:
             out.append('@page ch-%s { @top-left { content: %s } @top-right { content: %s } @bottom-left { content: %s } '
                        '@bottom-right { content: counter(page) } }' % (ch.id, brand, q(ch.title), q(part)))
             if 'class="wide-page"' in ch.body:
-                out.append('@page wide-%s { size: A4 landscape; margin: 22mm 16mm 18mm; @top-left { content: %s } '
+                out.append('@page wide-%s { size: A4 landscape; margin: 22mm 20mm 20mm; @top-left { content: %s } '
                            '@top-right { content: %s } @bottom-left { content: %s } @bottom-right { content: counter(page) } }'
                            % (ch.id, brand, q(ch.title), q(part)))
             out.append('@page ch-%s:first { @top-left { content: none; border-bottom: 0 } '
@@ -520,7 +520,7 @@ class Book:
                'short presentation; <strong>the guide is the book</strong>.</p></blockquote>' + zip_table(zip_first))
         body = body.replace('</blockquote>', '</blockquote>' + box, 1)
         css = (HERE / 'book.css').read_text(encoding='utf-8')
-        css += "@page{margin:16mm 17mm 20mm} img[src*='pg-00-overview']{max-width:60%} h1{font-size:21pt;margin:0 0 10pt;padding-bottom:8pt;border-bottom:3pt solid var(--navy)}"
+        css += "@page{margin:16mm 20mm 20mm} img[src*='pg-00-overview']{max-width:60%} h1{font-size:21pt;margin:0 0 10pt;padding-bottom:8pt;border-bottom:3pt solid var(--navy)}"
         return ('<!doctype html><html lang="en"><meta charset="utf-8"><title>RG2W - README</title><style>%s</style><body>%s</body></html>'
                 % (css, body))
 
@@ -545,7 +545,7 @@ def print_html(browser, html_text, work, name, **kwargs):
     page_file = work / ('%s.html' % name)
     page_file.write_text(html_text, encoding='utf-8')
     pdf = work / ('%s.pdf' % name)
-    pg = browser.new_page(viewport={'width': 665, 'height': 1000})      # 665 px = the width of the text area (176 mm)
+    pg = browser.new_page(viewport={'width': 642, 'height': 1000})      # 642 px = the width of the text area (170 mm)
     pg.emulate_media(media='print')
     pg.goto(page_file.as_uri())
     pg.evaluate('document.fonts.ready.then(() => true)')
