@@ -4,7 +4,7 @@ Everything on the guitar that is not a physical control is done from a web page 
 (`guitarfx-web.py`, port 80): choose and edit the sound, manage the presets, record, tune, change the settings, make
 backups, read the statistics. This guide goes through the page one step at a time.
 
-- **Whole pages first.** Each chapter starts with **the whole tab as it looks on a phone, with nothing framed**, so that you
+- **Whole pages first.** Each tab's section starts with **the whole tab as it looks on a phone, with nothing framed**, so that you
   see the page before the steps.
 - **How to read the steps.** Each step has **one picture with one red frame**: the frame marks exactly the zone the text talks about.
 - **Pop-up windows** of the browser (questions with *OK / Cancel*, notices) cannot be captured: their text is quoted
@@ -31,18 +31,18 @@ backups, read the statistics. This guide goes through the page one step at a tim
 ## 1. Opening the page
 
 1. Switch the guitar on and wait about 45 seconds: the status LED is on during startup and goes out when the guitar is ready
-   (see [`installation.md`](installation.md) and [`hardware.md`](hardware.md)).
+   (see [`05-installation.md`](05-installation.md) and [`04-hardware.md`](04-hardware.md)).
 2. Connect the phone or the computer to **the same WiFi network** as the guitar and open `http://rg2w.local`
    (or the IP address of the guitar if your system does not resolve `.local` names).
 3. If the guitar cannot join a network it creates its own one, `RG2W`: connect to it and open `http://192.168.4.1`
-   (see [`wifi.md`](wifi.md)).
+   (see [`06-wifi.md`](06-wifi.md)).
 
 The page is made for a phone held upright (it also works on a computer). The seven tabs, side by side, as they look on a phone:
 
 <img src="images/web/pg-00-overview.png" width="880" alt="The seven tabs of the page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
 The page is one screen wide: a header that stays at the top, a row of tabs, and the content of the tab that scrolls under them.
-On a computer it is the same page, spread over the width of the window. Each of the chapters 3 to 9 starts with its tab shown
+On a computer it is the same page, spread over the width of the window. Each of the sections 3 to 9 starts with its tab shown
 whole, on a phone (1080 x 1920 pixels, the 16:9 screen of a phone held upright) and on a computer (1920 x 1200 pixels); click an
 image to see it full size.
 It refreshes itself: you never have to reload it, except after *Restart GuitarFX* (see [step 7.42](#742-restart-guitarfx)).
@@ -434,7 +434,7 @@ The preset is renamed and has its new colour (here *Clean Rhythm*, violet).
 ## 5. Recordings tab
 
 The page can record **what the guitar plays** (the sound after the effects, as it goes to the amplifiers). The same recorder
-can be started and stopped from the guitar itself (tone push-pull pot, see [`hardware.md`](hardware.md)): the page notices it
+can be started and stopped from the guitar itself (tone push-pull pot, see [`04-hardware.md`](04-hardware.md)): the page notices it
 within a few seconds.
 
 The whole tab, with the list of recordings open, on a phone (left) and on a computer (right):
@@ -648,7 +648,7 @@ The whole tab, all drawers closed, on a phone (left) and on a computer (right):
 <img src="images/web/st-01-sections.png" width="430" alt="The seven drawers of the Settings tab">
 
 *General*, *Plugins Library*, *Audio*, *Network*, *Bluetooth*, *Backup* and *Recordings & Logs*. Two buttons under the drawers,
-*Shutdown* and *Restart GuitarFX*, are described at the end of this chapter (steps 7.41 and 7.42).
+*Shutdown* and *Restart GuitarFX*, are described at the end of this section (steps 7.41 and 7.42).
 
 ### 7.2 General
 
@@ -662,7 +662,7 @@ Tap **General** to open it.
 
 The language of the page: *English (default)*, and one more entry for each translation file found in the `lang` folder (the
 repository delivers *Français*). The choice applies at once and is remembered **in this browser**. To add a language see
-[`how-it-works.md`](how-it-works.md).
+[`11-how-it-works.md`](11-how-it-works.md).
 
 ### 7.4 Theme
 
@@ -737,7 +737,7 @@ sound to the headphones). Applied at once if the guitar is in that mode.
 
 <img src="images/web/st-14-network.png" width="430" alt="The Network drawer">
 
-The WiFi network the guitar joins. The details of how the guitar handles WiFi are in [`wifi.md`](wifi.md).
+The WiFi network the guitar joins. The details of how the guitar handles WiFi are in [`06-wifi.md`](06-wifi.md).
 
 ### 7.15 Current network
 
@@ -824,7 +824,7 @@ The *Backup files* part: the list of the backups of the guitar, followed by two 
 `Backup_DD_MM_YY_HHhMM.tar.gz` in the home folder of the guitar and contains the programs, the settings, the presets, the
 statistics **and the WiFi settings**.
 
-> **Never publish a backup**: it contains your WiFi password (see [`security.md`](security.md)).
+> **Never publish a backup**: it contains your WiFi password (see [`07-security.md`](07-security.md)).
 
 ### 7.27 A backup
 
@@ -941,7 +941,7 @@ muted, the LED blinks, then power-off (*Shutting down...*). The same as a long p
 ## 8. Terminal tab
 
 A small terminal to type commands on the guitar from the page. **It is disabled until a password is set**, because anyone who
-can reach the page could otherwise run commands on the guitar (see [`security.md`](security.md)).
+can reach the page could otherwise run commands on the guitar (see [`07-security.md`](07-security.md)).
 
 The whole tab, enabled and after two commands, on a phone (left) and on a computer (right). The tab as delivered, with the
 terminal disabled, is shown in step 8.1.

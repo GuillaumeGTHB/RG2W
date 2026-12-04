@@ -2,15 +2,15 @@
 
 How to use this chapter: find the **symptom**, try the leads in order, and if nothing works go to
 [*Asking for help*](#asking-for-help) at the end. Commands are typed on the Raspberry Pi over SSH
-([`installation.md`](installation.md)); the *Terminal* tab of the page can run most of them once you have set a password
-([`security.md`](security.md)).
+([`05-installation.md`](05-installation.md)); the *Terminal* tab of the page can run most of them once you have set a password
+([`07-security.md`](07-security.md)).
 
 ## Start with the LEDs
 
 | What you see | What it means | Next |
 |---|---|---|
 | status LED **on** for a long time (more than two minutes after power-on, apart from the very first start) | the guitar did not finish starting | [The guitar does not become ready](#the-guitar-does-not-become-ready) |
-| status LED **blinking fast** for 30 seconds | the guitar detected an audio system error, tried to repair itself, and wrote a problem log | [No sound](#no-sound) and *Problem logs* in [`maintenance.md`](maintenance.md#logs) |
+| status LED **blinking fast** for 30 seconds | the guitar detected an audio system error, tried to repair itself, and wrote a problem log | [No sound](#no-sound) and *Problem logs* in [`09-maintenance.md`](09-maintenance.md#logs) |
 | status LED flashing once every 5 seconds | a Bluetooth device is connected (this is normal) | |
 | RGB button **blinking** in the colour of the preset | battery at 15 % or below and not charging | charge the battery |
 | RGB button **red, three flashes then blinking** | the guitar is shutting down | wait |
@@ -31,10 +31,10 @@ How to use this chapter: find the **symptom**, try the leads in order, and if no
 
 3. `aplay -l` shows no `wm8960`: the guitar tries to reload the driver by itself during the startup. If it is still missing,
    check `dtparam=i2s=on` and `dtoverlay=wm8960-soundcard` in `/boot/firmware/config.txt`
-   ([`hardware.md`](hardware.md#system-settings-tied-to-the-hardware)), the HAT on its pins, and reboot.
+   ([`04-hardware.md`](04-hardware.md#system-settings-tied-to-the-hardware)), the HAT on its pins, and reboot.
 4. No `iRig` in `pw-link -o`: the guitar waits up to 15 seconds for it, then starts without an input. Check the USB connection
    and plug the interface **before** you switch on (the Pi's USB data connector is the one used, see
-   [`hardware.md`](hardware.md)).
+   [`04-hardware.md`](04-hardware.md)).
 5. The service restarts by itself 10 seconds after an error. A `Traceback` in the journal tells you which program failed.
 
 ## No sound
@@ -43,7 +43,7 @@ Go through this list in order: each line is a different cause.
 
 1. **Is the tone push-pull potentiometer pulled?** Pulled = amplifiers muted (headphone mode). Push it in.
 2. **Is the volume at its minimum?** Turn the encoder; the LED blinks white at the minimum. Check the volume range of the
-   preset (*Effects* tab, [`web-interface.md`](web-interface.md#321-volume-range-of-the-preset)).
+   preset (*Effects* tab, [`03-web-page.md`](03-web-page.md#321-volume-range-of-the-preset)).
 3. **Does the chain contain an active plugin?** A chain with no active plugin is silence; look for a plugin switched OFF or an
    empty chain in the *Effects* tab.
 4. **Is the output level at 0 %?** *Settings → Audio* (speakers and headphones).
@@ -56,7 +56,7 @@ Go through this list in order: each line is a different cause.
 
 PipeWire resets the output level when `mod-host` starts; the startup script sets it again afterwards, to the level in
 *Settings → Audio*. To test by hand: `pactl set-sink-volume @DEFAULT_SINK@ 200%`. If it is always quiet, raise the *Speaker sink
-level* (see [`sound.md`](sound.md#volume-the-four-levels)).
+level* (see [`02-sound.md`](02-sound.md#volume-the-four-levels)).
 
 ## Crackles, dropouts, delay
 
@@ -87,12 +87,12 @@ level* (see [`sound.md`](sound.md#volume-the-four-levels)).
 | stuck on the access point although the network is back | normal while a device is connected to the access point; otherwise wait 2 to 3 minutes |
 | "Password required" when saving from the page | you changed the network name without entering its password |
 | password refused | the log says so (`journalctl -u guitarfx-wifi -n 50 --no-pager`); the service goes back to the known network or to the access point |
-| "permission error" when saving from the page | edit `/boot/firmware/wifi.txt` over SSH with `sudo nano` ([`wifi.md`](wifi.md)) |
+| "permission error" when saving from the page | edit `/boot/firmware/wifi.txt` over SSH with `sudo nano` ([`06-wifi.md`](06-wifi.md)) |
 | the access point asks for a password you do not know | it is `AP_PASSWORD` in `wifi.txt`; if there is none, the default is `rg2w-guitar`. To read the file, put the SD card in a computer (the file is on the boot partition) |
 | WiFi drops out and comes back | `iw dev wlan0 get power_save` must answer `off`; if not, check `/etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` |
 
 More commands: `nmcli device status`, `nmcli connection show --active`, `iw dev wlan0 station dump` (devices connected to the
-access point). Details in [`wifi.md`](wifi.md#troubleshooting).
+access point). Details in [`06-wifi.md`](06-wifi.md#troubleshooting).
 
 ## Bluetooth
 
@@ -101,16 +101,16 @@ access point). Details in [`wifi.md`](wifi.md#troubleshooting).
 | the guitar does not appear on the phone | `bluetoothctl show` must say `Powered: yes`; the name is `RG2W`; the guitar is always visible and pairs **without a code** |
 | it appears but does not connect | remove ("forget") the guitar on the phone, then pair again; look at `/tmp/bt-agent.log` |
 | connected but no sound | check the *Bluetooth volume boost* and the phone's volume (*Settings → Bluetooth*) |
-| Bluetooth behaves strangely after an `apt` update | try without the modified script `/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua` ([`installation.md`](installation.md)) |
+| Bluetooth behaves strangely after an `apt` update | try without the modified script `/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua` ([`05-installation.md`](05-installation.md)) |
 | the connection sound is missing | *Settings → Bluetooth*: check the *Connection sound volume*; a replacement file must be a WAV file |
 
 ## Battery and power
 
 | Symptom | Lead |
 |---|---|
-| the percentage or the runtime is nonsense | `i2cdetect -y 1` must show `40` (the INA219); check the wiring of the sensor and the shunt; check `CELL_MAH`, `V_MIN`, `V_MAX` ([`customising.md`](customising.md#change-the-battery-pack)); use *Settings → General → Reset* |
+| the percentage or the runtime is nonsense | `i2cdetect -y 1` must show `40` (the INA219); check the wiring of the sensor and the shunt; check `CELL_MAH`, `V_MIN`, `V_MAX` ([`08-customising.md`](08-customising.md#change-the-battery-pack)); use *Settings → General → Reset* |
 | the guitar switches off by itself | is **Auto shutdown** on? (*Settings → General*: it switches off after 5, 10, 15 or 30 minutes without sound); otherwise the protection board cuts the battery near 6.0 V: recharge it |
-| it does not start on battery | measure the pack (it must be between 6.0 V and 8.4 V) and the output of the 5 V converter *with no load* before connecting the Pi ([`hardware.md`](hardware.md)) |
+| it does not start on battery | measure the pack (it must be between 6.0 V and 8.4 V) and the output of the 5 V converter *with no load* before connecting the Pi ([`04-hardware.md`](04-hardware.md)) |
 
 ## Tuner
 
@@ -127,16 +127,16 @@ access point). Details in [`wifi.md`](wifi.md#troubleshooting).
 | the plugin list is empty or incomplete | `sudo rm /usr/local/share/guitarfx/plugins_cache.json && sudo systemctl restart guitarfx`; `lv2info <URI>` must answer for each plugin (are the Calf, Guitarix, Zam and ToobAmp packages installed?) |
 | ToobAmp plugins are missing | ToobAmp must be installed **before** the first start; install it, then rebuild the cache as above; `grep -c -i toob /usr/local/share/guitarfx/plugins_cache.json` must be above 0 |
 | a preset loads without one of its plugins | that plugin is not installed on this system (the rest of the preset loads) |
-| the button skips a preset | it is **hidden** from the button: in the *Presets* tab, tap its red *Hide* button so that it reads *Show* ([`web-interface.md`](web-interface.md#45-show-reachable-with-the-button)) |
+| the button skips a preset | it is **hidden** from the button: in the *Presets* tab, tap its red *Hide* button so that it reads *Show* ([`03-web-page.md`](03-web-page.md#45-show-reachable-with-the-button)) |
 | the changes are lost | they were not saved: press **Save** in the *Effects* tab (the `*` next to the name of the preset marks unsaved changes) |
 | the language went back to English | the language is remembered **in each browser**; choose it again (*Settings → General*) |
-| *Add* or *Save* answers with an error | the message under it is the reason (see the list in [`web-interface.md`](web-interface.md#appendix-a--every-message-of-the-page)) |
+| *Add* or *Save* answers with an error | the message under it is the reason (see the list in [`03-web-page.md`](03-web-page.md#appendix-a--every-message-of-the-page)) |
 
 ## Terminal
 
 | Message | Meaning |
 |---|---|
-| `Terminal disabled` | no password is set: see [`security.md`](security.md#the-web-terminal) |
+| `Terminal disabled` | no password is set: see [`07-security.md`](07-security.md#the-web-terminal) |
 | `Access denied` | wrong password; each wrong attempt is slowed down by a second |
 | `Too many attempts, try again in a minute` | five wrong attempts in a row: wait a minute |
 | `Timeout (15s)` | a command may run for 15 seconds at most |
@@ -155,7 +155,7 @@ access point). Details in [`wifi.md`](wifi.md#troubleshooting).
 |---|---|
 | `deploy.py` says *run with sudo* | `sudo python3 tools/deploy.py …` |
 | *this system does not identify itself as a Raspberry Pi* | the script is made for the Pi; for a test elsewhere see `--not-a-pi` and `--root` (tests only) |
-| *user "rg2w" does not exist* / *must have ID 1000* | the first user created by the Raspberry Pi Imager must be called `rg2w` ([`installation.md`](installation.md)) |
+| *user "rg2w" does not exist* / *must have ID 1000* | the first user created by the Raspberry Pi Imager must be called `rg2w` ([`05-installation.md`](05-installation.md)) |
 | *sudoers file rejected by visudo* | nothing was copied: the file is damaged; use a fresh copy of the repository |
 | `mod-host` is missing | `which mod-host`; redo step 4 of the installation; copy the error of `make` into an issue if it fails |
 | `apt` cannot find a package | `sudo apt update`; the Pi needs Internet access during the installation |

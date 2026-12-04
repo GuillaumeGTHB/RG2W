@@ -1,14 +1,14 @@
 # A tour of the guitar
 
-This chapter is about **playing**. It assumes that the guitar is built ([`hardware.md`](hardware.md)) and installed
-([`installation.md`](installation.md)). It follows a session from the moment you switch on to the moment you switch off:
+This chapter is about **playing**. It assumes that the guitar is built ([`04-hardware.md`](04-hardware.md)) and installed
+([`05-installation.md`](05-installation.md)). It follows a session from the moment you switch on to the moment you switch off:
 what the guitar does by itself, what each control does, what the two LEDs say, and how to reach the web page. Every
 section points to the chapter that explains the details.
 
 ## Switching on
 
 The **power switch** is the push-pull switch of the *volume* potentiometer: it sits between the battery protection board
-and the 5 V converter that powers the Raspberry Pi (see [`hardware.md`](hardware.md)). Nothing in the software reads it.
+and the 5 V converter that powers the Raspberry Pi (see [`04-hardware.md`](04-hardware.md)). Nothing in the software reads it.
 
 What happens next, in order:
 
@@ -21,7 +21,7 @@ What happens next, in order:
 | 5 | the **status LED goes out** | the guitar is ready: play |
 
 The whole sequence takes about 45 seconds. The very first start after an installation is longer (one to two minutes),
-because the guitar builds its catalogue of plugins (see [`installation.md`](installation.md), step 8).
+because the guitar builds its catalogue of plugins (see [`05-installation.md`](05-installation.md), step 8).
 
 > **Note**: after a start, the guitar always begins on the **first preset of the button list** (the one with the lowest
 > *order* among the presets that are reachable with the button), not on the one you were using when you switched off. To
@@ -35,7 +35,7 @@ because the guitar builds its catalogue of plugins (see [`installation.md`](inst
 | **RGB button** | one click | next preset (the guitar waits 0.6 s to be sure that it is not a double click) |
 | | double click | previous preset (or, just after a start, your last preset: see the note above) |
 | | long press (1 second or more) | **clean shutdown**: three red flashes, amplifiers muted, statistics saved, then the red LED blinks until the power goes off |
-| **Encoder** (knob with a push switch) | turn | volume, **within the volume range of the active preset** (see [`sound.md`](sound.md)); the LED blinks **white** when you reach the minimum and **red** when you reach the maximum |
+| **Encoder** (knob with a push switch) | turn | volume, **within the volume range of the active preset** (see [`02-sound.md`](02-sound.md)); the LED blinks **white** when you reach the minimum and **red** when you reach the maximum |
 | | one short click | shows the battery level on the RGB LED (see below) |
 | | long press (1 second or more) | starts or stops the **tuner** of the guitar (see below) |
 | **Tone push-pull potentiometer** | pull it | amplifiers **muted**, sound to the headphones, at the headphone level |
@@ -72,7 +72,7 @@ LED flashes.
 |---|---|
 | on | the guitar is starting |
 | off | everything is fine |
-| blinks fast for 30 seconds | an audio system error was detected (the guitar tries to repair itself and writes a problem log, see [`troubleshooting.md`](troubleshooting.md)) |
+| blinks fast for 30 seconds | an audio system error was detected (the guitar tries to repair itself and writes a problem log, see [`10-troubleshooting.md`](10-troubleshooting.md)) |
 | one short flash every 5 seconds | a Bluetooth device is connected |
 
 ## Choosing a sound
@@ -81,7 +81,7 @@ The guitar is delivered with five presets: **Clean** (cyan), **Chorus** (violet)
 **Crunch** (green). The button steps through them in the order of the list. You can create as many presets as you like
 from the web page, rename them, give them a colour, reorder them, and hide the ones that you want to reach only from the
 page (a hidden preset is skipped by the button). What is inside each preset, and what you can change, is in
-[`sound.md`](sound.md); the *Presets* and *Effects* tabs are explained step by step in [`web-interface.md`](web-interface.md).
+[`02-sound.md`](02-sound.md); the *Presets* and *Effects* tabs are explained step by step in [`03-web-page.md`](03-web-page.md).
 
 ## The tuner of the guitar
 
@@ -97,13 +97,13 @@ the LED becomes a tuning light for the **standard tuning** (E A D G B E):
 
 Play one string at a time. A long press on the encoder leaves the tuner (three violet flashes) and brings your preset back.
 The tuner of the guitar knows only the standard tuning; the **Tuner tab** of the page offers six tunings and shows the note
-and the frequency ([`web-interface.md`](web-interface.md#6-tuner-tab)).
+and the frequency ([`03-web-page.md`](03-web-page.md#6-tuner-tab)).
 
 ## Headphones
 
 Pull the tone push-pull potentiometer: the two amplifiers are muted and the sound goes to the headphone jack of the panel,
 at the **headphone level** (80 % by default, adjustable in *Settings → Audio*). Push the potentiometer back to return to the
-amplifiers, at the **speaker level** (200 % by default). Both levels are explained in [`sound.md`](sound.md).
+amplifiers, at the **speaker level** (200 % by default). Both levels are explained in [`02-sound.md`](02-sound.md).
 
 > **Note**: a quick pull-and-release (under two seconds) starts or stops a recording. To listen on headphones, **pull
 > and hold** the potentiometer.
@@ -115,7 +115,7 @@ Two ways to record the sound that the guitar produces (with the effects, before 
 - **from the guitar**: pull the tone potentiometer and push it back **in less than two seconds**. The LED blinks red for three
   seconds, then the recording starts. Do the same to stop it: the LED blinks green for three seconds and the file is saved.
   **Pressing the RGB button during these three seconds cancels the recording and deletes the file.**
-- **from the page**: the *Recordings* tab ([`web-interface.md`](web-interface.md#5-recordings-tab)): *Record*, a three-second
+- **from the page**: the *Recordings* tab ([`03-web-page.md`](03-web-page.md#5-recordings-tab)): *Record*, a three-second
   countdown, then *Stop*.
 
 The files are WAV files, stored in `/home/rg2w/Audio Backup/`, named `Rec_DD_MM_YY_HHhMMmSS.wav`. A limiter keeps the level
@@ -133,11 +133,11 @@ from clipping. Download them from the *Recordings* tab, or with `scp`.
   charging from the direction of the current, and does not show the low-battery alert while it charges.
 
   > **Warning**: use only the charger of the guitar, and never charge a lithium pack without its protection board (see
-  > [`hardware.md`](hardware.md)).
+  > [`04-hardware.md`](04-hardware.md)).
 
 - **Estimates** (percentage, runtime) are computed from the voltage and the measured current; they are an estimate, not a
   gauge. If they drift (for instance after changing the cells), use *Settings → General → Reset* (battery counter,
-  [`web-interface.md`](web-interface.md#77-reset-battery-counter)).
+  [`03-web-page.md`](03-web-page.md#77-reset-battery-counter)).
 
 ## Switching off
 
@@ -156,14 +156,14 @@ sound on the guitar input**. It is disabled by default.
 - **Home network**: from a phone or a computer on the same network, open **`http://rg2w.local`** (the name given in the
   Raspberry Pi Imager). If your system does not resolve `.local` names, use the IP address of the guitar, shown by your router.
 - **No known network**: the guitar creates its own WiFi network, **`RG2W`**. Join it from your phone (the password is in
-  `wifi.txt`, see [`wifi.md`](wifi.md)), then open **`http://192.168.4.1`**.
+  `wifi.txt`, see [`06-wifi.md`](06-wifi.md)), then open **`http://192.168.4.1`**.
 - **Bluetooth**: on your phone, pair with **RG2W** (no code). The phone then plays **through the guitar**: its music is mixed
   with your playing, which is handy to play along. A sound is played at each connection and disconnection, and the status LED
   flashes every 5 seconds while a device is connected. The volume of the incoming sound, its buffer and the two sounds are in
-  *Settings → Bluetooth* ([`web-interface.md`](web-interface.md#719-bluetooth)).
+  *Settings → Bluetooth* ([`03-web-page.md`](03-web-page.md#719-bluetooth)).
 
 The page has seven tabs. The header at the top always shows the address of the guitar, the active preset, the battery, the
-volume, the processor load, the temperature and the Bluetooth state ([`web-interface.md`](web-interface.md#2-the-header)).
+volume, the processor load, the temperature and the Bluetooth state ([`03-web-page.md`](03-web-page.md#2-the-header)).
 
 | Tab | What you do there |
 |---|---|
@@ -172,7 +172,7 @@ volume, the processor load, the temperature and the Bluetooth state ([`web-inter
 | **Recordings** | record, listen, download, delete |
 | **Tuner** | tune each string, in six tunings |
 | **Settings** | language and theme, audio levels, WiFi, Bluetooth, backups, logs, shutdown |
-| **Terminal** | type commands on the guitar (disabled until you set a password, see [`security.md`](security.md)) |
+| **Terminal** | type commands on the guitar (disabled until you set a password, see [`07-security.md`](07-security.md)) |
 | **Stats** | runtime left, consumption, voltage, sessions |
 
 ## A first session in ten steps
@@ -192,8 +192,8 @@ volume, the processor load, the temperature and the Bluetooth state ([`web-inter
 
 | You want to | Read |
 |---|---|
-| understand each plugin and preset | [`sound.md`](sound.md) |
-| learn every button of the page | [`web-interface.md`](web-interface.md) |
-| change something (a preset by hand, a language, a pin, another interface) | [`customising.md`](customising.md) |
-| keep it healthy (update, backups, logs) | [`maintenance.md`](maintenance.md) |
-| fix a problem | [`troubleshooting.md`](troubleshooting.md) and [`faq.md`](faq.md) |
+| understand each plugin and preset | [`02-sound.md`](02-sound.md) |
+| learn every button of the page | [`03-web-page.md`](03-web-page.md) |
+| change something (a preset by hand, a language, a pin, another interface) | [`08-customising.md`](08-customising.md) |
+| keep it healthy (update, backups, logs) | [`09-maintenance.md`](09-maintenance.md) |
+| fix a problem | [`10-troubleshooting.md`](10-troubleshooting.md) and [`13-faq.md`](13-faq.md) |

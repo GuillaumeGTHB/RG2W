@@ -11,7 +11,7 @@ repository on the Pi and run a script.
 
 ## 0. Prerequisites
 
-- The hardware assembled and checked ([`hardware.md`](hardware.md)).
+- The hardware assembled and checked ([`04-hardware.md`](04-hardware.md)).
 - A microSD card, a PC with *Raspberry Pi Imager*, and a 2.4 GHz WiFi network with Internet access for the
   installation.
 - The system user **must be called `rg2w`** and have ID 1000 (it is the first user created by the Imager):
@@ -61,7 +61,7 @@ What you will see and do:
 
 If `rg2w.local` is **not found**, use the IP address of the guitar instead: look for the device named `RG2W` in the list of your
 router's connected devices, then `ssh rg2w@<that address>`. When your computer is connected to the guitar's own network `RG2W`,
-the address is always `192.168.4.1` ([`wifi.md`](wifi.md)).
+the address is always `192.168.4.1` ([`06-wifi.md`](06-wifi.md)).
 
 If you reinstall the SD card and the computer refuses to connect (*"REMOTE HOST IDENTIFICATION HAS CHANGED"*), the guitar has a
 new identity: run `ssh-keygen -R rg2w.local` on your computer, then connect again.
@@ -176,7 +176,7 @@ In addition to copying the files from `src/`, `--first-install`:
 - backs up every file it replaces into `/var/backups/rg2w/<date>/` (`--restore <folder>` to roll back).
 
 What the script **does not do**: it never touches the running network, does not restart the WiFi service, and does not
-overwrite your presets (see [`how-it-works.md`](how-it-works.md)).
+overwrite your presets (see [`11-how-it-works.md`](11-how-it-works.md)).
 
 The files in `src/` that are **data** (presets, `plugins_ui.json`, Bluetooth sounds) are only installed if they do not
 exist yet; `--force-data` overwrites them (with a backup).
@@ -194,13 +194,13 @@ sudo python3 tools/deploy.py --disable-terminal
 ```
 
 The password is stored in `/etc/guitarfx/terminal_password` (readable by `rg2w` only) and re-read on every request:
-no need to restart. Read [`security.md`](security.md) before enabling it.
+no need to restart. Read [`07-security.md`](07-security.md) before enabling it.
 
 ## 7. WiFi
 
 If you entered your WiFi in the Imager, it already works. To set it up or change it: edit
 `/boot/firmware/wifi.txt` (created by `--first-install`, template in `examples/wifi.txt.example`), or do it from the
-page (*Settings → Network*). Details in [`wifi.md`](wifi.md).
+page (*Settings → Network*). Details in [`06-wifi.md`](06-wifi.md).
 
 ```bash
 sudo nano /boot/firmware/wifi.txt
@@ -213,7 +213,7 @@ sudo reboot
 ```
 
 After about 45 seconds, the status LED goes out and the page answers at `http://rg2w.local` (or the IP address shown by
-your router); what each button of the page does is explained in [`web-interface.md`](web-interface.md). Checks:
+your router); what each button of the page does is explained in [`03-web-page.md`](03-web-page.md). Checks:
 
 ```bash
 systemctl is-active guitarfx guitarfx-wifi          # active / active
@@ -258,7 +258,7 @@ NetworkManager profiles can additionally be protected by a RAM overlay: see
 |---|---|
 | No sound | does `aplay -l` show `wm8960`? `journalctl -u guitarfx`; `/tmp/mod-host.log`; was the iRig plugged in at boot? |
 | The page does not answer | `systemctl status guitarfx`; port 80 requires the `setcap` of step 5 (`getcap $(readlink -f $(which python3))`); after a `python3` update, run `sudo python3 tools/deploy.py --first-install` again |
-| The Pi cannot be reached | wait 2 min; look for the `RG2W` WiFi network (fallback access point, see [`wifi.md`](wifi.md)) |
+| The Pi cannot be reached | wait 2 min; look for the `RG2W` WiFi network (fallback access point, see [`06-wifi.md`](06-wifi.md)) |
 | `mod-host` missing | `which mod-host`; redo step 4 |
 | Plugin list empty or incomplete | delete `/usr/local/share/guitarfx/plugins_cache.json` then `sudo systemctl restart guitarfx`; `lv2info <URI>` must answer for every plugin (are the Calf, Guitarix, Zam and ToobAmp packages installed?) |
 | Very quiet after a reboot (around 40 %) | PipeWire resets the output level when `mod-host` starts; `guitarfx-start.sh` sets it again afterwards (level in *Settings*). To test by hand: `pactl set-sink-volume @DEFAULT_SINK@ 200%` |
@@ -271,4 +271,4 @@ NetworkManager profiles can additionally be protected by a RAM overlay: see
 - Do not build ToobAmp from source (use the `.deb`).
 - Do not install the `.deb` with `apt` (use `apt-get install ./file.deb`).
 - Do not reboot in the middle of the installation.
-- Do not publish a backup made from the page: it contains the WiFi password (see [`security.md`](security.md)).
+- Do not publish a backup made from the page: it contains the WiFi password (see [`07-security.md`](07-security.md)).

@@ -31,8 +31,8 @@ The build takes about 15 seconds. Options:
 |---|---|
 | cover, contents, part pages, chapter openers | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function) |
 | *How to use this guide* | [`docs/README.md`](../README.md) |
-| chapter 1, *RG2W at a glance* | the top of [`README.md`](../../README.md) (without the wiring diagram, the repository layout and the tests, which have their own chapters) |
-| chapters 2 to 17 | the other files of `docs/` |
+| the *Introduction*, *RG2W at a glance* | the top of [`README.md`](../../README.md) (without *Start here*, the wiring diagram, the repository layout and the tests, which the book covers elsewhere) |
+| chapters 1 to 16 | the files of `docs/`: chapter *N* is the file `docs/NN-….md` (the builder stops if they disagree) |
 | appendices A and B | [`examples/README.md`](../../examples/README.md) and [`extras/nm-overlay/README.md`](../../extras/nm-overlay/README.md) |
 | appendix C | the last section of the README, and the text of `LICENSE` |
 
@@ -43,7 +43,7 @@ the book only when it is added there.
 
 1. **Links.** Every heading gets a unique identifier (the GitHub rule, prefixed with the chapter). Every link of the Markdown is
    rewritten: a link to another guide becomes a link inside the book with its page number, a link to a file of the zip becomes a
-   relative link, any other link points to the repository on GitHub. A file name written as a link text (`` [`wifi.md`](wifi.md) ``)
+   relative link, any other link points to the repository on GitHub. A file name written as a link text (`` [`06-wifi.md`](06-wifi.md) ``)
    is replaced by the title of the chapter.
 2. **Printing.** Chromium prints the whole book in one go. The running header (chapter title), the footer (part, page number), the
    cover and the part pages are CSS page rules (`docs/book/book.css`, one named page per chapter).

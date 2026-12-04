@@ -10,7 +10,7 @@ backups, finding the logs, looking after the battery, and running the automated 
 - **Keep the repository on the Pi** (`~/RG2W`): it is what you use to update, and what `deploy.py --restore` and your own changes
   rely on.
 - **Copy your recordings to a computer** and delete them from the guitar: WAV files are not compressed and the card is not large.
-- **Do not publish** a backup, a log or `wifi.txt` ([`security.md`](security.md#before-publishing-or-sharing-anything)).
+- **Do not publish** a backup, a log or `wifi.txt` ([`07-security.md`](07-security.md#before-publishing-or-sharing-anything)).
 
 ## Updating the software
 
@@ -46,7 +46,7 @@ Two cases need a manual step:
 
 - the **WiFi program** changed: `sudo systemctl restart guitarfx-wifi` (your SSH session or the page may drop for a moment);
 - **Python** was updated by `apt`: run `sudo python3 tools/deploy.py --first-install` again, so that the new Python may listen on
-  port 80 (see [`troubleshooting.md`](troubleshooting.md)).
+  port 80 (see [`10-troubleshooting.md`](10-troubleshooting.md)).
 
 ## Undoing an update
 
@@ -83,7 +83,7 @@ installed by `apt` (including ToobAmp).
 ### Restoring a system backup
 
 There is no one-tap restoration: a backup is a standard `tar` archive, whose paths are relative to `/`. On a Raspberry Pi that
-has the base system, the user `rg2w` and the packages of [`installation.md`](installation.md) (steps 2 and 3):
+has the base system, the user `rg2w` and the packages of [`05-installation.md`](05-installation.md) (steps 2 and 3):
 
 ```bash
 tar tzf Backup_DD_MM_YY_HHhMM.tar.gz | head     # look inside first
@@ -105,7 +105,7 @@ sudo reboot
 - **Delete custom presets**: removes everything that you created (the five delivered presets are kept).
 - By hand: `cp -a /usr/local/share/guitarfx/presets ~/presets-copy`.
 
-The buttons are explained in [`web-interface.md`](web-interface.md#734-my-backup-presets).
+The buttons are explained in [`03-web-page.md`](03-web-page.md#734-my-backup-presets).
 
 ## Logs
 
@@ -120,7 +120,7 @@ The buttons are explained in [`web-interface.md`](web-interface.md#734-my-backup
 | `/home/rg2w/Log_problem_YYYYMMDD-HHMMSS.txt` | written by the guitar when it detects a serious audio problem that it could not repair itself: whether `mod-host` answers, whether the audio chain is linked, the date | **kept**; listed in *Settings → Recordings & Logs* |
 
 Because most logs are in `/tmp`, **copy them before you shut the guitar down** if you are looking for a fault that you have just
-reproduced. When you ask for help, send the output of the commands of [`troubleshooting.md`](troubleshooting.md#asking-for-help)
+reproduced. When you ask for help, send the output of the commands of [`10-troubleshooting.md`](10-troubleshooting.md#asking-for-help)
 and the last problem log, **never** a backup or `wifi.txt`.
 
 ## The battery
@@ -128,7 +128,7 @@ and the last problem log, **never** a backup or `wifi.txt`.
 - **Percentage and runtime** are estimates (coulomb counting from the INA219, re-synchronised on the voltage). If they look wrong
   after a long rest, or after you changed the cells, use *Settings → General → Reset* (battery counter).
 - **Changing the cells**: use cells of the same capacity, or set `CELL_MAH` to the **real** capacity of the new ones
-  ([`customising.md`](customising.md#change-the-battery-pack)), then reset the counter. Never remove the protection board.
+  ([`08-customising.md`](08-customising.md#change-the-battery-pack)), then reset the counter. Never remove the protection board.
 - **Checking the sensor**: `i2cdetect -y 1` must show `40`.
 
 ## Stopping the guitar's programs

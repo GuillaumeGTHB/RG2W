@@ -617,7 +617,7 @@ class Deployer:
         self.say('Web terminal enabled.')
         if a.random_terminal_password:
             self.say('  password (shown only once, write it down): %s' % pw)
-        self.note('The web terminal gives full access to the guitar: see docs/security.md.')
+        self.note('The web terminal gives full access to the guitar: see docs/07-security.md.')
 
     # -- services
     def services(self):
@@ -743,7 +743,7 @@ class Deployer:
 
 def parse_args(argv):
     p = argparse.ArgumentParser(
-        description="Install or update RG2W on a Raspberry Pi (see docs/installation.md).")
+        description="Install or update RG2W on a Raspberry Pi (see docs/05-installation.md).")
     p.add_argument('--dry-run', action='store_true', help='show what would be done, change nothing')
     p.add_argument('--first-install', action='store_true',
                    help='in addition: system setup (boot, services, port 80, WiFi access point)')

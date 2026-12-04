@@ -28,7 +28,7 @@
 | `guitarfx_chain.py` | state of the plugin chain (`current_chain.json`), loading a preset, PipeWire connections (`pw-link`) |
 | `guitarfx_preset.py` | dialogue with `mod-host` (local TCP socket, port 5555); restarts `mod-host` if it stops answering |
 | `guitarfx_lv2.py` | **fixed** catalogue of LV2 plugins by category; reads each plugin's settings with `lv2info` and caches them (`plugins_cache.json`) |
-| `guitarfx-wifi.py` | WiFi supervision (see [`wifi.md`](wifi.md)): the `guitarfx-wifi` service, separate from the rest |
+| `guitarfx-wifi.py` | WiFi supervision (see [`06-wifi.md`](06-wifi.md)): the `guitarfx-wifi` service, separate from the rest |
 | `guitarfx-bt-trust.sh`, `guitarfx-bt-notify.sh` | Bluetooth: automatic trusted devices; connection / disconnection sounds and gain of the incoming stream |
 
 ## Startup
@@ -71,7 +71,7 @@ presents each plugin (buttons, knobs, display scale 0–10). To add a plugin, ad
 
 ## The web server and the GPIO daemon
 
-Every button of the page is explained step by step, with screenshots, in [`web-interface.md`](web-interface.md); the
+Every button of the page is explained step by step, with screenshots, in [`03-web-page.md`](03-web-page.md); the
 sections below say what happens behind the page.
 
 - The server notifies the GPIO daemon with **`SIGUSR1`** when the active preset or the list changes, or before a
@@ -89,7 +89,7 @@ At startup, the RGB LED shows the level: red ≤ 25 %, orange ≤ 50 %, blue ≤
 the usage statistics are in `stats.json`.
 
 In the page: the battery pill of the header and the *Stats* tab
-([header](web-interface.md#23-battery), [statistics](web-interface.md#9-stats-tab)).
+([header](03-web-page.md#23-battery), [statistics](03-web-page.md#9-stats-tab)).
 
 <img src="images/web/hdr-03-battery.png" width="330" alt="The battery pill of the header"> <img src="images/web/sd-02-runtime.png" width="210" alt="The Estimated runtime card of the Stats tab">
 
@@ -105,9 +105,9 @@ In the page: the battery pill of the header and the *Stats* tab
   disconnection (`bt_connect.wav` / `bt_disconnect.wav`, replaceable from the page). The gain of the incoming stream and
   the Bluetooth buffer size are set in *Settings*.
 
-In the page: the recorder ([*Recordings* tab](web-interface.md#5-recordings-tab)), the tuner
-([*Tuner* tab](web-interface.md#6-tuner-tab)) and the Bluetooth drawer
-([*Settings → Bluetooth*](web-interface.md#719-bluetooth)):
+In the page: the recorder ([*Recordings* tab](03-web-page.md#5-recordings-tab)), the tuner
+([*Tuner* tab](03-web-page.md#6-tuner-tab)) and the Bluetooth drawer
+([*Settings → Bluetooth*](03-web-page.md#719-bluetooth)):
 
 <img src="images/web/rec-03-recording.png" width="330" alt="The Stop button while a recording is running">
 <img src="images/web/tn-05-close.png" width="330" alt="The tuner reading a string slightly sharp">
@@ -139,6 +139,6 @@ The page is written in English. Each file `web/lang/<Language>.txt` contains lin
 name becomes the choice in the language list). `tools/i18n_audit.py` reports texts without a translation, unused
 translations, duplicates and `{variables}` that do not match.
 
-In the page: [*Settings → General → Language*](web-interface.md#73-language).
+In the page: [*Settings → General → Language*](03-web-page.md#73-language).
 
 <img src="images/web/st-03-language.png" width="330" alt="The Language choice in Settings, General">

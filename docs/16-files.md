@@ -9,11 +9,11 @@ backup.
 | Folder or file | What it holds | Needed to build the guitar? |
 |---|---|---|
 | `src/` | **a mirror of the guitar's file system**: the programs, the services, the configuration, the presets and the web page. `src/usr/local/bin/x` is installed as `/usr/local/bin/x` | **yes**: this is the software |
-| `tools/` | `deploy.py` (installs and updates the files) and `i18n_audit.py` (checks the translation) | **yes**: `deploy.py` is how `src/` reaches the guitar |
+| `tools/` | `deploy.py` (installs and updates the files) and `i18n_audit.py` (checks the translation), with a short [`README`](../tools/README.md) | **yes**: `deploy.py` is how `src/` reaches the guitar |
 | `examples/` | a sample `wifi.txt`, six sample presets and a short explanation. **Nothing in it is installed by default** | no, but the guides use it |
-| `extras/` | an optional protection of the WiFi profiles against power cuts (a RAM overlay) | no (optional, [`installation.md`](installation.md#1b-protect-the-wifi-profile-optional-before-installing-anything)) |
-| `docs/` | the guides (this book) and the pictures they use | no (to read) |
-| `tests/` | the automated tests | no (to check the code) |
+| `extras/` | an optional protection of the WiFi profiles against power cuts (a RAM overlay) | no (optional, [`05-installation.md`](05-installation.md#1b-protect-the-wifi-profile-optional-before-installing-anything)) |
+| `docs/` | the guides (this book), **numbered in reading order**, and the pictures they use | no (to read) |
+| `tests/` | the automated tests, with a short [`README`](../tests/README.md) that says what each file checks | no (to check the code) |
 | `README.md`, `LICENSE` | the presentation of the project and the MIT licence | no |
 | `ruff.toml`, `.gitignore` | settings of the code checker; the list of files that git must never record (passwords, backups, logs) | no |
 
@@ -26,9 +26,9 @@ In the release zip, `docs/` and `tests/` are replaced by the PDF guide: see the 
 | File | Role |
 |---|---|
 | `guitarfx-start.sh` | **the start script**. Waits for PipeWire, sets the buffer, checks that the WM8960 sound card is present (and reloads its driver if not), sets the output levels, starts `mod-host` on the processor core reserved for audio, waits for the iRig, loads the audio chain, starts Bluetooth, starts the controls program 5 seconds later, and finally runs the web server |
-| `guitarfx-web.py` | **the web server** (Flask, port 80): the page, the API ([`api.md`](api.md)), the battery measure and statistics, the recordings, the backups, the terminal |
+| `guitarfx-web.py` | **the web server** (Flask, port 80): the page, the API ([`12-api.md`](12-api.md)), the battery measure and statistics, the recordings, the backups, the terminal |
 | `guitarfx-gpio.py` | **the physical controls**: RGB button, encoder, the two push-pull potentiometers, the LEDs, the amplifier mute, the tuner, the shutdown, the sleep timer |
-| `guitarfx-wifi.py` | **the WiFi supervisor** (its own service): reads `wifi.txt`, joins your network, or creates the `RG2W` access point ([`wifi.md`](wifi.md)) |
+| `guitarfx-wifi.py` | **the WiFi supervisor** (its own service): reads `wifi.txt`, joins your network, or creates the `RG2W` access point ([`06-wifi.md`](06-wifi.md)) |
 | `guitarfx_chain.py` | builds and applies the **audio chain** in `mod-host` (the plugins, their order, their settings, the links) |
 | `guitarfx_preset.py` | starts `mod-host` if needed and talks to it (text commands on port 5555) |
 | `guitarfx_lv2.py` | scans the installed **LV2 plugins** and keeps the catalogue (`plugins_cache.json`), with the categories of the *Add a plugin* list |
@@ -36,7 +36,7 @@ In the release zip, `docs/` and `tests/` are replaced by the PDF guide: see the 
 | `guitarfx-bt-notify.sh` | plays the connection and disconnection sounds |
 
 `mod-host` itself is **not** in the repository: you compile it during the installation
-([`installation.md`](installation.md#4-mod-host-the-plugin-engine)).
+([`05-installation.md`](05-installation.md#4-mod-host-the-plugin-engine)).
 
 ### The services: `/etc/systemd/system/`
 
@@ -56,7 +56,7 @@ In the release zip, `docs/` and `tests/` are replaced by the PDF guide: see the 
 | `/etc/sudoers.d/guitarfx-shutdown` | lets it run `shutdown`, `reboot` and `modprobe` (shutdown from the button, reload of the sound driver) |
 | `/etc/security/limits.d/audio.conf` | real-time priority and unlimited locked memory for the `audio` group |
 | `/etc/modules-load.d/i2c-dev.conf` | loads the I²C module at each start (battery sensor) |
-| `/etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` | turns WiFi power saving off ([`wifi.md`](wifi.md#no-wifi-power-saving)) |
+| `/etc/NetworkManager/conf.d/99-rg2w-wifi-powersave.conf` | turns WiFi power saving off ([`06-wifi.md`](06-wifi.md#no-wifi-power-saving)) |
 | `/etc/wireplumber/wireplumber.conf.d/51-bluetooth-headless.conf` | makes Bluetooth work without a desktop session |
 | `/etc/wireplumber/wireplumber.conf.d/53-no-suspend.conf` | never suspends idle audio devices |
 | `/etc/wireplumber/wireplumber.conf.d/55-no-auto-irig.conf` | stops PipeWire from connecting the iRig by itself (the guitar links it) |
@@ -75,7 +75,7 @@ In the release zip, `docs/` and `tests/` are replaced by the PDF guide: see the 
 | `web/favicon.svg` | the icon of the page | yes |
 | `web/lang/Français.txt` | the French translation | yes |
 
-*Replaced by an update* means what `deploy.py` does without `--force-data` ([`maintenance.md`](maintenance.md#updating-the-software)).
+*Replaced by an update* means what `deploy.py` does without `--force-data` ([`09-maintenance.md`](09-maintenance.md#updating-the-software)).
 
 ## What the guitar creates while it runs
 
@@ -92,7 +92,7 @@ You do not install these files and you must not commit them. They appear when yo
 | `/usr/local/share/guitarfx/sink_speakers.txt`, `sink_headphone.txt` | the two output levels (speakers, headphones) | when you apply them |
 | `/usr/local/share/guitarfx/bt_gain.txt`, `bt_sound_vol.txt` | the Bluetooth volume boost and the volume of the connection sounds | when you apply them |
 | `/usr/local/share/guitarfx/sleep_config.txt` | the *Auto shutdown* setting (`1:15` = on, after 15 minutes) | when you apply it |
-| `/usr/local/share/guitarfx/presets/backup/`, `presets/factory/` | your preset backups ([`maintenance.md`](maintenance.md#the-kinds-of-backup)) | when you save |
+| `/usr/local/share/guitarfx/presets/backup/`, `presets/factory/` | your preset backups ([`09-maintenance.md`](09-maintenance.md#the-kinds-of-backup)) | when you save |
 | `/etc/guitarfx/terminal_password` | the password of the web terminal (absent = terminal off) | `deploy.py --set-terminal-password` |
 | `/boot/firmware/wifi.txt` | your WiFi settings, readable from a computer | first install, or the page |
 | `/home/rg2w/Audio Backup/` | your recordings (`.wav`) | each recording |
@@ -105,32 +105,35 @@ You do not install these files and you must not commit them. They appear when yo
 
 ## `examples/` and `extras/`
 
-- `examples/wifi.txt.example`: the model of the WiFi file ([`wifi.md`](wifi.md#the-wifitxt-file)).
+- `examples/wifi.txt.example`: the model of the WiFi file ([`06-wifi.md`](06-wifi.md#the-wifitxt-file)).
 - `examples/presets/`: six presets with the sound of famous guitarists, to copy into the presets folder if you want them
-  ([`sound.md`](sound.md#the-six-sample-presets), the folder's own [`README`](../examples/README.md)).
+  ([`02-sound.md`](02-sound.md#the-six-sample-presets), the folder's own [`README`](../examples/README.md)).
 - `extras/nm-overlay/`: three files that keep the NetworkManager profiles in memory and restore them from a known-good copy at
   each start. Optional; the procedure is in its own [`README`](../extras/nm-overlay/README.md).
 
 ## `docs/`: the guides
 
+The number of a file is the number of its chapter in the PDF edition. The introduction of the book is the `README.md` at the root of the
+repository.
+
 | File | Chapter of the book |
 |---|---|
-| [`tour.md`](tour.md) | A tour of the guitar |
-| [`sound.md`](sound.md) | The sound: chain, presets, plugins |
-| [`web-interface.md`](web-interface.md) | The web page, tab by tab |
-| [`hardware.md`](hardware.md) | Hardware and wiring |
-| [`installation.md`](installation.md) | Installation |
-| [`wifi.md`](wifi.md) | WiFi |
-| [`security.md`](security.md) | Security and privacy |
-| [`customising.md`](customising.md) | Customising |
-| [`maintenance.md`](maintenance.md) | Maintenance |
-| [`troubleshooting.md`](troubleshooting.md) | Troubleshooting |
-| [`how-it-works.md`](how-it-works.md) | How it works |
-| [`api.md`](api.md) | The HTTP API |
-| [`faq.md`](faq.md) | Frequently asked questions |
-| [`cheatsheet.md`](cheatsheet.md) | Command cheat sheet |
-| [`glossary.md`](glossary.md) | Glossary |
-| [`files.md`](files.md) | This chapter |
+| [`01-tour.md`](01-tour.md) | A tour of the guitar |
+| [`02-sound.md`](02-sound.md) | The sound: chain, presets, plugins |
+| [`03-web-page.md`](03-web-page.md) | The web page, tab by tab |
+| [`04-hardware.md`](04-hardware.md) | Hardware and wiring |
+| [`05-installation.md`](05-installation.md) | Installation |
+| [`06-wifi.md`](06-wifi.md) | WiFi |
+| [`07-security.md`](07-security.md) | Security and privacy |
+| [`08-customising.md`](08-customising.md) | Customising |
+| [`09-maintenance.md`](09-maintenance.md) | Maintenance |
+| [`10-troubleshooting.md`](10-troubleshooting.md) | Troubleshooting |
+| [`11-how-it-works.md`](11-how-it-works.md) | How it works |
+| [`12-api.md`](12-api.md) | The HTTP API |
+| [`13-faq.md`](13-faq.md) | Frequently asked questions |
+| [`14-cheatsheet.md`](14-cheatsheet.md) | Command cheat sheet |
+| [`15-glossary.md`](15-glossary.md) | Glossary |
+| [`16-files.md`](16-files.md) | This chapter |
 
 `docs/images/` holds the wiring diagram, the logo and the screenshots of the page. The book is built from these files with the
 script in `docs/book/` (see [`book/README.md`](book/README.md)).

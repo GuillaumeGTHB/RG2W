@@ -23,7 +23,7 @@ The words of this project, in alphabetical order.
 | **encoder** | a knob that turns endlessly and sends pulses. On the guitar it sets the volume; its push switch gives the battery level and the tuner. |
 | **Flask** | the Python web framework used by the web server of the guitar. |
 | **GPIO** | *general purpose input/output*: the pins of the Raspberry Pi that the program reads (button, encoder) or drives (LEDs, mute). |
-| **Guitarix, Calf, Zam, ToobAmp, MDA** | the families of LV2 plugins in the catalogue ([`sound.md`](sound.md#the-plugin-catalogue)). |
+| **Guitarix, Calf, Zam, ToobAmp, MDA** | the families of LV2 plugins in the catalogue ([`02-sound.md`](02-sound.md#the-plugin-catalogue)). |
 | **HAT** | *hardware attached on top*: a board that plugs onto the pins of the Pi. Here, the audio HAT with the WM8960. |
 | **hostname** | the network name of the Pi. Named `RG2W` in the Imager, it makes the page reachable at `http://rg2w.local`. |
 | **I²C** | a two-wire bus. The Pi reads the INA219 battery sensor through it (pins 2 and 3). |
@@ -48,7 +48,7 @@ The words of this project, in alphabetical order.
 | **real-time priority** | a scheduling privilege that lets the audio programs run on time. The `audio` group has it on the guitar. |
 | **sink, source** | in the audio system, a **sink** is an output (the HAT, Bluetooth) and a **source** is an input (the iRig). The *sink level* is the gain of an output. |
 | **SSH** | *secure shell*: a way to type commands on the Pi from another computer over the network. |
-| **status LED** | the small LED of the guitar: on while starting, off when ready, blinking for an error or for Bluetooth ([`tour.md`](tour.md#the-two-leds)). |
+| **status LED** | the small LED of the guitar: on while starting, off when ready, blinking for an error or for Bluetooth ([`01-tour.md`](01-tour.md#the-two-leds)). |
 | **systemd** | the program that starts the services of the system. The guitar runs two: `guitarfx` and `guitarfx-wifi`. |
 | **tone stack** | the bass, middle and treble controls of an amplifier. |
 | **tuner (YIN)** | the pitch detection method (the *YIN* algorithm, in `aubio`) used by both tuners. |

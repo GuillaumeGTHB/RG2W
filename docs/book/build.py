@@ -64,6 +64,12 @@ class Chapter:
     body: str = ''
     heads: list = field(default_factory=list)       # (level, id, text)
 
+    @property
+    def no(self):
+        """The number or letter shown beside the title ('' for the introduction and the front chapter)."""
+        word = self.label.split()[-1]
+        return word if len(word) <= 2 else ''
+
 
 @dataclass
 class Part:
@@ -96,44 +102,44 @@ def plan(licence_text):
              'What the guitar is, what it does, how to play it and how to shape its sound. '
              'Start here, whether or not you plan to build one.',
              [ch('glance', 'RG2W at a glance', 'What the project is, what it does and what state it is in.',
-                 Piece(readme, drop=('Wiring diagram', 'Repository layout', 'Tests', 'Author, licence and credits'))),
+                 Piece(readme, drop=('Start here', 'Wiring diagram', 'Repository layout', 'Tests', 'Author, licence and credits'))),
               ch('tour', 'A tour of the guitar', 'Switch on, play, change the sound: the whole guitar in one sitting.',
-                 Piece('docs/tour.md')),
+                 Piece('docs/01-tour.md')),
               ch('sound', 'Sound: presets, plugins and tunings',
                  'How the sound is built, what the presets and the plugins are, and how to build your own.',
-                 Piece('docs/sound.md')),
+                 Piece('docs/02-sound.md')),
               ch('web', 'The web page, tab by tab', 'Every tab and every button, with a screenshot for each step.',
-                 Piece('docs/web-interface.md'))]),
+                 Piece('docs/03-web-page.md'))]),
         Part('part-2', '2', 'Build the guitar',
              'The parts and the wiring, the installation of the software, the network and its security. '
              'Follow these chapters in order.',
              [ch('hardware', 'Hardware and wiring', 'Parts, wiring diagram, pinout and the first power-up.',
-                 Piece('docs/hardware.md'), Piece(text=WIDE_DIAGRAM, drop_h1=False)),
+                 Piece('docs/04-hardware.md'), Piece(text=WIDE_DIAGRAM, drop_h1=False)),
               ch('install', 'Installation', 'From a blank SD card to a working guitar, step by step.',
-                 Piece('docs/installation.md')),
-              ch('wifi', 'WiFi', 'How the guitar joins your network, or creates its own.', Piece('docs/wifi.md')),
+                 Piece('docs/05-installation.md')),
+              ch('wifi', 'WiFi', 'How the guitar joins your network, or creates its own.', Piece('docs/06-wifi.md')),
               ch('security', 'Security: what is protected, what is not',
                  'What the guitar protects, what it does not, and what to check before sharing anything.',
-                 Piece('docs/security.md'))]),
+                 Piece('docs/07-security.md'))]),
         Part('part-3', '3', 'Live with the guitar',
              'Change the sound and the settings, keep the guitar healthy, and fix what goes wrong.',
              [ch('custom', 'Customising and extending',
                  'Edit presets, add plugins, change a pin, the battery pack or the language.',
-                 Piece('docs/customising.md')),
+                 Piece('docs/08-customising.md')),
               ch('maint', 'Maintenance: updates, backups, logs and tests',
-                 'Keep the guitar healthy: update it, back it up, read its logs.', Piece('docs/maintenance.md')),
-              ch('trouble', 'Troubleshooting', 'Symptoms, causes and fixes.', Piece('docs/troubleshooting.md'))]),
+                 'Keep the guitar healthy: update it, back it up, read its logs.', Piece('docs/09-maintenance.md')),
+              ch('trouble', 'Troubleshooting', 'Symptoms, causes and fixes.', Piece('docs/10-troubleshooting.md'))]),
         Part('part-4', '4', 'Inside the guitar',
              'For those who want to read, check or change the code: how the programs fit together, '
              'and every route of the web server.',
-             [ch('how', 'How it works', 'The programs, the start-up and the audio chain.', Piece('docs/how-it-works.md')),
-              ch('api', 'The HTTP API', 'Every route of the web server.', Piece('docs/api.md'))]),
+             [ch('how', 'How it works', 'The programs, the start-up and the audio chain.', Piece('docs/11-how-it-works.md')),
+              ch('api', 'The HTTP API', 'Every route of the web server.', Piece('docs/12-api.md'))]),
         Part('part-5', '5', 'Reference', 'Quick answers, every command, the words of the project and the role of each file.',
-             [ch('faq', 'Frequently asked questions', 'Short answers to the usual questions.', Piece('docs/faq.md')),
-              ch('cheat', 'Command cheat sheet', 'Every command of the guide, in one place.', Piece('docs/cheatsheet.md')),
-              ch('gloss', 'Glossary', 'The words of the project.', Piece('docs/glossary.md')),
+             [ch('faq', 'Frequently asked questions', 'Short answers to the usual questions.', Piece('docs/13-faq.md')),
+              ch('cheat', 'Command cheat sheet', 'Every command of the guide, in one place.', Piece('docs/14-cheatsheet.md')),
+              ch('gloss', 'Glossary', 'The words of the project.', Piece('docs/15-glossary.md')),
               ch('files', 'The files of the project', 'What each file is for, and where it ends up.',
-                 Piece('docs/files.md', drop=('docs/: the guides',)))]),
+                 Piece('docs/16-files.md', drop=('docs/: the guides',)))]),
         Part('part-a', 'A', 'Appendices', 'The sample files, an optional protection of the WiFi profiles, and the licence.',
              [ch('examples', 'Examples: sample presets and WiFi file', 'Files to copy and adapt.',
                  Piece('examples/README.md')),
@@ -152,6 +158,8 @@ def plan(licence_text):
             if part.id == 'part-a':
                 c.label = 'Appendix %s' % chr(letter)
                 letter += 1
+            elif c.id == 'glance':
+                c.label = 'Introduction'           # the README: chapter N below is the file docs/NN-*.md
             else:
                 n += 1
                 c.label = 'Chapter %d' % n
@@ -272,6 +280,11 @@ class Book:
         self.repo_url = (opts.repo_url or (m.group(1) if m else '')).rstrip('/')
         self.front, self.parts = plan(licence)
         self.chapters = [self.front] + [c for p in self.parts for c in p.chapters]
+        for c in self.chapters:
+            for piece in c.pieces:
+                m = re.match(r'docs/(\d\d)-', piece.path or '')
+                if m and str(int(m.group(1))) != c.no:
+                    raise SystemExit('%s is chapter %s of the book: rename the file or reorder plan()' % (piece.path, c.no))
         self.reg = {}           # (source file, GitHub slug) -> identifier in the book
         self.top = {}           # source file -> identifier of the chapter that holds it
         self.title = {}         # identifier -> plain title
@@ -379,7 +392,7 @@ class Book:
                 tokens = self.parsed[(ch.id, k)]
                 parts.append(self.rewrite(self.md.renderer.render(tokens, self.md.options, {}), src, 'book'))
             ch.body = ''.join(parts).replace('<div class="wide-page">', '<div class="wide-page" style="page:wide-%s">' % ch.id)
-            for m in re.finditer(r'<code>([a-z-]+)\.md</code>', ch.body):
+            for m in re.finditer(r'<code>([a-z0-9-]+)\.md</code>', ch.body):
                 self.warnings.append('%s: a bare mention of %s.md (make it a link)' % (ch.id, m.group(1)))
 
     # -- step 3: the document
@@ -416,7 +429,7 @@ class Book:
             rows.append(row('part-row', part.id, '', ('Part %s \u00b7 %s' % (part.numeral, part.title))
                             if part.id != 'part-a' else 'Appendices'))
             for ch in part.chapters:
-                rows.append(row('ch-row', ch.id, ch.label.split()[-1], ch.title))
+                rows.append(row('ch-row', ch.id, ch.no, ch.title))
                 for lvl, hid, text in ch.heads:
                     if lvl == 2:
                         rows.append(row('sec-row', hid, '', text))
@@ -424,7 +437,7 @@ class Book:
 
     def part_page(self, part):
         lis = ''.join('<li><a href="#%s"><span class="n">%s</span><span class="t">%s</span><span class="p">p.&nbsp;@@PG:%s@@'
-                      '</span></a></li>' % (c.id, c.label.split()[-1], esc(c.title), c.id) for c in part.chapters)
+                      '</span></a></li>' % (c.id, c.no, esc(c.title), c.id) for c in part.chapters)
         kicker = 'Part %s' % part.numeral if part.id != 'part-a' else 'Appendices'
         return ('<section class="part" id="%s-sec"><div class="num">%s</div><div class="kicker">%s</div>'
                 '<h1 id="%s">%s</h1><p class="text">%s</p><ol>%s</ol></section>'
@@ -472,6 +485,7 @@ class Book:
         piece = Piece('README.md', drop_h1=False)
         text = prepare_text(piece)
         body = self.rewrite(self.md.render(text), 'README.md', 'readme')
+        body = re.sub(r'<p><strong>Prefer (?:a book|to read it here)\?</strong>.*?</p>\s*', '', body, flags=re.S)   # the zip is downloaded, and has no docs/
         zip_first = ('%s' % GUIDE_PDF, GUIDE_PDF, 'the complete guide: use, build, install, customise, maintain, understand')
         box = ('<blockquote class="note"><p><strong>What is in this zip.</strong> Everything needed to rebuild the project is here; '
                'nothing else has to be downloaded except what the Pi itself fetches during the installation. This README is the '
@@ -533,7 +547,8 @@ def assemble(book, base_pdf, pages, out):
         item = w.add_outline_item(('Part %s: %s' % (part.numeral, part.title)) if part.id != 'part-a' else 'Appendices',
                                   idx(part.id), bold=True, is_open=True)
         for ch in part.chapters:
-            stack = {1: w.add_outline_item('%s. %s' % (ch.label, ch.title), idx(ch.id), parent=item, is_open=False)}
+            stack = {1: w.add_outline_item(('%s. %s' % (ch.label, ch.title)) if ch.no else ch.title, idx(ch.id), parent=item,
+                                           is_open=False)}
             _headings(w, ch, stack, idx)
     # relative links to the files of the zip (they must work wherever the zip is extracted)
     count = 0

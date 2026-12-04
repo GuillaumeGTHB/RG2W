@@ -2,7 +2,7 @@
 
 The server (`guitarfx-web.py`, Flask, port 80) serves the page and a JSON API: the page uses nothing else, so you can
 drive the guitar with `curl`. **There is no authentication** (except the terminal password): see
-[`security.md`](security.md).
+[`07-security.md`](07-security.md).
 
 Conventions: responses are JSON; errors have the form `{"ok": false, "error": "message in English"}` (the page translates
 them). `POST` requests send a JSON body (`Content-Type: application/json`). The details of the parameters are in the code:
@@ -73,7 +73,7 @@ curl -s -X POST http://rg2w.local/api/presets/load -H 'Content-Type: application
 |---|---|
 | `GET /api/recorder/status`, `POST /api/recorder/start`, `/api/recorder/stop` | recorder |
 | `GET /api/recordings`, `GET /recordings/<file>` | list, download |
-| `GET /api/backups/list`, `POST /api/backups/create`, `GET /backups/<file>` | backups (see [`security.md`](security.md)) |
+| `GET /api/backups/list`, `POST /api/backups/create`, `GET /backups/<file>` | backups (see [`07-security.md`](07-security.md)) |
 | `GET /api/logs/list`, `GET /logs/<file>` | problem logs (`Log_problem_*.txt`, and the older `Log_probleme_*.txt`) |
 | `POST /api/files/delete` | deletes a backup, a log or a recording (`type`, `name`) |
 | `GET /api/procedure` | text of the installation procedure built into the page |
@@ -86,4 +86,4 @@ curl -s -X POST http://rg2w.local/api/presets/load -H 'Content-Type: application
 | `GET /api/terminal/status` | `{"ok": true, "enabled": bool}`: is the password set? |
 | `POST /api/terminal` | `{"cmd", "pwd"}` → `{"ok", "output"}`; `ok: false` with `output` = `Terminal disabled`, `Access denied`, `Too many attempts…` or `Timeout (15s)` |
 
-See [`security.md`](security.md) for the protections and their limits.
+See [`07-security.md`](07-security.md) for the protections and their limits.

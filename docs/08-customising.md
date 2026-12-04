@@ -18,15 +18,15 @@ The programs of the guitar are the files of `src/usr/local/bin/` in the reposito
   `deploy.py` will put the repository version back (the replaced file is kept in `/var/backups/rg2w/<date>/`).
 
 After a change, run the automated tests of your copy: `bash tests/run_all.sh --quick` (a few seconds,
-[`maintenance.md`](maintenance.md#tests)).
+[`09-maintenance.md`](09-maintenance.md#tests)).
 
 The data files (presets, `plugins_ui.json`, the Bluetooth sounds) are different: `deploy.py` never overwrites them (see
-[`how-it-works.md`](how-it-works.md#data-files-usrlocalshareguitarfx)).
+[`11-how-it-works.md`](11-how-it-works.md#data-files-usrlocalshareguitarfx)).
 
 ## Write or edit a preset by hand
 
 A preset is a JSON file in `/usr/local/share/guitarfx/presets/`. The fields are listed in
-[`how-it-works.md`](how-it-works.md#the-audio-chain). The easiest way to start is to copy a sample preset:
+[`11-how-it-works.md`](11-how-it-works.md#the-audio-chain). The easiest way to start is to copy a sample preset:
 
 ```bash
 sudo cp ~/RG2W/examples/presets/custom_jcm800.json /usr/local/share/guitarfx/presets/
@@ -70,7 +70,7 @@ The catalogue of the page is the list `PLUGIN_CATEGORIES` in `guitarfx_lv2.py`: 
    The first start after this takes a minute or two (the guitar runs `lv2info` for every plugin).
 
 5. Optional: describe how the page should draw the plugin's controls (labels, which ones are hidden, knobs or choices) in
-   *Settings → Plugins Library* ([`web-interface.md`](web-interface.md#78-plugins-library)), which edits `plugins_ui.json`.
+   *Settings → Plugins Library* ([`03-web-page.md`](03-web-page.md#78-plugins-library)), which edits `plugins_ui.json`.
 
 The guitar connects the **first audio input** and the **first one or two audio outputs** of each plugin: a plugin without an
 audio input or without an audio output cannot be used in the chain.
@@ -123,7 +123,7 @@ channel in `INPUT_SOURCE` (`capture_FL`, `capture_FR`, …).
 ## Use other GPIO pins
 
 The pins are constants at the top of `guitarfx-gpio.py`, with the numbers of the BCM numbering
-([`hardware.md`](hardware.md#gpio-pinout-bcm-numbering)):
+([`04-hardware.md`](04-hardware.md#gpio-pinout-bcm-numbering)):
 
 | Constant | Pin | Role |
 |---|---|---|
@@ -164,7 +164,7 @@ These values are numbers in the code, not settings. They are listed here so that
 | low battery alert | `battery_low_alert_thread` | 15 %, checked every 30 s |
 | tuner of the guitar: strings and range | `TUNER_STRINGS`, `_tuner_worker` | standard tuning, 70 to 400 Hz |
 | volume limits when a preset has none | `VOL_MIN`, `VOL_MAX` | 25, 127 |
-| fallback access point | `guitarfx-wifi.py` | channel 6 (see [`wifi.md`](wifi.md)) |
+| fallback access point | `guitarfx-wifi.py` | channel 6 (see [`06-wifi.md`](06-wifi.md)) |
 | terminal: minimum password length, attempts | `guitarfx-web.py` | 4 characters, 5 attempts then one minute |
 
 ## Replace the Bluetooth sounds
@@ -176,7 +176,7 @@ under half a second). You can also replace `/usr/local/share/guitarfx/bt_connect
 
 - the **network name** `rg2w.local` is the hostname: change it with `sudo raspi-config` (*System Options → Hostname*) and
   reboot. Nothing in the code depends on it.
-- the **WiFi access point** name and password: `AP_SSID` and `AP_PASSWORD` in `wifi.txt` ([`wifi.md`](wifi.md)).
+- the **WiFi access point** name and password: `AP_SSID` and `AP_PASSWORD` in `wifi.txt` ([`06-wifi.md`](06-wifi.md)).
 - the **Bluetooth name** `RG2W` is set in `guitarfx-start.sh` (`bluetoothctl system-alias`).
 
 What cannot be changed without editing several files: the user name (`rg2w`, written in the services and the code) and the
@@ -186,4 +186,4 @@ port of the page (80, in the last line of `guitarfx-web.py`, plus the `setcap` o
 
 The repository is open to issues and pull requests. Before you send a change: run `bash tests/run_all.sh`, keep the text of the
 page in English (translations go in `web/lang/`), and never put a password, a WiFi profile or a backup in the repository
-([`security.md`](security.md#before-publishing-or-sharing-anything)).
+([`07-security.md`](07-security.md#before-publishing-or-sharing-anything)).

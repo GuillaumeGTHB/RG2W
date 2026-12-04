@@ -117,7 +117,7 @@ def t_systemd_and_sudoers(c):
         if os.path.basename(path) == 'guitarfx.service':
             c.check('User=rg2w' in text, '%s: runs as rg2w' % n)
         if os.path.basename(path) == 'guitarfx-wifi.service':
-            c.check('User=' not in text, '%s: runs as root (nmcli, rfkill): intended, documented in security.md' % n)
+            c.check('User=' not in text, '%s: runs as root (nmcli, rfkill): intended, documented in 07-security.md' % n)
     for path in files('src/etc/sudoers.d/*'):
         text = open(path).read()
         users = {line.split()[0] for line in text.splitlines() if line.strip() and not line.startswith('#')}
@@ -135,7 +135,7 @@ def t_i18n(c):
 
 # ----------------------------------------------------------------------------------------------- documentation
 def t_docs(c):
-    md = files('*.md', 'docs/*.md', 'examples/*.md', 'extras/**/*.md')
+    md = files('*.md', 'docs/*.md', 'examples/*.md', 'extras/**/*.md', 'tools/*.md', 'tests/*.md')
     c.check(len(md) >= 8, '%d Markdown files' % len(md))
     link = re.compile(r'(?<!\!)\[[^\]]*\]\(([^)\s]+)\)|\!\[[^\]]*\]\(([^)\s]+)\)')
     for path in md:
@@ -148,6 +148,18 @@ def t_docs(c):
                 continue
             c.check(os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), target))),
                     '%s: the link "%s" exists' % (rel(path), target))
+    # the guides are numbered in reading order, without a gap, and both entry points (README, docs/README) list every one
+    guides = sorted(os.path.basename(p) for p in files('docs/[0-9][0-9]-*.md'))
+    c.eq([g[:2] for g in guides], ['%02d' % n for n in range(1, len(guides) + 1)], 'the guides are numbered 01, 02, ... without a gap')
+    c.eq(sorted(os.path.basename(p) for p in files('docs/*.md') if not re.match(r'\d\d-', os.path.basename(p))), ['README.md'],
+         'docs/ holds numbered guides and one README, nothing else')
+    for entry in ('README.md', 'docs/README.md'):
+        entry_text = open(os.path.join(REPO, entry), encoding='utf-8').read()
+        for g in guides:
+            c.check(g in entry_text, '%s links the guide %s' % (entry, g))
+    for folder in ('docs', 'tools', 'tests', 'examples'):
+        c.check(os.path.exists(os.path.join(REPO, folder, 'README.md')), '%s/ has a README (GitHub shows it under the file list)' % folder)
+    c.check(not os.path.exists(os.path.join(REPO, 'src', 'README.md')), 'src/ has no README (deploy.py would install it on the guitar)')
     slugs = {}                                       # file -> anchors that exist in it (GitHub's rule for heading ids)
     for path in md:
         heads = re.findall(r'(?m)^#{1,6}\s+(.+?)\s*$', open(path, encoding='utf-8').read())
@@ -166,7 +178,7 @@ def t_docs(c):
                     '%s: the image %s exists' % (rel(path), src.group(1) if src else tag[:40]))
             c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'width="\d+"', tag)),
                     '%s: the image %s has an alt text and a width' % (rel(path), src.group(1) if src else tag[:40]))
-    guide = open(os.path.join(REPO, 'docs/web-interface.md'), encoding='utf-8').read()
+    guide = open(os.path.join(REPO, 'docs/03-web-page.md'), encoding='utf-8').read()
     shots = sorted(os.listdir(os.path.join(REPO, 'docs/images/web')))
     c.check(len(shots) >= 100 and all(n.endswith('.png') for n in shots), '%d screenshots of the web page' % len(shots))
     for n in shots:
@@ -188,16 +200,17 @@ def t_docs(c):
     for chapter in re.split(r'(?m)^## ', guide):                  # every tab starts with the whole page, nothing framed
         m = re.match(r'([2-9])\. ', chapter)
         if m:
-            c.check('images/web/pg-' in chapter.split('\n### ')[0], 'chapter %s of the web guide starts with a whole page' % m.group(1))
+            c.check('images/web/pg-' in chapter.split('\n### ')[0], 'section %s of the web guide starts with a whole page' % m.group(1))
     c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/images/web/pg-00-overview.png',
                'the README shows the seven tabs of the page')
-    c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/web-interface.md', 'the README links the web guide')
+    c.contains(open(os.path.join(REPO, 'README.md'), encoding='utf-8').read(), 'docs/03-web-page.md', 'the README links the web guide')
     readme = open(os.path.join(REPO, 'README.md'), encoding='utf-8').read()
     c.contains(readme, 'docs/images/schema-cablage.jpg', 'the README shows the wiring diagram')
     # README layout: every section folds (markdown only renders inside <details> after a blank line), the logo is shown
     c.check(readme.count('<details') == readme.count('</details>') >= 9, 'the README has balanced collapsible blocks (%d)' % readme.count('<details'))
-    for title in ('What RG2W is', 'Wiring diagram', 'What it does', 'The web page', 'Project status \u2014 please read before you start',
-                  'Getting started', 'Repository layout', 'Tests', 'Author, licence and credits'):
+    for title in ('Start here', 'What RG2W is', 'Wiring diagram', 'What it does', 'The web page',
+                  'Project status \u2014 please read before you start',
+                  'Quick install', 'Repository layout', 'Tests', 'Author, licence and credits'):
         c.contains(readme, '<summary><h2>%s</h2></summary>' % title, 'the README section "%s" is a collapsible block' % title)
     c.check(not re.search(r'</summary>\n[^\n]', readme), 'a blank line follows every <summary> (needed to render the markdown inside)')
     c.check(not re.search(r'(?m)^## ', readme), 'the README sections are all inside collapsible blocks')
@@ -236,7 +249,7 @@ AUTHOR_FILES = ('LICENSE', 'README.md')      # the author's name is public in th
 
 def t_no_personal_data(c):
     targets = files('README.md', 'LICENSE', 'ruff.toml', '.gitignore', 'src/**/*', 'docs/*.md', 'examples/**/*',
-                    'extras/**/*', 'tools/*.py')
+                    'extras/**/*', 'tools/*.py', 'tools/*.md', 'tests/*.md')
     patterns = list(FORBIDDEN)
     if os.path.exists(LOCAL_PATTERNS):
         with open(LOCAL_PATTERNS, encoding='utf-8') as f:

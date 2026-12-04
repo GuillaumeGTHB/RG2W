@@ -1,5 +1,5 @@
 RG2W - INSTALLATION PROCEDURE FROM SCRATCH
-(full, up-to-date version: docs/installation.md in the repository https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar)
+(full, up-to-date version: docs/05-installation.md in the repository https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar)
 
 Status: the deployment script is tested on a simulated file system; the whole procedure has not been replayed end to end on a blank SD card.
 No file to copy by hand: you clone the repository on the Pi and run a script.

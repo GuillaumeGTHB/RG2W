@@ -61,7 +61,7 @@ disappear at shutdown and are recreated at startup. The service never writes a p
   network name does not change).
 - **By hand**: edit `wifi.txt` (SSID/PASSWORD), then `sudo systemctl restart guitarfx-wifi`.
 
-The *Network* drawer, step by step with screenshots: [`web-interface.md`](web-interface.md#714-network).
+The *Network* drawer, step by step with screenshots: [`03-web-page.md`](03-web-page.md#714-network).
 
 <img src="images/web/st-14-network.png" width="330" alt="The Network drawer of the Settings tab"> <img src="images/web/st-18-wifi-save.png" width="330" alt="The Save button of the Network drawer">
 

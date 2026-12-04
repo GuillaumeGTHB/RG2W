@@ -15,7 +15,7 @@ can reach the guitar over the network can, among other things:
 - **create and download a backup** (*Settings → Backup*), which contains `wifi.txt` among other things (see below).
 
 So only connect it to a network where you trust every device (your home network, not a public WiFi or a gig venue's).
-The fallback access point is protected by a password (see [`wifi.md`](wifi.md)); **choose your own**, the default
+The fallback access point is protected by a password (see [`06-wifi.md`](06-wifi.md)); **choose your own**, the default
 password is public.
 
 ## The web terminal
@@ -24,7 +24,7 @@ The *Terminal* tab runs commands **with the rights of the `rg2w` user** (15 seco
 On the prototype this user can also become `root` without a password (`sudo`), so giving access to the terminal
 amounts to giving full control of the system.
 
-The tab as it looks, and the notice shown while it is disabled ([step by step](web-interface.md#8-terminal-tab)):
+The tab as it looks, and the notice shown while it is disabled ([step by step](03-web-page.md#8-terminal-tab)):
 
 <img src="images/web/tm-01-disabled.png" width="330" alt="The notice shown while the web terminal is disabled"> <img src="images/web/tm-02-password-field.png" width="330" alt="The terminal password field">
 
@@ -69,7 +69,7 @@ not yet been tried on the guitar itself (it is covered by the automated tests).
 `/boot/firmware/wifi.txt`, the folder of the "golden" NetworkManager profiles (`/etc/NetworkManager/system-connections-golden/`,
 if it exists), `/etc/sudoers.d/`, your presets and your usage statistics.
 
-The *Backup* drawer ([step by step](web-interface.md#725-backup)):
+The *Backup* drawer ([step by step](03-web-page.md#725-backup)):
 
 <img src="images/web/st-26-backup-files.png" width="330" alt="The list of backups and the Create backup button">
 

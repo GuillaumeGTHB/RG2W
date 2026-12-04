@@ -3,9 +3,30 @@
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
 > the sound from your phone: no computer, no pedalboard.
 
+<details open>
+<summary><h2>Start here</h2></summary>
+
+**Prefer a book?** The whole guide is a single PDF, with a table of contents, page numbers and bookmarks:
+[download the latest release](https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar/releases/latest), unzip it and open `RG2W-Guide.pdf`.
+
+**Prefer to read it here?** The guides are in [`docs/`](docs/), **numbered in the order to read them**.
+
+**What do you want to do?** (The numbers are those of the guides, and the chapter numbers of the PDF.)
+
+| You want to… | Read |
+|---|---|
+| **play the guitar and use its web page** | [01 · A tour of the guitar](docs/01-tour.md), then [02 · The sound](docs/02-sound.md) and [03 · The web page, tab by tab](docs/03-web-page.md) |
+| **build your own** | [04 · Hardware and wiring](docs/04-hardware.md), then [05 · Installation](docs/05-installation.md), [06 · WiFi](docs/06-wifi.md) and [07 · Security](docs/07-security.md) |
+| **change something** (a preset, a plugin, a pin, the battery) **or keep it healthy** | [08 · Customising](docs/08-customising.md) and [09 · Maintenance](docs/09-maintenance.md) |
+| **fix a problem** | [10 · Troubleshooting](docs/10-troubleshooting.md), then [13 · Frequently asked questions](docs/13-faq.md) |
+| **understand the code** | [11 · How it works](docs/11-how-it-works.md) and [12 · The HTTP API](docs/12-api.md) |
+| **look something up** (a command, a word, a file) | [14 · Command cheat sheet](docs/14-cheatsheet.md), [15 · Glossary](docs/15-glossary.md) and [16 · The files of the project](docs/16-files.md) |
+
+</details>
+
 <img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
-*The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/web-interface.md)*
+*The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/03-web-page.md)*
 
 <details>
 <summary>The Effects tab on a computer</summary>
@@ -41,7 +62,7 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 
 [![RG2W wiring diagram](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
 
-*Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/hardware.md`](docs/hardware.md).*
+*Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/04-hardware.md`](docs/04-hardware.md).*
 
 </details>
 
@@ -58,7 +79,7 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 | **WiFi** | joins the network chosen in `wifi.txt`, otherwise creates its own `RG2W` access point so you can always configure it |
 | **Bluetooth** | the guitar shows up as an "RG2W" speaker: play along with a track streamed from your phone |
 | **Recording** | records the processed sound to WAV, downloadable from the page |
-| **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/security.md`](docs/security.md) |
+| **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/07-security.md`](docs/07-security.md) |
 
 </details>
 
@@ -66,18 +87,18 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 <summary><h2>The web page</h2></summary>
 
 Open `http://rg2w.local` (or `http://192.168.4.1` on the guitar's own WiFi) from a phone or a computer.
-[`docs/web-interface.md`](docs/web-interface.md) shows **each tab as a whole page, on a phone (1080 x 1920) and on a computer (1920 x 1200)**, then explains **every button, step by
+[`docs/03-web-page.md`](docs/03-web-page.md) shows **each tab as a whole page, on a phone (1080 x 1920) and on a computer (1920 x 1200)**, then explains **every button, step by
 step, with one screenshot per step** (the red frame marks the zone being explained):
 
 | Tab | What you do there |
 |---|---|
-| [Effects](docs/web-interface.md#3-effects-tab) | edit the chain of plugins: knobs, order, bypass, add or remove a plugin, volume range, buffer size |
-| [Presets](docs/web-interface.md#4-presets-tab) | load, rename, recolour, reorder, hide or delete the presets the guitar's button steps through |
-| [Recordings](docs/web-interface.md#5-recordings-tab) | record the processed sound, listen, download, delete |
-| [Tuner](docs/web-interface.md#6-tuner-tab) | tune each string, in six tunings |
-| [Settings](docs/web-interface.md#7-settings-tab) | language and theme, audio levels, WiFi, Bluetooth, backups, logs, shutdown |
-| [Terminal](docs/web-interface.md#8-terminal-tab) | type commands on the guitar (disabled until you set a password) |
-| [Stats](docs/web-interface.md#9-stats-tab) | runtime left, consumption, voltage, sessions |
+| [Effects](docs/03-web-page.md#3-effects-tab) | edit the chain of plugins: knobs, order, bypass, add or remove a plugin, volume range, buffer size |
+| [Presets](docs/03-web-page.md#4-presets-tab) | load, rename, recolour, reorder, hide or delete the presets the guitar's button steps through |
+| [Recordings](docs/03-web-page.md#5-recordings-tab) | record the processed sound, listen, download, delete |
+| [Tuner](docs/03-web-page.md#6-tuner-tab) | tune each string, in six tunings |
+| [Settings](docs/03-web-page.md#7-settings-tab) | language and theme, audio levels, WiFi, Bluetooth, backups, logs, shutdown |
+| [Terminal](docs/03-web-page.md#8-terminal-tab) | type commands on the guitar (disabled until you set a password) |
+| [Stats](docs/03-web-page.md#9-stats-tab) | runtime left, consumption, voltage, sessions |
 
 The step-by-step screenshots look like this:
 
@@ -93,30 +114,25 @@ The step-by-step screenshots look like this:
 - The code in this repository is **the code running in the guitar** (one guitar, one prototype). Two changes were made
   while preparing this repository: the web terminal password (it used to be hard-coded) and the WiFi page (the server no
   longer sends the WiFi password to the page). They are covered by the automated tests and were installed on the author's
-  guitar on 3 December 2026; they have had little real-world use so far. See [`docs/security.md`](docs/security.md).
+  guitar on 3 December 2026; they have had little real-world use so far. See [`docs/07-security.md`](docs/07-security.md).
 - The automated tests (over 2,400 checks) run on a PC with fake hardware: they prove the logic of the code, **not** the
   electrical or audio behaviour. See [`tests/`](tests/) and the *Tests* section below.
 - **Installing from a blank SD card with this repository has not been replayed end to end yet**: the deployment script is
-  tested on a fake file system, and the procedure ([`docs/installation.md`](docs/installation.md)) reuses the steps that were
+  tested on a fake file system, and the procedure ([`docs/05-installation.md`](docs/05-installation.md)) reuses the steps that were
   used to build the guitar, but nobody has followed it from scratch. If you do, your feedback is very welcome (issues
   are open).
 - `mod-host` is **not** shipped as a binary: you build it (GPL-3.0), see the guide.
 - The web page has **no authentication**, except for the terminal: use it on a network you trust. Read
-  [`docs/security.md`](docs/security.md).
+  [`docs/07-security.md`](docs/07-security.md).
 
 </details>
 
 <details open>
-<summary><h2>Getting started</h2></summary>
+<summary><h2>Quick install</h2></summary>
 
-1. Hardware: [`docs/hardware.md`](docs/hardware.md) (parts list, wiring, GPIO pinout).
-2. Installation: [`docs/installation.md`](docs/installation.md) (SD card, packages, plugins, deploying the files).
-3. WiFi: [`docs/wifi.md`](docs/wifi.md).
-4. Using the web page, step by step with screenshots: [`docs/web-interface.md`](docs/web-interface.md).
-5. How it works: [`docs/how-it-works.md`](docs/how-it-works.md) and [`docs/api.md`](docs/api.md).
-6. Security: [`docs/security.md`](docs/security.md).
+The full procedure, with every step explained, is [05 · Installation](docs/05-installation.md); the parts and the wiring come first ([04 · Hardware and wiring](docs/04-hardware.md)).
 
-Quick install, once the base system is ready (Raspberry Pi OS Lite 64-bit, user `rg2w`):
+In short, once the base system is ready (Raspberry Pi OS Lite 64-bit, user `rg2w`):
 
 ```bash
 git clone https://github.com/GuillaumeGTHB/RG2W-The-Open-Source-Guitar.git RG2W
@@ -131,17 +147,19 @@ To update later: `git pull && sudo python3 tools/deploy.py` (your presets and se
 
 </details>
 
-<details>
+<details open>
 <summary><h2>Repository layout</h2></summary>
 
-```
-src/        mirror of the guitar's file system (src/usr/local/bin → /usr/local/bin, etc.)
-docs/       guides
-examples/   sample wifi.txt, sample presets (not installed by default)
-extras/     optional protection of the NetworkManager profiles (RAM overlay)
-tools/      deploy.py (install / update), i18n_audit.py (translation check)
-tests/      automated tests (run_all.sh)
-```
+| Folder | What is in it | Do you need it? |
+|---|---|---|
+| [`docs/`](docs/) | the guides, numbered in reading order (the map is [`docs/README.md`](docs/README.md)), and the pictures they use | to read |
+| [`src/`](src/) | **the software**: a mirror of the guitar's file system (`src/usr/local/bin` → `/usr/local/bin`, and so on) | to build the guitar |
+| [`tools/`](tools/) | `deploy.py` copies `src/` onto the guitar and sets it up; `i18n_audit.py` checks the translation | to build the guitar |
+| [`examples/`](examples/) | a sample `wifi.txt` and six sample presets (nothing in it is installed by default) | optional |
+| [`extras/`](extras/nm-overlay/README.md) | an optional protection of the WiFi profiles against power cuts | optional |
+| [`tests/`](tests/) | the automated tests (`run_all.sh`) | only to check the code |
+
+What each file is for, and where it ends up on the guitar: [16 · The files of the project](docs/16-files.md).
 
 </details>
 

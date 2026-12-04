@@ -17,7 +17,7 @@ from `wifi.txt`.
 ## Installation
 
 Do it right after the first SSH login, **before** installing any package, and check the network after the reboot
-(see [`docs/installation.md`](../../docs/installation.md), step 1b).
+(see [`docs/05-installation.md`](../../docs/05-installation.md), step 1b).
 
 ```bash
 # 1. the known-good profile: a .nmconnection file for your network, in the "golden" folder

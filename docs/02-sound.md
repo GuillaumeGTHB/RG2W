@@ -2,8 +2,8 @@
 
 This chapter explains **what you hear**: how the guitar builds its sound, what is inside the presets that come with it,
 which plugins you can add, how the three levels of volume work, what the buffer size does, and which tunings the tuner knows.
-How to *do* these things, button by button, is in [`web-interface.md`](web-interface.md); how to change them by hand is in
-[`customising.md`](customising.md).
+How to *do* these things, button by button, is in [`03-web-page.md`](03-web-page.md); how to change them by hand is in
+[`08-customising.md`](08-customising.md).
 
 ## How the sound is built
 
@@ -18,7 +18,7 @@ its own knobs. The plugins of the chain are run by `mod-host`; the order of the 
 through them, and **the order matters**. A chain with no active plugin is silence: nothing is connected to the output.
 
 A **preset** is a saved chain: which plugins, in which order, with which settings, plus the colour of the LED, the range of the
-volume and the buffer size ([`how-it-works.md`](how-it-works.md#the-audio-chain) lists the fields). The guitar keeps one
+volume and the buffer size ([`11-how-it-works.md`](11-how-it-works.md#the-audio-chain) lists the fields). The guitar keeps one
 file per preset. Changes you make in the *Effects* tab are **not** saved until you press *Save*: until then they live only in
 the running sound.
 
@@ -74,7 +74,7 @@ The *Volume range* column is the range of the encoder in that preset.
 ## The plugin catalogue
 
 The page offers a **fixed catalogue of 94 plugins**, written in the program `guitarfx_lv2.py` in 14 groups (to add a plugin,
-see [`customising.md`](customising.md)). They come from five families:
+see [`08-customising.md`](08-customising.md)). They come from five families:
 
 | Family | Names in the page | Debian package or source |
 |---|---|---|
@@ -104,7 +104,7 @@ see [`customising.md`](customising.md)). They come from five families:
 The *Add a plugin* list of the page arranges the same plugins under its own headings (*Amp / Simulation*, *Cabinet*,
 *Noise Gate / Dynamics*, *Distortion / Overdrive*, *Chorus / Modulation*, *Delay*, *Reverb*, *EQ / Filter* and a few more), each
 with a short description and **three dots that estimate the processor load** of the plugin
-([`web-interface.md`](web-interface.md#317-cpu-load-of-a-plugin)). The Raspberry Pi Zero 2 W has limited power: watch the CPU
+([`03-web-page.md`](03-web-page.md#317-cpu-load-of-a-plugin)). The Raspberry Pi Zero 2 W has limited power: watch the CPU
 pill of the header when you add heavy plugins. The guitar reserves one processor core for the sound.
 
 ## Volume: the four levels
@@ -124,7 +124,7 @@ above 100 % the signal is amplified digitally and a high value can clip.
 
 The buffer is the number of audio samples that the system handles at once. A **small buffer** means a short delay between the
 string and the sound, but it asks more from the processor; a **large buffer** is more stable but delays the sound more. The page
-offers four values (*Effects* tab, [`web-interface.md`](web-interface.md#322-buffer-size)):
+offers four values (*Effects* tab, [`03-web-page.md`](03-web-page.md#322-buffer-size)):
 
 | Value | Name in the page | Note |
 |---|---|---|
@@ -135,7 +135,7 @@ offers four values (*Effects* tab, [`web-interface.md`](web-interface.md#322-buf
 
 If you hear crackles, choose a larger buffer or remove a plugin. The value is stored in the preset (press *Save*) and applied
 every time the preset is loaded. The guitar also keeps a separate buffer for Bluetooth sound
-([`web-interface.md`](web-interface.md#722-bluetooth-buffer)).
+([`03-web-page.md`](03-web-page.md#722-bluetooth-buffer)).
 
 ## Tunings
 
@@ -152,7 +152,7 @@ guitar** (long press on the encoder) knows only the standard tuning.
 | Half step down | Eb2 Ab2 Db3 Gb3 Bb3 Eb4 | 77.78 / 103.83 / 138.59 / 185 / 233.08 / 311.13 |
 
 The tuner listens to the guitar with the YIN pitch detector (`aubio`). It ignores sounds under 50 Hz and unstable sounds. The
-note is **green** within 5 cents, yellow within 15 cents and red beyond ([`web-interface.md`](web-interface.md#6-tuner-tab)).
+note is **green** within 5 cents, yellow within 15 cents and red beyond ([`03-web-page.md`](03-web-page.md#6-tuner-tab)).
 With the French language the notes read *Mi, La, Re, Sol, Si*.
 
 ## Building your own sound
@@ -162,7 +162,7 @@ With the French language the notes read *Mi, La, Re, Sol, Si*.
 3. Turn the knobs while you play. Raise the gain of an amplifier or a drive little by little: a high gain makes the hiss
    louder, which is what a gate placed **first** in the chain is for.
 4. Add a plugin from the *Add a plugin* list: pick a category, then a plugin; it joins the end of the chain, and you can move
-   it ([`web-interface.md`](web-interface.md#314-add-a-plugin-open-the-list)).
+   it ([`03-web-page.md`](03-web-page.md#314-add-a-plugin-open-the-list)).
 5. Set the volume range of the preset (a quiet clean sound can start higher than a loud lead) and the buffer size.
 6. Press **Save**. Give the preset a colour in the *Presets* tab: the LED of the button shows it.
-7. Make a safety copy: *Settings → Backup → Presets → Save my presets* ([`maintenance.md`](maintenance.md)).
+7. Make a safety copy: *Settings → Backup → Presets → Save my presets* ([`09-maintenance.md`](09-maintenance.md)).
