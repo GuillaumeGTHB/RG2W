@@ -36,13 +36,6 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 
 <!-- videos:end -->
 
-```
-Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
-                                        ▲
-                      web page (Flask, port 80)  ◀── phone / PC (home WiFi or the RG2W access point)
-                      GPIO daemon (button, encoder, pot, LEDs)
-```
-
 <img src="docs/images/web/pg-00-overview.png" width="880" alt="The seven tabs of the guitar's web page on a phone: Effects, Presets, Recordings, Tuner, Settings, Terminal and Stats">
 
 *The web page served by the guitar, on a phone (seven tabs, above) and on a computer (the Effects tab, below). [Every button is explained, step by step, with screenshots →](docs/03-web-page.md)*
@@ -81,6 +74,15 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 [![RG2W wiring diagram](docs/images/schema-cablage.jpg)](docs/images/schema-cablage.jpg)
 
 *Diagram drawn by the author. Details, parts list and GPIO pinout: [`docs/04-hardware.md`](docs/04-hardware.md).*
+
+The path of the sound, and what controls it:
+
+```
+Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
+                                        ▲
+                      web page (Flask, port 80)  ◀── phone / PC (home WiFi or the RG2W access point)
+                      GPIO daemon (button, encoder, pot, LEDs)
+```
 
 </details>
 
