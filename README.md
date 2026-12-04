@@ -255,11 +255,11 @@ contributor to the project.
 | **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |
 | **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |
 | **Active time** | about 140 hours (a pause of up to 30 minutes counts as work), in 176 sessions |
-| **Text exchanged** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
-| **Claude's tools** | 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
-| **Files sent by the author** | 390 (screenshots, photos, backups, plugin models, PDFs) and 99 long texts pasted |
-| **The last two days** | 3 and 4 December, the repository and this guide: about 9.5 hours of active work, about 430 million tokens processed (mostly the conversation read again at each step), about 14,400 lines added and 2,000 removed by Claude's editing tools |
-| **Approximate cost** | about 135 euros: 22 euros a month for the 187 days of the project |
+| **Text** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
+| **Tools** | Claude made 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
+| **Files sent** | 390 by the author (screenshots, photos, backups, models, PDFs), and 99 long texts pasted |
+| **Last 2 days** | 3 and 4 December, the repository and this guide: about 9.5 hours of active work, about 430 million tokens processed (mostly the conversation read again at each step), about 14,400 lines added and 2,000 removed by Claude's editing tools |
+| **Cost** | about 135 euros: 22 euros a month for the 187 days of the project |
 
 *Counted on 4 December 2026 from the data export of the author's Claude account, which holds the whole project. Tokens are estimated
 from the text (3.5 to 4 characters per token); the export gives neither the tokens billed nor the model of each message. The cost is

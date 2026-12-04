@@ -275,8 +275,8 @@ def check_credits(c, readme):
     table = credits[credits.index('### Claude in numbers'):]
     for need in ('| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |',
                  '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '176 sessions', '3,111 calls',
-                 '| **Files sent by the author** | 390 ', '| **The last two days**',
-                 '| **Approximate cost** | about 135 euros: 22 euros a month for the 187 days of the project |'):
+                 '| **Files sent** | 390 by the author ', '| **Last 2 days**',
+                 '| **Cost** | about 135 euros: 22 euros a month for the 187 days of the project |'):
         c.check(need in table, 'the numbers say: %s' % need.strip('| ')[:50])
     c.check(round(187 / 30.4 * 22) == 135, 'the cost is 22 euros a month over the 187 days')
     c.check(not re.search(r'(?i)busiest|record day|per month|each month', table), 'no breakdown by month and no record day')
