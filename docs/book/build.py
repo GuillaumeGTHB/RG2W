@@ -246,8 +246,13 @@ def split_sections(text):
     return '\n'.join(pre), [(t, '\n'.join(b)) for t, b in secs]
 
 
-def prepare_text(piece):
+VIDEOS = re.compile(r'<!-- videos:start -->.*?<!-- videos:end -->', re.S)
+
+
+def prepare_text(piece, repo_url=''):
     text = piece.text if piece.text is not None else (REPO / piece.path).read_text(encoding='utf-8')
+    where = '[the project page on GitHub](%s)' % repo_url if repo_url else 'the project page on GitHub'     # a PDF cannot play a video
+    text = VIDEOS.sub(lambda m: '*Five short videos of the guitar being played are on %s.*' % where, text)
     text = flatten_details(text)
     if piece.drop_h1:
         lines, fenced = text.split('\n'), False
@@ -301,7 +306,7 @@ class Book:
                 src = piece.path or 'virtual:%s:%d' % (ch.id, k)
                 if piece.path and piece.path not in self.top and piece.keep is None:
                     self.top[piece.path] = ch.id
-                tokens = self.md.parse(prepare_text(piece))
+                tokens = self.md.parse(prepare_text(piece, self.repo_url))
                 self.parsed[(ch.id, k)] = tokens
                 seen = {}
                 for i, t in enumerate(tokens):
@@ -483,7 +488,7 @@ class Book:
     # -- the README as a PDF of its own
     def readme_document(self):
         piece = Piece('README.md', drop_h1=False)
-        text = prepare_text(piece)
+        text = prepare_text(piece, self.repo_url)
         body = self.rewrite(self.md.render(text), 'README.md', 'readme')
         body = re.sub(r'<p><strong>Prefer (?:a book|to read it here)\?</strong>.*?</p>\s*', '', body, flags=re.S)   # the zip is downloaded, and has no docs/
         zip_first = ('%s' % GUIDE_PDF, GUIDE_PDF, 'the complete guide: use, build, install, customise, maintain, understand')

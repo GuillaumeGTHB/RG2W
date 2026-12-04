@@ -25,6 +25,14 @@ What the diagram shows, in short:
 - **Controls**: illuminated RGB button, status LED, EC11 encoder and the tone push‑pull potentiometer (GPIO 4); see the
   pinout below.
 
+## The prototype during the build
+
+<p align="center">
+<a href="images/photos/rg2w-build.jpg"><img src="images/photos/rg2w-build.jpg" height="480" alt="The body of the author's guitar, seen from the back with the covers off: two small speakers, boards and wiring in the cavities, and below the body two 18650 cells in a holder"></a>
+</p>
+
+*The body of the author's guitar, opened during the build: the two small speakers, the boards and the wiring in the cavities of the body; below it, two 18650 cells in a holder, and a USB-C connector on its cable. Open the picture to see it full size.*
+
 ## Parts list
 
 | Function | Component | Note |

@@ -3,7 +3,24 @@
 > An electric guitar with its own **multi-effects processor, amplifiers, battery and web page**. Switch it on, play, and shape
 > the sound from your phone: no computer, no pedalboard.
 
-<!-- Photos of the guitar: add them here, between the tagline and the introduction. -->
+<p align="center">
+<a href="docs/images/photos/rg2w-front.jpg"><img src="docs/images/photos/rg2w-front.jpg" height="360" alt="The RG2W guitar on its stand, seen from the front: a black electric guitar with a small blue light ring on the body"></a>
+<a href="docs/images/photos/rg2w-inside.jpg"><img src="docs/images/photos/rg2w-inside.jpg" height="360" alt="The back of the guitar with its covers off: two small speakers, and boards and wiring in the cavities of the body"></a>
+<a href="docs/images/photos/rg2w-side.jpg"><img src="docs/images/photos/rg2w-side.jpg" height="360" alt="The lower edge of the guitar: a USB-C charging socket with a cable plugged in, the jack socket and the RG2W plate"></a>
+</p>
+
+*From the front, an ordinary electric guitar. The electronics are in the back of the body, with two small speakers; on the lower edge, the USB-C socket that charges it, the jack socket and the RG2W plate.*
+
+<!-- videos:start -->
+
+**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip** (it opens in GitHub's video player).
+
+| Clean | Chorus | Chorus | Disto | Disto |
+|:-:|:-:|:-:|:-:|:-:|
+| <a href="docs/videos/clean-her.mp4"><img src="docs/videos/clean-her.jpg" width="140" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4"><img src="docs/videos/chorus-toxicity.jpg" width="140" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4"><img src="docs/videos/chorus-when-the-smoke-is-going-down.jpg" width="140" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4"><img src="docs/videos/disto-nothing-else-matters.jpg" width="140" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4"><img src="docs/videos/disto-altitudes.jpg" width="140" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
+| Her<br>*The American Dawn* | Toxicity<br>*SOAD* | When the Smoke Is Going Down<br>*Scorpions* | Nothing Else Matters<br>*Metallica* | Altitudes<br>*Jason Becker* |
+
+<!-- videos:end -->
 
 A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
 with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
@@ -150,7 +167,7 @@ To update later: `git pull && sudo python3 tools/deploy.py` (your presets and se
 
 | Folder | What is in it | Do you need it? |
 |---|---|---|
-| [`docs/`](docs/) | the guides, numbered in reading order (the map is [`docs/README.md`](docs/README.md)), and the pictures they use | to read |
+| [`docs/`](docs/) | the guides, numbered in reading order (the map is [`docs/README.md`](docs/README.md)), with their pictures, the photos and the videos | to read |
 | [`src/`](src/) | **the software**: a mirror of the guitar's file system (`src/usr/local/bin` → `/usr/local/bin`, and so on) | to build the guitar |
 | [`tools/`](tools/) | `deploy.py` copies `src/` onto the guitar and sets it up; `i18n_audit.py` checks the translation | to build the guitar |
 | [`examples/`](examples/) | a sample `wifi.txt` and six sample presets (nothing in it is installed by default) | optional |
@@ -189,7 +206,8 @@ from its official sources and is not redistributed here, with one exception:
 © Collabora, the original header is kept). The Bluetooth notification sounds in this repository are plain synthesized
 tones created for the project.
 
-The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style; no
-recording or sheet music is included.
+The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
+presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short
+passages of the songs named under them.
 
 </details>

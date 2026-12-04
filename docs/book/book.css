@@ -176,6 +176,10 @@ img { max-width: 100%; height: auto; break-inside: avoid; }
 p > img { display: block; margin: 6pt 0 4pt; }
 img[src*='images/web/'] { border: 0.6pt solid var(--line); border-radius: 4pt; }
 img[src*='logo'] { border: 0; }
+p[align='center'] { text-align: center; }
+p[align='center'] > img { display: inline-block; height: 62mm; width: auto; margin: 3pt 2pt; }
+img[src*='images/photos/'] { border-radius: 3pt; }
+p[align='center'] > img[src*='rg2w-build'] { height: 118mm; }
 .fold { margin: 0 0 8pt; break-inside: avoid; }
 .fold > .fold-title { font-style: italic; color: var(--grey); margin: 4pt 0 4pt; font-size: 9pt; }
 

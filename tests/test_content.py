@@ -176,8 +176,8 @@ def t_docs(c):
             src = re.search(r'src="([^"]+)"', tag)
             c.check(bool(src) and os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), src.group(1)))),
                     '%s: the image %s exists' % (rel(path), src.group(1) if src else tag[:40]))
-            c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'width="\d+"', tag)),
-                    '%s: the image %s has an alt text and a width' % (rel(path), src.group(1) if src else tag[:40]))
+            c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'(?:width|height)="\d+"', tag)),
+                    '%s: the image %s has an alt text and a size' % (rel(path), src.group(1) if src else tag[:40]))
     guide = open(os.path.join(REPO, 'docs/03-web-page.md'), encoding='utf-8').read()
     shots = sorted(os.listdir(os.path.join(REPO, 'docs/images/web')))
     c.check(len(shots) >= 100 and all(n.endswith('.png') for n in shots), '%d screenshots of the web page' % len(shots))
@@ -223,10 +223,79 @@ def t_docs(c):
         c.check(struct.unpack('>II', head[16:24]) == size, '%s is %d x %d pixels' % (name, size[0], size[1]))
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/social-preview.png')) < 1000000, 'the social preview is under 1 MB (GitHub limit)')
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')
+    check_media(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
     c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
     c.contains(readme, AUTHOR, 'the README names the author')
+
+
+# ------------------------------------------------------------------------------------- photos and videos
+JPEG_PLAIN = {0xE0, 0xDB, 0xC0, 0xC1, 0xC2, 0xC4, 0xDD, 0xDA}      # JFIF header, tables, picture: nothing that identifies anyone
+
+
+def jpeg_segments(data):
+    """The marker of every segment of a JPEG file, up to the image data (to find hidden metadata)."""
+    out, pos = [], 2
+    while pos + 4 <= len(data) and data[pos] == 0xFF:
+        marker = data[pos + 1]
+        out.append(marker)
+        if marker == 0xDA:                                   # start of scan: the picture itself follows
+            break
+        pos += 2 + struct.unpack('>H', data[pos + 2:pos + 4])[0]
+    return out
+
+
+def mp4_boxes(data):
+    out, pos = [], 0
+    while pos + 8 <= len(data):
+        size, kind = struct.unpack('>I4s', data[pos:pos + 8])
+        if size == 1:
+            size = struct.unpack('>Q', data[pos + 8:pos + 16])[0]
+        out.append(kind.decode('latin-1'))
+        pos += max(size, 8)
+    return out
+
+
+def check_media(c, readme):
+    """The photos and the videos of the README: published without any hidden data, small, playable by every browser."""
+    photos_dir, videos_dir = os.path.join(REPO, 'docs/images/photos'), os.path.join(REPO, 'docs/videos')
+    photos = sorted(os.listdir(photos_dir))
+    pages = [readme] + [open(f, encoding='utf-8').read() for f in sorted(glob.glob(os.path.join(REPO, 'docs/[0-9]*.md')))]
+    c.check(len(photos) >= 3 and all(n.endswith('.jpg') for n in photos), '%d photos of the guitar (JPEG)' % len(photos))
+    for n in photos:
+        data = open(os.path.join(photos_dir, n), 'rb').read()
+        c.check(data[:2] == b'\xff\xd8', 'photo %s is a JPEG file' % n)
+        # nothing but the JFIF header before the picture: no Exif (GPS position, date, phone model), no XMP, no profile, no comment
+        c.check(set(jpeg_segments(data)) - JPEG_PLAIN == set(),
+                'photo %s carries no metadata (no GPS position, no date, no camera model)' % n)
+        c.check(b'Exif' not in data[:4096] and b'xmp' not in data[:4096].lower(), 'photo %s has no Exif or XMP block' % n)
+        c.check(len(data) < 1000000, 'photo %s is under 1 MB (%d bytes)' % (n, len(data)))
+        c.check(any(('images/photos/' + n) in text for text in pages), 'a page of the repository shows the photo %s' % n)
+    files = sorted(os.listdir(videos_dir))
+    videos = [n for n in files if n.endswith('.mp4')]
+    c.check(len(videos) == 5, 'five videos of the guitar being played (%d)' % len(videos))
+    c.check(sorted(files) == sorted([v for v in videos] + [v[:-4] + '.jpg' for v in videos]), 'each video has a poster picture, and nothing else is in docs/videos')
+    for n in videos:
+        data = open(os.path.join(videos_dir, n), 'rb').read()
+        boxes = mp4_boxes(data)
+        c.check(boxes[:2] == ['ftyp', 'moov'] and 'mdat' in boxes, 'video %s starts playing before it is fully downloaded (moov before mdat)' % n)
+        c.check(b'avc1' in data and b'hvc1' not in data and b'hev1' not in data, 'video %s is H.264 (plays in every browser, HEVC does not)' % n)
+        c.check(b'\xa9xyz' not in data and b'com.android' not in data and b'location' not in data.lower()[:4096],
+                'video %s carries no GPS position and no phone data' % n)
+        i = data.find(b'mvhd')
+        c.check(i > 0 and struct.unpack('>II', data[i + 8:i + 16]) == (0, 0), 'video %s carries no creation date' % n)
+        c.check(len(data) < 10000000, 'video %s is under 10 MB (%d bytes), the GitHub limit for an attached video' % (n, len(data)))
+        poster = n[:-4] + '.jpg'
+        c.check(readme.count('href="docs/videos/%s"' % n) == 1 and readme.count('src="docs/videos/%s"' % poster) == 1,
+                'the README links the video %s once, with its poster' % n)
+        pdata = open(os.path.join(videos_dir, poster), 'rb').read()
+        c.check(set(jpeg_segments(pdata)) - JPEG_PLAIN == set() and len(pdata) < 200000,
+                'poster %s has no metadata and is small' % poster)
+    c.check(readme.count('<!-- videos:start -->') == 1 == readme.count('<!-- videos:end -->'),
+            'the video block of the README is marked (the PDF edition replaces it by a sentence)')
+    c.check(readme.index('<!-- videos:start -->') < readme.index('<details'), 'the videos are in the introduction, above the drawers')
+    c.check(readme.index('docs/images/photos/rg2w-front.jpg') < readme.index('<!-- videos:start -->'), 'the photos come first, then the videos')
 
 
 # ----------------------------------------------------------------------------------------------- personal data
