@@ -11,39 +11,6 @@
 
 *From the front, an ordinary electric guitar. The electronics are in the back of the body, with two small speakers; on the lower edge, the USB-C socket that charges it, the jack socket and the RG2W plate.*
 
-<!-- videos:start -->
-
-
-
-https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb
-
-
-
-https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e
-
-
-
-https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792
-
-
-
-https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2
-
-
-
-https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5
-
-
-
-**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip with its sound** (it opens in your browser's video player).
-
-| Clean | Chorus | Chorus | Disto | Disto |
-|:-:|:-:|:-:|:-:|:-:|
-| <a href="docs/videos/clean-her.mp4?raw=true"><img src="docs/videos/clean-her.webp" width="150" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4?raw=true"><img src="docs/videos/chorus-toxicity.webp" width="150" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4?raw=true"><img src="docs/videos/chorus-when-the-smoke-is-going-down.webp" width="150" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4?raw=true"><img src="docs/videos/disto-nothing-else-matters.webp" width="150" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4?raw=true"><img src="docs/videos/disto-altitudes.webp" width="150" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
-| Her<br>*The American Dawn* | Toxicity<br>*SOAD* | When the Smoke Is Going Down<br>*Scorpions* | Nothing Else Matters<br>*Metallica* | Altitudes<br>*Jason Becker* |
-
-<!-- videos:end -->
-
 A Raspberry Pi Zero 2 W inside the body of an electric guitar runs PipeWire and [mod-host](https://github.com/mod-audio/mod-host)
 with LV2 plugins (Guitarix, Calf, ToobAmp, Zam…): a chain of effects and amplifier simulations that you edit live. The
 guitar plays through two small amplifiers (WM8960 codec) and is played and controlled with a button, a rotary encoder and
@@ -54,6 +21,23 @@ it can always be reached.
 It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
 can understand it, reuse parts of it or build your own.
 It is **one prototype**: open *Project status* below before you start. Everything the guitar and its page can do is listed in *What it does*.
+
+<!-- videos:start -->
+
+<table>
+<tr>
+<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb" width="250" controls playsinline></video><br><b>Clean</b><br>Her<br><i>The American Dawn</i></td>
+<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e" width="250" controls playsinline></video><br><b>Chorus</b><br>Toxicity<br><i>System of a Down</i></td>
+<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792" width="250" controls playsinline></video><br><b>Chorus</b><br>When the Smoke Is Going Down<br><i>Scorpions</i></td>
+</tr>
+<tr>
+<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2" width="250" controls playsinline></video><br><b>Disto</b><br>Nothing Else Matters<br><i>Metallica</i></td>
+<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5" width="250" controls playsinline></video><br><b>Disto</b><br>Altitudes<br><i>Jason Becker</i></td>
+<td valign="middle"><b>Hear it.</b><br>Five short clips of the guitar being played, each with one of its presets (<i>Clean</i>, <i>Chorus</i>, <i>Disto</i>). Press play; if you hear nothing, switch the sound on with the speaker icon of the player.</td>
+</tr>
+</table>
+
+<!-- videos:end -->
 
 ```
 Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers

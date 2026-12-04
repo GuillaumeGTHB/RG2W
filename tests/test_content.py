@@ -275,8 +275,7 @@ def check_media(c, readme):
     files = sorted(os.listdir(videos_dir))
     videos = [n for n in files if n.endswith('.mp4')]
     c.check(len(videos) == 5, 'five videos of the guitar being played (%d)' % len(videos))
-    c.check(sorted(files) == sorted([v for v in videos] + [v[:-4] + '.webp' for v in videos]),
-            'each video has an animated preview, and nothing else is in docs/videos')
+    c.check(files == videos, 'docs/videos holds the five videos and nothing else (the README plays the copies hosted by GitHub)')
     for n in videos:
         data = open(os.path.join(videos_dir, n), 'rb').read()
         boxes = mp4_boxes(data)
@@ -287,14 +286,25 @@ def check_media(c, readme):
         i = data.find(b'mvhd')
         c.check(i > 0 and struct.unpack('>II', data[i + 8:i + 16]) == (0, 0), 'video %s carries no creation date' % n)
         c.check(len(data) < 10000000, 'video %s is under 10 MB (%d bytes), the GitHub limit for an attached video' % (n, len(data)))
-        preview = n[:-4] + '.webp'
-        c.check(readme.count('href="docs/videos/%s?raw=true"' % n) == 1 and readme.count('src="docs/videos/%s"' % preview) == 1,
-                'the README links the video %s once, with its animated preview' % n)
-        pdata = open(os.path.join(videos_dir, preview), 'rb').read()
-        c.check(pdata[:4] == b'RIFF' and pdata[8:12] == b'WEBP' and b'ANIM' in pdata[:64] and b'ANMF' in pdata[:200],
-                'preview %s is an animated WebP' % preview)
-        c.check(b'EXIF' not in pdata and b'XMP ' not in pdata and b'ICCP' not in pdata and len(pdata) < 1000000,
-                'preview %s has no metadata and is under 1 MB' % preview)
+    block = readme[readme.index('<!-- videos:start -->'):readme.index('<!-- videos:end -->')]
+    players = re.findall(r'<video\b[^>]*>', block)
+    urls = [re.search(r'src="([^"]*)"', t).group(1) for t in players]
+    # GitHub keeps a <video> only when it points to its own servers: a file of the repository, or any other address, would be removed
+    c.check(len(players) == 5 and all(re.fullmatch(r'https://github\.com/user-attachments/assets/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}', u) for u in urls),
+            'the README has five players, each one pointing to a video hosted by GitHub (user-attachments)')
+    c.check(len(set(urls)) == 5, 'the five players show five different videos')
+    c.check(all(' controls' in t and re.search(r'width="\d+"', t) for t in players), 'each player has its controls and a width')
+    c.check('docs/videos/' not in block and '.webp' not in block, 'the player block does not depend on a file of the repository')
+    # the videos were uploaded in this order; the caption under each player says which one it is
+    captions = [('clean-her', 'Clean', 'Her'), ('chorus-toxicity', 'Chorus', 'Toxicity'),
+                ('chorus-when-the-smoke-is-going-down', 'Chorus', 'When the Smoke Is Going Down'),
+                ('disto-nothing-else-matters', 'Disto', 'Nothing Else Matters'), ('disto-altitudes', 'Disto', 'Altitudes')]
+    c.check(sorted(n + '.mp4' for n, _, _ in captions) == videos, 'the five captions are those of the five video files')
+    cells = re.findall(r'<td align="center" valign="top">(.*?)</td>', block, re.S)
+    c.check(len(cells) == 5, 'five captioned cells')
+    for (n, preset, song), cell in zip(captions, cells):
+        c.check('<b>%s</b>' % preset in cell and song in cell and n.startswith(preset.lower()),
+                'the caption of the player of %s names the preset and the song' % n)
     c.check(readme.count('<!-- videos:start -->') == 1 == readme.count('<!-- videos:end -->'),
             'the video block of the README is marked (the PDF edition replaces it by a sentence)')
     c.check(readme.index('<!-- videos:start -->') < readme.index('<details'), 'the videos are in the introduction, above the drawers')
