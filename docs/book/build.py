@@ -438,6 +438,7 @@ class Book:
                       lambda m: '<code>%s</code>' % m.group(1).replace('/', '/<wbr>'), text)
         text = re.sub(r'<blockquote>\s*<p><strong>(Warning|Never)', r'<blockquote class="warn"><p><strong>\1', text)
         text = re.sub(r'<blockquote>(?!\s*<p><strong>(?:Warning|Never))', '<blockquote class="note">', text)
+        text = re.sub(r'<table>(\s*<thead>\s*<tr>(?:\s*<th[^>]*></th>)+\s*</tr>\s*</thead>)', r'<table class="facts">\1', text)   # no header: a list of facts
         return text
 
     def render(self):
