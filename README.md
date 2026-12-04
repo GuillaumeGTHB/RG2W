@@ -26,14 +26,14 @@ It is **one prototype**: open *Project status* below before you start. Everythin
 
 <table>
 <tr>
-<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb" width="250" controls playsinline></video><br><b>Clean</b><br>Her<br><i>The American Dawn</i></td>
-<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e" width="250" controls playsinline></video><br><b>Chorus</b><br>Toxicity<br><i>System of a Down</i></td>
-<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792" width="250" controls playsinline></video><br><b>Chorus</b><br>When the Smoke Is Going Down<br><i>Scorpions</i></td>
+<td align="center" valign="top" width="33%"><video src="https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb" width="250" controls playsinline></video><br><b>Clean</b><br>Her<br><i>The American Dawn</i></td>
+<td align="center" valign="top" width="33%"><video src="https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e" width="250" controls playsinline></video><br><b>Chorus</b><br>Toxicity<br><i>System of a Down</i></td>
+<td align="center" valign="top" width="33%"><video src="https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792" width="250" controls playsinline></video><br><b>Chorus</b><br>When the Smoke Is Going Down<br><i>Scorpions</i></td>
 </tr>
 <tr>
-<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2" width="250" controls playsinline></video><br><b>Disto</b><br>Nothing Else Matters<br><i>Metallica</i></td>
-<td align="center" valign="top"><video src="https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5" width="250" controls playsinline></video><br><b>Disto</b><br>Altitudes<br><i>Jason Becker</i></td>
-<td valign="middle"><b>Hear it.</b><br>Five short clips of the guitar being played, each with one of its presets (<i>Clean</i>, <i>Chorus</i>, <i>Disto</i>). Press play; if you hear nothing, switch the sound on with the speaker icon of the player.</td>
+<td align="center" valign="top" width="33%"><video src="https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2" width="250" controls playsinline></video><br><b>Disto</b><br>Nothing Else Matters<br><i>Metallica</i></td>
+<td align="center" valign="top" width="33%"><video src="https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5" width="250" controls playsinline></video><br><b>Disto</b><br>Altitudes<br><i>Jason Becker</i></td>
+<td valign="middle" width="33%"><b>Hear it.</b><br>Five short clips of the guitar being played, each with one of its presets (<i>Clean</i>, <i>Chorus</i>, <i>Disto</i>). Press play; if you hear nothing, switch the sound on with the speaker icon of the player.</td>
 </tr>
 </table>
 

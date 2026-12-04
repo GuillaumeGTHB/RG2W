@@ -300,7 +300,7 @@ def check_media(c, readme):
                 ('chorus-when-the-smoke-is-going-down', 'Chorus', 'When the Smoke Is Going Down'),
                 ('disto-nothing-else-matters', 'Disto', 'Nothing Else Matters'), ('disto-altitudes', 'Disto', 'Altitudes')]
     c.check(sorted(n + '.mp4' for n, _, _ in captions) == videos, 'the five captions are those of the five video files')
-    cells = re.findall(r'<td align="center" valign="top">(.*?)</td>', block, re.S)
+    cells = re.findall(r'<td align="center" valign="top" width="33%">(.*?)</td>', block, re.S)
     c.check(len(cells) == 5, 'five captioned cells')
     for (n, preset, song), cell in zip(captions, cells):
         c.check('<b>%s</b>' % preset in cell and song in cell and n.startswith(preset.lower()),
