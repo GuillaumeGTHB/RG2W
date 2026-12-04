@@ -42,7 +42,7 @@ What the diagram shows, in short:
 | Guitar input | **IK Multimedia iRig UA** USB interface | the name of the sound card (`alsa_input.usb-IK_Multimedia_iRig_UA-00…`) is written in the code; for another USB interface see [customising](08-customising.md#use-another-usb-audio-interface) |
 | Audio output | I²S HAT with a **WM8960** codec (Raspberry Pi Zero + WM8960 HAT) | used with the `wm8960-soundcard` overlay; its headphone output feeds the amplifiers |
 | Amplification | 2 × **XYSP‑5W** amplifier modules | powered from 5 V; their mute is driven by the Pi (anti-"pop" and headphone mode) |
-| Speakers | 2 × speakers matching the amplifiers | |
+| Speakers | 2 × speakers matching the amplifiers (I use 5W 40mm 4Ω)| |
 | Battery measurement | **INA219** module (I²C, address `0x40`) | 0.1 Ω shunt resistor |
 | Battery | 2 × **18650** in series (2S1P), 3,500 mAh each (EFEST cells on the author's guitar) | voltage range used: 6.0 V (empty) to 8.2 V (full); ≈ 21.5 Wh usable |
 | Protection | **2S 8.4 V BMS** (low cut-off around 6.0 V) | **essential**: the software measures, it does not protect |
