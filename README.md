@@ -226,12 +226,21 @@ tests touches the network or the system of the machine running them.
 <details>
 <summary><h2>Author, licence and credits</h2></summary>
 
-Created by **Guillaume HAOUY**. Code under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
+Created by **Guillaume HAOUY**, who designed the guitar, built it and tried every part of it on the real instrument, over about
+six months, from May to December 2026. Code under the **MIT** licence (see [`LICENSE`](LICENSE)). Third-party software
 (PipeWire, mod-host, the Guitarix / Calf / ToobAmp / Zam LV2 plugins, Flask, etc.) keeps its own licence; it is installed
 from its official sources and is not redistributed here, with one exception:
 `src/home/rg2w/.config/wireplumber/scripts/monitors/bluez.lua` is a modified copy of a WirePlumber script (MIT,
 © Collabora, the original header is kept). The Bluetooth notification sounds in this repository are plain synthesized
 tones created for the project.
+
+**Built with Claude.** The author did not work alone: the project was built in conversation with **Claude**, the AI assistant
+of Anthropic, who did a large part of the work. The software of the guitar and of its web page, the tests, the installation
+tool, the documentation and this guide were written with Claude, from the author's ideas and requirements, then tried on the
+real guitar. By the author's count there were **several thousand messages** in all. He began with **Claude Sonnet 4.5** and
+finished with **Claude Sonnet 5.5** at its *Extra* effort level, a much more capable model: on a comparable task, he reckons
+that one day of work with it takes the project about as far as a week with Sonnet 4.5. Claude is credited here as a
+contributor to the project.
 
 The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
 presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short

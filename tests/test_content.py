@@ -224,6 +224,7 @@ def t_docs(c):
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/social-preview.png')) < 1000000, 'the social preview is under 1 MB (GitHub limit)')
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')
     check_media(c, readme)
+    check_credits(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
     c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
@@ -255,6 +256,20 @@ def mp4_boxes(data):
         out.append(kind.decode('latin-1'))
         pos += max(size, 8)
     return out
+
+
+def check_credits(c, readme):
+    """The credits name the author, the six months of the project and Claude, who worked on it (the PDF takes this section as appendix C)."""
+    credits = readme[readme.index('<summary><h2>Author, licence and credits</h2></summary>'):]
+    credits = credits[:credits.index('</details>')]
+    c.check('**Guillaume HAOUY**' in credits and 'from May to December 2026' in credits, 'the credits name the author and the six months of the project')
+    c.check('**Built with Claude.**' in credits and 'Anthropic' in credits, 'the credits credit Claude, the AI assistant of Anthropic')
+    c.check('several thousand messages' in credits and 'Claude Sonnet 4.5' in credits and 'Claude Sonnet 5.5' in credits,
+            'the credits say how many messages, and from which model to which')
+    c.check('a week' in credits and 'one day' in credits, 'the credits say what a day with the later model is worth')
+    c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence stays the author\'s')
+    build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
+    c.check('with <b>Claude</b> (Anthropic)' in build, 'the cover of the PDF credits Claude next to the author')
 
 
 def check_media(c, readme):

@@ -448,7 +448,7 @@ class Book:
                 'recorder and battery, all controlled from a web page on your phone.</p>'
                 '<p class="what"><b>The complete guide.</b> How to play it, how to build it, how to install it, how to '
                 'change it, how to look after it, and how it works inside. Nothing else is needed to make the same guitar.</p>'
-                '<div class="foot"><b>Version %s</b> &middot; %s &middot; by <b>%s</b><br>'
+                '<div class="foot"><b>Version %s</b> &middot; %s &middot; by <b>%s</b>, with <b>Claude</b> (Anthropic)<br>'
                 'Code under the MIT licence &middot; %s</div></section>'
                 % ((REPO / 'docs/images/photos/rg2w-front.jpg').as_uri(), (REPO / 'docs/images/logo.png').as_uri(),
                    esc(self.o.version), esc(d), esc(self.author),
