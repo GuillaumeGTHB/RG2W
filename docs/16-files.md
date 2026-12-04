@@ -135,7 +135,7 @@ repository.
 | [`15-glossary.md`](15-glossary.md) | Glossary |
 | [`16-files.md`](16-files.md) | This chapter |
 
-`docs/images/` holds the wiring diagram, the logo and the screenshots of the page, and `docs/images/photos/` the photos of the
+`docs/images/` holds the wiring diagram, the logo, the QR code of the back cover of the PDF and the screenshots of the page, and `docs/images/photos/` the photos of the
 guitar. `docs/videos/` holds the five short videos of the introduction (H.264, under 4 MB, with no location or date); the README
 plays the copies hosted by GitHub. The book is built from these files with the
 script in `docs/book/` (see [`book/README.md`](book/README.md)).

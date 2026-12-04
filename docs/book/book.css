@@ -78,7 +78,8 @@ section.chapter > h2:first-of-type { margin-top: 6pt; }
     var(--night);
   color: #fff; padding: 0 22mm;
 }
-.cover .photo { position: absolute; right: 22mm; top: 22mm; height: 124mm; width: auto; border-radius: 3mm; box-shadow: 0 5mm 16mm rgba(0, 0, 0, 0.6); }
+.cover .photo { position: absolute; right: 20mm; top: 20mm; height: 140mm; width: auto; border-radius: 3mm;
+  box-shadow: 0 0 0 0.45mm rgba(0, 180, 224, 0.55), 0 6mm 20mm rgba(0, 0, 0, 0.65); }
 .cover .logo { position: absolute; left: 22mm; top: 52mm; width: 66mm; height: 66mm; border-radius: 50%; box-shadow: 0 6mm 18mm rgba(0, 0, 0, 0.55); }
 .cover .bar { position: absolute; left: 22mm; top: 134mm; width: 30mm; height: 1.6mm; background: linear-gradient(90deg, var(--cyan), var(--orange)); border-radius: 1mm; }
 .cover h1 { position: absolute; left: 22mm; top: 141mm; margin: 0; font-size: 60pt; line-height: 1; letter-spacing: -0.02em; color: #fff; }
@@ -91,6 +92,41 @@ section.chapter > h2:first-of-type { margin-top: 6pt; }
   border-top: 0.5pt solid rgba(255, 255, 255, 0.22); font-size: 8.8pt; line-height: 1.6; color: #9aa6b8;
 }
 .cover .foot b { color: #e8edf5; font-weight: 600; }
+.cover .chips { position: absolute; left: 22mm; top: 227mm; width: 166mm; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 2.2mm; }
+.cover .chips li { margin: 0; padding: 1.3mm 3.4mm; font-size: 8.4pt; font-weight: 600; letter-spacing: 0.03em; color: #dfe7f1;
+  border: 0.3mm solid rgba(0, 180, 224, 0.6); border-radius: 4mm; background: rgba(0, 180, 224, 0.09); }
+.cover .chips li:nth-child(even) { border-color: rgba(255, 107, 53, 0.65); background: rgba(255, 107, 53, 0.09); }
+.cover .wave { position: absolute; left: 0; top: 244mm; width: 210mm; height: 22mm; }
+.cover .foot .who { font-size: 10pt; }
+
+/* back cover: same night, a pitch, three pictures, the QR code of the repository */
+.cover.back { break-before: page; break-after: auto; }
+.back .logo-s { position: absolute; left: 22mm; top: 22mm; width: 22mm; height: 22mm; border-radius: 50%; box-shadow: 0 2mm 6mm rgba(0, 0, 0, 0.5); }
+.back .brand { position: absolute; left: 49mm; top: 25.5mm; margin: 0; font-size: 15pt; font-weight: 650; color: #fff; line-height: 1.15; }
+.back .brand span { display: block; margin-top: 1mm; font-size: 8.2pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: #ff8a5c; }
+.back h2 { position: absolute; left: 22mm; top: 62mm; width: 170mm; margin: 0; padding: 0; border: 0; font-size: 25pt; line-height: 1.16; letter-spacing: -0.01em; color: #fff; break-after: auto; }
+.back h2 em { font-style: normal; color: #00c4f0; }
+.back .bar { top: 54mm; }
+.back .lead { position: absolute; left: 22mm; top: 92mm; width: 160mm; margin: 0; font-size: 11pt; line-height: 1.5; color: #c3ccd9; }
+.back .points { position: absolute; left: 22mm; top: 122mm; width: 166mm; margin: 0; padding: 0; list-style: none; }
+.back .points li { margin: 0 0 3.2mm; padding-left: 6mm; position: relative; font-size: 9.6pt; line-height: 1.42; color: #9aa6b8; }
+.back .points li::before { content: ''; position: absolute; left: 0; top: 1.5mm; width: 2.4mm; height: 2.4mm; border-radius: 0.6mm; background: #ff6b35; }
+.back .points li:nth-child(even)::before { background: #00b4e0; }
+.back .points b { color: #fff; font-weight: 650; }
+.back .pics { position: absolute; left: 22mm; top: 158mm; width: 166mm; height: 60mm; display: flex; justify-content: space-between; }
+.back .pics img { height: 60mm; width: auto; border-radius: 2.4mm; box-shadow: 0 0 0 0.35mm rgba(255, 255, 255, 0.16), 0 3mm 9mm rgba(0, 0, 0, 0.55); }
+.back .cap { position: absolute; left: 22mm; top: 220mm; width: 166mm; margin: 0; font-size: 8pt; font-style: italic; color: #7f8aa0; }
+.back .qrbox { position: absolute; left: 22mm; top: 229mm; width: 166mm; height: 34mm; display: flex; align-items: center; gap: 6mm; }
+.back .qr { flex: none; width: 34mm; height: 34mm; padding: 3.4mm; background: #fff; border-radius: 2.4mm; }
+.back .qr img { display: block; width: 100%; height: 100%; }
+.back .qrtext { font-size: 9.2pt; line-height: 1.5; color: #9aa6b8; }
+.back .qrtext b { color: #fff; font-size: 11pt; font-weight: 650; }
+.back .qrtext span { color: #00c4f0; font-weight: 600; }
+.back .foot { bottom: 14mm; }
+
+/* the blank pages of the printed book: the inside of the covers, with nothing on them */
+.blank { page: blank; break-before: page; break-after: page; height: 1mm; margin: 0; padding: 0; }
+@page blank { margin: 0; }
 
 /* ------------------------------------------------------------------ contents */
 .toc { break-before: page; }

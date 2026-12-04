@@ -234,16 +234,33 @@ from its official sources and is not redistributed here, with one exception:
 © Collabora, the original header is kept). The Bluetooth notification sounds in this repository are plain synthesized
 tones created for the project.
 
-**Built with Claude.** The author did not work alone: the project was built in conversation with **Claude**, the AI assistant
-of Anthropic, who did a large part of the work. The software of the guitar and of its web page, the tests, the installation
-tool, the documentation and this guide were written with Claude, from the author's ideas and requirements, then tried on the
-real guitar. By the author's count there were **several thousand messages** in all. He began with **Claude Sonnet 4.5** and
+The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
+presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short
+passages of well-known songs, one with each of the presets *Clean*, *Chorus* and *Disto*.
+
+### Built with Claude
+
+The author did not work alone: the project was built in conversation with **Claude**, the AI assistant of Anthropic, who did a
+large part of the work. The software of the guitar and of its web page, the tests, the installation tool, the documentation and
+this guide were written with Claude, from the author's ideas and requirements, then tried on the real guitar. On 4 December 2026
+the conversation held **17,590 messages** (8,784 from the author and 8,806 from Claude). He began with **Claude Sonnet 4.5** and
 finished with **Claude Sonnet 5.5** at its *Extra* effort level, a much more capable model: on a comparable task, he reckons
 that one day of work with it takes the project about as far as a week with Sonnet 4.5. Claude is credited here as a
 contributor to the project.
 
-The names of the sample presets (`examples/presets/`) cite guitarists and songs as a mere indication of style: the
-presets reproduce no recording, and no sheet music is included. The videos of the introduction show the author playing short
-passages of well-known songs, one with each of the presets *Clean*, *Chorus* and *Disto*.
+### Claude in numbers
+
+| | |
+|---|---|
+| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |
+| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |
+| **Time in conversation** | about 140 hours of active work (a pause of up to 30 minutes counts as work), in 176 sessions |
+| **Text exchanged** | the author's messages: 3.7 million characters. Claude's replies: 8.0 million, plus 1.3 million of reasoning and 3.4 million of commands. About 4.3 to 4.9 million tokens of text (estimate) |
+| **Tools used by Claude** | 3,111 calls: about 2,100 shell commands, 226 file reads, 108 web searches |
+| **Files sent by the author** | 390 (screenshots, photos, backups, plugin models, PDFs) and 99 long texts pasted in the conversation |
+| **The last two days** | 3 and 4 December, the repository and this guide: about 9.5 hours of active work, about 430 million tokens processed (mostly the conversation read again at each step), about 14,400 lines added and 2,000 removed by Claude's editing tools |
+
+*Counted on 4 December 2026 from the data export of the author's Claude account, which holds the whole project. Tokens are estimated
+from the text (3.5 to 4 characters per token); the export gives neither the tokens billed nor the model of each message.*
 
 </details>

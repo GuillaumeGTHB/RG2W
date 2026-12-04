@@ -276,6 +276,28 @@ def split_sections(text):
     return '\n'.join(pre), [(t, '\n'.join(b)) for t, b in secs]
 
 
+BLANK = '<section class="blank"></section>'
+
+
+def wave_svg():
+    """A decorative audio waveform for the front cover: three lines, full width, fading out at both ends."""
+    import math
+    width, height, n = 210.0, 22.0, 520
+    lines = []
+    for color, phase, amp, op in (('#00b4e0', 0.0, 1.0, 0.95), ('#ff6b35', 1.7, 0.75, 0.85), ('#ffffff', 3.1, 0.5, 0.35)):
+        pts = []
+        for i in range(n + 1):
+            x = i / n
+            env = math.sin(math.pi * x) ** 1.4
+            y = env * amp * (0.62 * math.sin(2 * math.pi * 7 * x + phase) + 0.28 * math.sin(2 * math.pi * 19 * x + 2 * phase)
+                             + 0.10 * math.sin(2 * math.pi * 47 * x + phase))
+            pts.append('%.2f,%.2f' % (x * width, height / 2 + y * height / 2 * 0.92))
+        lines.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="0.32" stroke-linejoin="round" opacity="%s"/>'
+                     % (' '.join(pts), color, op))
+    return ('<svg class="wave" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true">%s</svg>'
+            % (width, height, ''.join(lines)))
+
+
 VIDEOS = re.compile(r'<!-- videos:start -->.*?<!-- videos:end -->', re.S)
 
 
@@ -442,17 +464,47 @@ class Book:
 
     def cover(self):
         d = self.o.date
+        chips = ''.join('<li>%s</li>' % c for c in ('Live effects &amp; amps', 'Presets', 'Tuner', 'Recorder', 'Battery gauge',
+                                                     'Bluetooth', 'Its own WiFi', 'Web page on your phone'))
         return ('<section class="cover"><img class="photo" src="%s" alt=""><img class="logo" src="%s" alt="">'
                 '<div class="bar"></div><h1>RG2W</h1><p class="sub">The Open-Source Guitar</p>'
                 '<p class="desc">A smart electric guitar built on a Raspberry Pi Zero 2 W: live effects, presets, tuner, '
                 'recorder and battery, all controlled from a web page on your phone.</p>'
                 '<p class="what"><b>The complete guide.</b> How to play it, how to build it, how to install it, how to '
                 'change it, how to look after it, and how it works inside. Nothing else is needed to make the same guitar.</p>'
-                '<div class="foot"><b>Version %s</b> &middot; %s &middot; by <b>%s</b>, with <b>Claude</b> (Anthropic)<br>'
+                '<ul class="chips">%s</ul>%s'
+                '<div class="foot"><span class="who"><b>%s</b>, with <b>Claude</b> (Anthropic)</span> &middot; Version %s &middot; %s<br>'
                 'Code under the MIT licence &middot; %s</div></section>'
-                % ((REPO / 'docs/images/photos/rg2w-front.jpg').as_uri(), (REPO / 'docs/images/logo.png').as_uri(),
-                   esc(self.o.version), esc(d), esc(self.author),
-                   esc(self.repo_url.replace('https://', ''))))
+                % ((REPO / 'docs/images/photos/rg2w-front.jpg').as_uri(), (REPO / 'docs/images/logo.png').as_uri(), chips,
+                   wave_svg(), esc(self.author), esc(self.o.version), esc(d), esc(self.repo_url.replace('https://', ''))))
+
+    def back_cover(self):
+        """The fourth cover: what the guitar is, three pictures, and the QR code of the repository."""
+        photos = ''.join('<img src="%s" alt="">' % (REPO / 'docs/images/photos' / (n + '.jpg')).as_uri()
+                         for n in ('rg2w-inside', 'rg2w-side', 'rg2w-build'))
+        return ('<section class="cover back"><img class="logo-s" src="%s" alt="">'
+                '<p class="brand">RG2W<span>The Open-Source Guitar</span></p><div class="bar"></div>'
+                '<h2>Switch it on. Play.<br><em>Shape the sound from your phone.</em></h2>'
+                '<p class="lead">RG2W looks like an ordinary electric guitar. In its body, a Raspberry Pi Zero 2 W runs a chain of '
+                'effects and amplifier simulations that you edit live, from a web page served by the guitar itself: no computer, '
+                'no pedalboard. This guide shows how to play it, build it, install it, change it, look after it, and how it '
+                'works inside.</p>'
+                '<ul class="points">'
+                '<li><b>Live effects and amplifiers</b>: LV2 plugins (Guitarix, Calf, ToobAmp, Zam), edited while you play.</li>'
+                '<li><b>Presets, tuner and recorder</b>, from the web page or from the guitar itself: a button, an encoder and '
+                'push-pull pots.</li>'
+                '<li><b>Battery gauge, Bluetooth and WiFi</b>: your phone can play along, and the guitar makes its own network '
+                'when none is around.</li></ul>'
+                '<div class="pics">%s</div>'
+                '<p class="cap">The electronics in the back of the body, the lower edge with its USB-C socket, and the prototype '
+                'during the build.</p>'
+                '<div class="qrbox"><div class="qr"><img src="%s" alt="QR code of the project page"></div>'
+                '<div class="qrtext"><b>Free and open source</b><br>The code, the wiring diagram, the tests and this guide are '
+                'on GitHub, under the MIT licence.<br><span>%s</span></div></div>'
+                '<div class="foot"><span class="who"><b>%s</b>, with <b>Claude</b> (Anthropic)</span> &middot; Version %s &middot; %s<br>'
+                'Designed, built and tested on the real guitar, from May to December 2026</div></section>'
+                % ((REPO / 'docs/images/logo.png').as_uri(), photos, (REPO / 'docs/images/qr-repo.svg').as_uri(),
+                   esc(self.repo_url.replace('https://', '')), esc(self.author), esc(self.o.version), esc(self.o.date)))
 
     def toc(self):
         def row(cls, target, number, label):
@@ -499,10 +551,13 @@ class Book:
                    % brand)
         return '\n'.join(out)
 
-    def document(self, pages):
-        body = [self.cover(), self.toc(), self.chapter_html(self.front)]
+    def document(self, pages, spare=0):
+        """Printed layout: page 1 the cover, page 2 blank, page 3 the first page of the book; the page before the last
+        blank, the last the back cover. `spare` (0 or 1) is one more blank page, so that the number of pages is even."""
+        body = [self.cover(), BLANK, self.toc(), self.chapter_html(self.front)]
         for part in self.parts:
             body += [self.chapter_html(c, k == 0) for k, c in enumerate(part.chapters)]
+        body += [BLANK] * (spare + 1) + [self.back_cover()]
         css = (HERE / 'book.css').read_text(encoding='utf-8')
         doc = ('<!doctype html><html lang="en"><meta charset="utf-8"><title>RG2W - The Open-Source Guitar: the complete guide'
                '</title><style>%s\n%s</style><body>%s%s</body></html>' % (css, self.page_css(), ''.join(body), self.hidden_targets()))
@@ -578,6 +633,7 @@ def assemble(book, base_pdf, pages, out):
             stack = {1: w.add_outline_item(('%s. %s' % (ch.label, ch.title)) if ch.no else ch.title, idx(ch.id), parent=item,
                                            is_open=False)}
             _headings(w, ch, stack, idx)
+    w.add_outline_item('Back cover', len(w.pages) - 1)
     # relative links to the files of the zip (they must work wherever the zip is extracted)
     count = 0
     for page in w.pages:
@@ -655,17 +711,19 @@ def main():
     from playwright.sync_api import sync_playwright
     work = Path(o.workdir).resolve() if o.workdir else Path(tempfile.mkdtemp(prefix='rg2w-book-'))
     work.mkdir(parents=True, exist_ok=True)
-    pages, pdf, total = {}, None, 0
+    pages, pdf, total, spare = {}, None, 0, 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for n in range(1, o.passes + 1):
-            pdf = print_html(browser, book.document(pages), work, 'book', prefer_css_page_size=True)
+            pdf = print_html(browser, book.document(pages, spare), work, 'book', prefer_css_page_size=True)
             found, total = destinations(pdf)
             new = {k: found[k] for k in found if k in book.title or k in ('toc',) or k.startswith('part-')}
-            print('pass %d: %d pages, %d targets%s' % (n, total, len(new), '' if new != pages else ' (stable)'))
-            if new == pages:
+            want = spare ^ (total & 1)              # an odd number of pages: one more blank page before the back cover
+            stable = new == pages and want == spare
+            print('pass %d: %d pages, %d targets%s' % (n, total, len(new), ' (stable)' if stable else ''))
+            if stable:
                 break
-            pages = new
+            pages, spare = new, want
         else:
             sys.exit('the page numbers did not settle after %d passes' % o.passes)
         wanted = {c.id for c in book.chapters} | {p.id for p in book.parts} | {h[1] for c in book.chapters for h in c.heads} | {'toc'}

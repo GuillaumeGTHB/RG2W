@@ -225,6 +225,7 @@ def t_docs(c):
     c.check(os.path.getsize(os.path.join(REPO, 'docs/images/schema-cablage.jpg')) > 100000, 'the diagram is in the repository')
     check_media(c, readme)
     check_credits(c, readme)
+    check_print_layout(c, readme)
     licence = open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read()
     c.contains(licence, 'MIT License', 'MIT licence')
     c.contains(licence, 'Copyright (c) 2026 ' + AUTHOR, 'the licence names the author as the copyright holder')
@@ -259,17 +260,52 @@ def mp4_boxes(data):
 
 
 def check_credits(c, readme):
-    """The credits name the author, the six months of the project and Claude, who worked on it (the PDF takes this section as appendix C)."""
+    """The credits name the author, the six months of the project and Claude, who worked on it, with the numbers of the
+    conversation (the PDF takes this section as appendix C)."""
     credits = readme[readme.index('<summary><h2>Author, licence and credits</h2></summary>'):]
     credits = credits[:credits.index('</details>')]
     c.check('**Guillaume HAOUY**' in credits and 'from May to December 2026' in credits, 'the credits name the author and the six months of the project')
-    c.check('**Built with Claude.**' in credits and 'Anthropic' in credits, 'the credits credit Claude, the AI assistant of Anthropic')
-    c.check('several thousand messages' in credits and 'Claude Sonnet 4.5' in credits and 'Claude Sonnet 5.5' in credits,
-            'the credits say how many messages, and from which model to which')
+    c.check('### Built with Claude' in credits and 'Anthropic' in credits, 'the credits credit Claude, the AI assistant of Anthropic')
+    c.check('**17,590 messages** (8,784 from the author and 8,806 from Claude)' in credits, 'the credits give the messages: the total, then each side')
+    c.check(8784 + 8806 == 17590, 'the two sides add up to the total')
+    c.check('Claude Sonnet 4.5' in credits and 'Claude Sonnet 5.5' in credits, 'the credits say from which model to which')
     c.check('a week' in credits and 'one day' in credits, 'the credits say what a day with the later model is worth')
+    c.check('### Claude in numbers' in credits, 'the credits have their numbers')
+    table = credits[credits.index('### Claude in numbers'):]
+    for need in ('| **Period** | 31 May to 4 December 2026: 187 days, 82 of them with work |',
+                 '| **Messages** | 17,590 (8,784 from the author, 8,806 from Claude) |', '176 sessions', '3,111 calls',
+                 '| **Files sent by the author** | 390 ', '| **The last two days**'):
+        c.check(need in table, 'the numbers say: %s' % need.strip('| ')[:50])
+    c.check(not re.search(r'(?i)busiest|record day|per month|each month', table), 'no breakdown by month and no record day')
     c.check(open(os.path.join(REPO, 'LICENSE'), encoding='utf-8').read().count('Guillaume HAOUY') == 1, 'the copyright line of the licence stays the author\'s')
     build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
-    c.check('with <b>Claude</b> (Anthropic)' in build, 'the cover of the PDF credits Claude next to the author')
+    c.check('with <b>Claude</b> (Anthropic)' in build, 'the covers of the PDF credit Claude next to the author')
+
+
+def check_print_layout(c, readme):
+    """The printed book: page 1 the cover, page 2 blank, the first page of the book on page 3, the page before the last blank,
+    the last page the back cover, an even number of pages; the QR code of the back cover reads as the address of the repository."""
+    build = open(os.path.join(REPO, 'docs/book/build.py'), encoding='utf-8').read()
+    c.check('body = [self.cover(), BLANK, self.toc(), self.chapter_html(self.front)]' in build, 'the book starts with the cover and a blank page')
+    c.check('body += [BLANK] * (spare + 1) + [self.back_cover()]' in build, 'the book ends with a blank page and the back cover')
+    c.check('want = spare ^ (total & 1)' in build, 'the builder adds a blank page when the number of pages is odd')
+    qr_path = os.path.join(REPO, 'docs/images/qr-repo.svg')
+    c.check(os.path.isfile(qr_path), 'the QR code of the back cover is in the repository')
+    sys.path.insert(0, os.path.join(REPO, 'docs/book'))
+    try:
+        import make_qr
+        rows = make_qr.parse(open(qr_path, encoding='utf-8').read())
+        c.check(len(rows) >= 21 and all(len(r) == len(rows) for r in rows), 'the QR code is a square of modules (%d)' % len(rows))
+        url = make_qr.default_url()
+        c.check(url.startswith('https://github.com/') and url in readme, 'the address of the repository is the one of the README')
+        try:
+            import cv2      # noqa: F401  (optional: only to read the code back)
+        except ImportError:
+            print('  (OpenCV is not installed: the QR code is not read back)')
+        else:
+            c.check(make_qr.decode(rows) == url, 'the QR code reads back as %s' % url)
+    finally:
+        sys.path.remove(os.path.join(REPO, 'docs/book'))
 
 
 def check_media(c, readme):

@@ -29,7 +29,7 @@ The build takes about 15 seconds. Options:
 
 | Part of the book | Source |
 |---|---|
-| cover (with the photo of the guitar), contents (one page: the parts and the chapters), chapter openers | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function); the part is written above the title of its chapters, there is no page of its own |
+| front cover (the photo of the guitar), contents (one page: the parts and the chapters), chapter openers, back cover | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function); the part is written above the title of its chapters, there is no page of its own |
 | *How to use this guide* | [`docs/README.md`](../README.md) |
 | the *Introduction*, *RG2W at a glance* | the top of [`README.md`](../../README.md) (without *Start here*, the wiring diagram, the repository layout and the tests, which the book covers elsewhere) |
 | chapters 1 to 16 | the files of `docs/`: chapter *N* is the file `docs/NN-….md` (the builder stops if they disagree) |
@@ -38,6 +38,21 @@ The build takes about 15 seconds. Options:
 
 The order of the chapters, their titles and their parts are the `plan()` function of `build.py`. A new file of `docs/` appears in
 the book only when it is added there.
+
+## The printed book
+
+The PDF is made to be printed and bound, so its pages follow the rules of a printer:
+
+- page 1 is the **front cover**, page 2 is **totally blank** (the inside of the cover), and the contents start on page 3;
+- the last page is the **back cover**, and the page before it is **totally blank**;
+- the number of pages is even (the builder adds a blank page before the back cover when it is odd);
+- the margins are 20 mm on the sides and at the bottom, 22 mm at the top; the covers go to the edge of the sheet (no bleed: ask the
+  printer whether it needs 3 mm more);
+- the number printed at the foot of a page is the number of the page in the file (the covers and the blank pages count).
+
+The QR code of the back cover is the address of the repository. It is the file `docs/images/qr-repo.svg`, and the build only needs
+that file. To write it again (for another address, say), run `python3 docs/book/make_qr.py [ADDRESS]` (it needs OpenCV:
+`pip install opencv-python-headless numpy`, and it checks that the code reads back before writing it).
 
 ## How it works
 
