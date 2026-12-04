@@ -13,6 +13,28 @@
 
 <!-- videos:start -->
 
+
+
+https://github.com/user-attachments/assets/432e971f-b276-42d7-a189-15433611baeb
+
+
+
+https://github.com/user-attachments/assets/c0cf70bb-756c-45c9-873b-7d38b957bd2e
+
+
+
+https://github.com/user-attachments/assets/83556681-98ae-400c-8df8-abea9b31a792
+
+
+
+https://github.com/user-attachments/assets/bb3f1c7c-6759-43a1-9247-0611d40552e2
+
+
+
+https://github.com/user-attachments/assets/4f98ffc9-b7de-41c3-b8c6-d40e8d78dec5
+
+
+
 **Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip with its sound** (it opens in your browser's video player).
 
 | Clean | Chorus | Chorus | Disto | Disto |
