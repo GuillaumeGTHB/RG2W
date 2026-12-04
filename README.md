@@ -4,20 +4,20 @@
 > the sound from your phone: no computer, no pedalboard.
 
 <p align="center">
-<a href="docs/images/photos/rg2w-front.jpg"><img src="docs/images/photos/rg2w-front.jpg" height="360" alt="The RG2W guitar on its stand, seen from the front: a black electric guitar with a small blue light ring on the body"></a>
-<a href="docs/images/photos/rg2w-inside.jpg"><img src="docs/images/photos/rg2w-inside.jpg" height="360" alt="The back of the guitar with its covers off: two small speakers, and boards and wiring in the cavities of the body"></a>
-<a href="docs/images/photos/rg2w-side.jpg"><img src="docs/images/photos/rg2w-side.jpg" height="360" alt="The lower edge of the guitar: a USB-C charging socket with a cable plugged in, the jack socket and the RG2W plate"></a>
+<a href="docs/images/photos/rg2w-front.jpg"><img src="docs/images/photos/rg2w-front.jpg" width="22%" alt="The RG2W guitar on its stand, seen from the front: a black electric guitar with a small blue light ring on the body"></a>
+<a href="docs/images/photos/rg2w-inside.jpg"><img src="docs/images/photos/rg2w-inside.jpg" width="40%" alt="The back of the guitar with its covers off: two small speakers, and boards and wiring in the cavities of the body"></a>
+<a href="docs/images/photos/rg2w-side.jpg"><img src="docs/images/photos/rg2w-side.jpg" width="34%" alt="The lower edge of the guitar: a USB-C charging socket with a cable plugged in, the jack socket and the RG2W plate"></a>
 </p>
 
 *From the front, an ordinary electric guitar. The electronics are in the back of the body, with two small speakers; on the lower edge, the USB-C socket that charges it, the jack socket and the RG2W plate.*
 
 <!-- videos:start -->
 
-**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip** (it opens in your browser's video player).
+**Hear it.** Five short clips of the guitar being played, each with one of its presets. **Click a picture to play the clip with its sound** (it opens in your browser's video player).
 
 | Clean | Chorus | Chorus | Disto | Disto |
 |:-:|:-:|:-:|:-:|:-:|
-| <a href="docs/videos/clean-her.mp4?raw=true"><img src="docs/videos/clean-her.jpg" width="140" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4?raw=true"><img src="docs/videos/chorus-toxicity.jpg" width="140" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4?raw=true"><img src="docs/videos/chorus-when-the-smoke-is-going-down.jpg" width="140" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4?raw=true"><img src="docs/videos/disto-nothing-else-matters.jpg" width="140" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4?raw=true"><img src="docs/videos/disto-altitudes.jpg" width="140" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
+| <a href="docs/videos/clean-her.mp4?raw=true"><img src="docs/videos/clean-her.webp" width="150" alt="Play the video: the Clean preset, Her by The American Dawn"></a> | <a href="docs/videos/chorus-toxicity.mp4?raw=true"><img src="docs/videos/chorus-toxicity.webp" width="150" alt="Play the video: the Chorus preset, Toxicity by System of a Down"></a> | <a href="docs/videos/chorus-when-the-smoke-is-going-down.mp4?raw=true"><img src="docs/videos/chorus-when-the-smoke-is-going-down.webp" width="150" alt="Play the video: the Chorus preset, When the Smoke Is Going Down by Scorpions"></a> | <a href="docs/videos/disto-nothing-else-matters.mp4?raw=true"><img src="docs/videos/disto-nothing-else-matters.webp" width="150" alt="Play the video: the Disto preset, Nothing Else Matters by Metallica"></a> | <a href="docs/videos/disto-altitudes.mp4?raw=true"><img src="docs/videos/disto-altitudes.webp" width="150" alt="Play the video: the Disto preset, Altitudes by Jason Becker"></a> |
 | Her<br>*The American Dawn* | Toxicity<br>*SOAD* | When the Smoke Is Going Down<br>*Scorpions* | Nothing Else Matters<br>*Metallica* | Altitudes<br>*Jason Becker* |
 
 <!-- videos:end -->
@@ -31,7 +31,7 @@ it can always be reached.
 
 It is a one-guitar DIY project, shared with its code, its wiring diagram, its installation guide and its tests, so that you
 can understand it, reuse parts of it or build your own.
-It is **one prototype**: open *Project status* below before you start.
+It is **one prototype**: open *Project status* below before you start. Everything the guitar and its page can do is listed in *What it does*.
 
 ```
 Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─▶ WM8960 ─▶ 2 × XYSP-5W amp ─▶ speakers
@@ -84,17 +84,39 @@ Guitar ─ iRig UA (USB) ─▶ PipeWire ─▶ mod-host (LV2 plugin chain) ─�
 <details>
 <summary><h2>What it does</h2></summary>
 
+**On the guitar**, with no phone and no computer:
+
 | | |
 |---|---|
-| **Effects** | LV2 plugin chain (noise gate, compressor, overdrive, amps, chorus, delay, reverb…) editable live: add, reorder, tweak, bypass |
-| **Presets** | stored in the guitar, ordered, colour-coded (RGB LED), recalled with the button or from the page |
-| **Physical controls** | RGB button (next / previous preset / shutdown), encoder (volume, battery level, tuner), push-pull pot (headphone mode, recording) |
-| **Web page** | tabs Effects, Presets, Recordings, Tuner, Settings, Terminal, Stats, made for a phone; translatable interface (French provided) |
-| **Battery** | 2 × 18650 (3,500 mAh each) in series, INA219 measurement, percentage and runtime estimate, consumption history, clean shutdown |
-| **WiFi** | joins the network chosen in `wifi.txt`, otherwise creates its own `RG2W` access point so you can always configure it |
-| **Bluetooth** | the guitar shows up as an "RG2W" speaker: play along with a track streamed from your phone |
-| **Recording** | records the processed sound to WAV, downloadable from the page |
-| **Security** | web terminal protected by a password (disabled until a password is set), see [`docs/07-security.md`](docs/07-security.md) |
+| **Sound** | a live chain of LV2 plugins (noise gate, compressor, overdrive, amplifier simulations, chorus, delay, reverb…); five presets are delivered, each with its own colour |
+| **Presets** | the RGB button steps through them: one click for the next, a double click for the previous one; the LED shows the colour of the active preset |
+| **Volume** | the encoder, within the volume range of the active preset; the LED flashes white at the minimum and red at the maximum |
+| **Built-in tuner** | a long press on the encoder turns the LED into a tuning light (green: in tune, red: too low, blue: too high) |
+| **Mute and headphones** | pull the tone push-pull pot: the two amplifiers are muted and the sound goes to the headphone jack, at its own level |
+| **Recording** | push the tone pot back quickly: a three-second countdown on the LED, then the processed sound is recorded to a WAV file; the RGB button cancels it |
+| **Bluetooth** | the guitar shows up as an "RG2W" speaker: play along with a track streamed from your phone; a sound and a flash of the status LED tell when a device connects |
+| **Battery** | 2 × 18650 (3,500 mAh each) in series, charged through a USB-C socket on the guitar; the level is shown on the LED (one click on the encoder), with a low-battery warning |
+| **Shutdown** | a long press on the RGB button shuts the guitar down cleanly; an optional automatic shutdown after 5, 10, 15 or 30 minutes of silence |
+| **Status LED** | on while the guitar starts, blinking fast on an audio error, a short flash every five seconds while a Bluetooth device is connected |
+| **Speakers** | two small amplifiers and speakers in the body, a headphone jack and the charging socket on the panel |
+
+**On the web page and the server** (`http://rg2w.local`, or `http://192.168.4.1` on the guitar's own WiFi), made for a phone:
+
+| | |
+|---|---|
+| **Effects** | edit the chain live: knobs, bypass, reorder, add or remove plugins (a catalogue by category, with a processor-load indicator), volume range of the preset, buffer size; save or cancel |
+| **Presets** | load, create, rename, recolour, reorder, hide from the button, delete |
+| **Recordings** | record with a countdown and a timer, listen, download, delete |
+| **Tuner** | six tunings (Standard, Drop D, Open G, DADGAD, Open D, Half step down): the note, the frequency and a meter |
+| **Stats** | runtime left, consumption, voltage, current, the current session and the history of sessions |
+| **Settings** | language (French provided) and light or dark theme, audio levels, WiFi network, Bluetooth, backups (system and presets), logs, shutdown and restart |
+| **Terminal** | type commands on the guitar; protected by a password, disabled until you set one, see [`docs/07-security.md`](docs/07-security.md) |
+| **Header** | always shows the address of the guitar, the active preset, the battery, the volume, the processor load, the temperature and the Bluetooth state |
+| **Network** | joins the network chosen in `wifi.txt`, otherwise creates its own `RG2W` access point so that you can always reach it |
+| **Repair** | if the audio system fails, the guitar tries to repair itself and writes a problem log that you can read from the page |
+| **HTTP API** | every action of the page is a documented route ([12 · The HTTP API](docs/12-api.md)) |
+
+Each of these is explained in [01 · A tour of the guitar](docs/01-tour.md) (the guitar) and [03 · The web page, tab by tab](docs/03-web-page.md) (the page).
 
 </details>
 

@@ -136,6 +136,6 @@ repository.
 | [`16-files.md`](16-files.md) | This chapter |
 
 `docs/images/` holds the wiring diagram, the logo and the screenshots of the page, and `docs/images/photos/` the photos of the
-guitar. `docs/videos/` holds the five short videos of the introduction, each with its poster picture (H.264, under 4 MB, with no
+guitar. `docs/videos/` holds the five short videos of the introduction, each with an animated preview (H.264, under 4 MB, with no
 location or date). The book is built from these files with the
 script in `docs/book/` (see [`book/README.md`](book/README.md)).

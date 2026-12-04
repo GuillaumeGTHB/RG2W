@@ -29,14 +29,14 @@ The build takes about 15 seconds. Options:
 
 | Part of the book | Source |
 |---|---|
-| cover, contents, part pages, chapter openers | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function) |
+| cover (with the photo of the guitar), contents (one page: the parts and the chapters), chapter openers | made by `build.py` (the chapter titles and one-line summaries are in its `plan()` function); the part is written above the title of its chapters, there is no page of its own |
 | *How to use this guide* | [`docs/README.md`](../README.md) |
 | the *Introduction*, *RG2W at a glance* | the top of [`README.md`](../../README.md) (without *Start here*, the wiring diagram, the repository layout and the tests, which the book covers elsewhere) |
 | chapters 1 to 16 | the files of `docs/`: chapter *N* is the file `docs/NN-….md` (the builder stops if they disagree) |
 | appendices A and B | [`examples/README.md`](../../examples/README.md) and [`extras/nm-overlay/README.md`](../../extras/nm-overlay/README.md) |
 | appendix C | the last section of the README, and the text of `LICENSE` |
 
-The order of the chapters, their titles and the part pages are the `plan()` function of `build.py`. A new file of `docs/` appears in
+The order of the chapters, their titles and their parts are the `plan()` function of `build.py`. A new file of `docs/` appears in
 the book only when it is added there.
 
 ## How it works
@@ -46,7 +46,9 @@ the book only when it is added there.
    relative link, any other link points to the repository on GitHub. A file name written as a link text (`` [`06-wifi.md`](06-wifi.md) ``)
    is replaced by the title of the chapter.
 2. **Printing.** Chromium prints the whole book in one go. The running header (chapter title), the footer (part, page number), the
-   cover and the part pages are CSS page rules (`docs/book/book.css`, one named page per chapter).
+   cover are CSS page rules (`docs/book/book.css`, one named page per chapter). In the chapter on the web page, every step with a
+   screenshot is a card, and the cards flow in two columns (`group_steps()` in `build.py`), so that a small screenshot does not
+   take a page of its own.
 3. **Page numbers.** The first printing tells where every heading landed; the contents and the cross-references are then filled in and
    the book is printed again, until the numbers no longer move (usually two printings).
 4. **Finishing.** `pypdf` adds the bookmarks (parts, chapters, sections), the title and author of the document, and turns the

@@ -150,7 +150,7 @@ def plan(licence_text):
                  Piece(readme, keep=('Author, licence and credits',), strip_heading=True),
                  Piece(text='## The licence\n\n```\n%s\n```\n' % licence_text.strip(), drop_h1=False))])]
     front = Chapter('howto', 'How to use this guide', 'Where to start, in which order to read, and how the pages are written.',
-                    [Piece('docs/README.md', drop=('The PDF edition',))], label='Start here')
+                    [Piece('docs/README.md', drop=('The PDF edition', 'The guides, in reading order'))], label='Start here')
     n, letter = 0, ord('A')
     for part in parts:
         for c in part.chapters:
@@ -190,6 +190,36 @@ def zip_table(first_row):
             cell = '<a href="%s%s">%s</a>' % (RELLINK, link, cell)
         out.append('<tr><td>%s</td><td>%s</td></tr>' % (cell, what))
     return ''.join(out) + '</tbody></table>'
+
+
+# ---------------------------------------------------------------------------------------------- compact steps
+STEP = re.compile(r'(<h3 id="[^"]*">.*?</h3>\n)(.*?)(?=<h[23] |<hr|<div class="wide-page"|\Z)', re.S)
+
+
+def group_steps(body):
+    """The step-by-step chapter: each '### N.M' block that has a screenshot (and no table or code) becomes a card, and
+    consecutive cards flow in two columns, so that a one-line screenshot does not take a page of its own."""
+    out, run, pos = [], [], 0
+
+    def flush():
+        if run:
+            out.append('<div class="steps">%s</div>' % ''.join(run))
+            run.clear()
+
+    for m in STEP.finditer(body):
+        between = body[pos:m.start()]
+        if between.strip():
+            flush()
+            out.append(between)
+        if '<img' in m.group(0) and not re.search(r'<table|<pre', m.group(0)):
+            run.append('<div class="step">%s</div>' % m.group(0))
+        else:
+            flush()
+            out.append(m.group(0))
+        pos = m.end()
+    flush()
+    out.append(body[pos:])
+    return ''.join(out)
 
 
 # ---------------------------------------------------------------------------------------------- text helpers
@@ -397,6 +427,8 @@ class Book:
                 tokens = self.parsed[(ch.id, k)]
                 parts.append(self.rewrite(self.md.renderer.render(tokens, self.md.options, {}), src, 'book'))
             ch.body = ''.join(parts).replace('<div class="wide-page">', '<div class="wide-page" style="page:wide-%s">' % ch.id)
+            if ch.id == 'web':
+                ch.body = group_steps(ch.body)
             for m in re.finditer(r'<code>([a-z0-9-]+)\.md</code>', ch.body):
                 self.warnings.append('%s: a bare mention of %s.md (make it a link)' % (ch.id, m.group(1)))
 
@@ -410,7 +442,7 @@ class Book:
 
     def cover(self):
         d = self.o.date
-        return ('<section class="cover"><img class="logo" src="%s" alt="">'
+        return ('<section class="cover"><img class="photo" src="%s" alt=""><img class="logo" src="%s" alt="">'
                 '<div class="bar"></div><h1>RG2W</h1><p class="sub">The Open-Source Guitar</p>'
                 '<p class="desc">A smart electric guitar built on a Raspberry Pi Zero 2 W: live effects, presets, tuner, '
                 'recorder and battery, all controlled from a web page on your phone.</p>'
@@ -418,7 +450,8 @@ class Book:
                 'change it, how to look after it, and how it works inside. Nothing else is needed to make the same guitar.</p>'
                 '<div class="foot"><b>Version %s</b> &middot; %s &middot; by <b>%s</b><br>'
                 'Code under the MIT licence &middot; %s</div></section>'
-                % ((REPO / 'docs/images/logo.png').as_uri(), esc(self.o.version), esc(d), esc(self.author),
+                % ((REPO / 'docs/images/photos/rg2w-front.jpg').as_uri(), (REPO / 'docs/images/logo.png').as_uri(),
+                   esc(self.o.version), esc(d), esc(self.author),
                    esc(self.repo_url.replace('https://', ''))))
 
     def toc(self):
@@ -427,31 +460,22 @@ class Book:
             return ('<p class="row %s"><a href="#%s">%s<span class="lbl">%s</span><span class="dots"></span>'
                     '<span class="pn">@@PG:%s@@</span></a></p>' % (cls, target, no, esc(label), target))
         rows = [row('ch-row', self.front.id, '', self.front.title)]
-        for ch in self.front.heads:
-            if ch[0] == 2:
-                rows.append(row('sec-row', ch[1], '', ch[2]))
         for part in self.parts:
             rows.append(row('part-row', part.id, '', ('Part %s \u00b7 %s' % (part.numeral, part.title))
                             if part.id != 'part-a' else 'Appendices'))
             for ch in part.chapters:
                 rows.append(row('ch-row', ch.id, ch.no, ch.title))
-                for lvl, hid, text in ch.heads:
-                    if lvl == 2:
-                        rows.append(row('sec-row', hid, '', text))
         return '<section class="toc" id="toc"><h1>Contents</h1>%s</section>' % ''.join(rows)
 
-    def part_page(self, part):
-        lis = ''.join('<li><a href="#%s"><span class="n">%s</span><span class="t">%s</span><span class="p">p.&nbsp;@@PG:%s@@'
-                      '</span></a></li>' % (c.id, c.no, esc(c.title), c.id) for c in part.chapters)
-        kicker = 'Part %s' % part.numeral if part.id != 'part-a' else 'Appendices'
-        return ('<section class="part" id="%s-sec"><div class="num">%s</div><div class="kicker">%s</div>'
-                '<h1 id="%s">%s</h1><p class="text">%s</p><ol>%s</ol></section>'
-                % (part.id, esc(part.numeral), kicker, part.id, esc(part.title), esc(part.text), lis))
-
     @staticmethod
-    def chapter_html(ch):
-        return ('<section class="chapter" style="page:ch-%s"><div class="opener"><div class="kicker">%s</div><h1 id="%s">%s</h1>'
-                '<p class="tagline">%s</p></div>%s</section>' % (ch.id, esc(ch.label), ch.id, esc(ch.title), esc(ch.tagline), ch.body))
+    def chapter_html(ch, first_of_part=False):
+        kicker = esc(ch.label)
+        if ch.part is not None:
+            where = 'Part %s \u00b7 %s' % (ch.part.numeral, ch.part.title) if ch.part.id != 'part-a' else 'Appendices'
+            kicker = '%s &nbsp;&middot;&nbsp; %s' % (esc(where), esc(ch.label))
+        anchor = '<span id="%s"></span>' % ch.part.id if first_of_part and ch.part is not None else ''
+        return ('<section class="chapter" style="page:ch-%s"><div class="opener">%s<div class="kicker">%s</div><h1 id="%s">%s</h1>'
+                '<p class="tagline">%s</p></div>%s</section>' % (ch.id, anchor, kicker, ch.id, esc(ch.title), esc(ch.tagline), ch.body))
 
     def page_css(self):
         """Running header (title of the chapter), footer (part and page number): one named page per chapter."""
@@ -478,8 +502,7 @@ class Book:
     def document(self, pages):
         body = [self.cover(), self.toc(), self.chapter_html(self.front)]
         for part in self.parts:
-            body.append(self.part_page(part))
-            body += [self.chapter_html(c) for c in part.chapters]
+            body += [self.chapter_html(c, k == 0) for k, c in enumerate(part.chapters)]
         css = (HERE / 'book.css').read_text(encoding='utf-8')
         doc = ('<!doctype html><html lang="en"><meta charset="utf-8"><title>RG2W - The Open-Source Guitar: the complete guide'
                '</title><style>%s\n%s</style><body>%s%s</body></html>' % (css, self.page_css(), ''.join(body), self.hidden_targets()))
@@ -522,7 +545,7 @@ def print_html(browser, html_text, work, name, **kwargs):
     page_file = work / ('%s.html' % name)
     page_file.write_text(html_text, encoding='utf-8')
     pdf = work / ('%s.pdf' % name)
-    pg = browser.new_page(viewport={'width': 650, 'height': 1000})      # 650 px = the width of the text area (172 mm)
+    pg = browser.new_page(viewport={'width': 665, 'height': 1000})      # 665 px = the width of the text area (176 mm)
     pg.emulate_media(media='print')
     pg.goto(page_file.as_uri())
     pg.evaluate('document.fonts.ready.then(() => true)')

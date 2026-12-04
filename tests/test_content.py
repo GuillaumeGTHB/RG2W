@@ -176,7 +176,7 @@ def t_docs(c):
             src = re.search(r'src="([^"]+)"', tag)
             c.check(bool(src) and os.path.exists(os.path.normpath(os.path.join(os.path.dirname(path), src.group(1)))),
                     '%s: the image %s exists' % (rel(path), src.group(1) if src else tag[:40]))
-            c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'(?:width|height)="\d+"', tag)),
+            c.check(bool(re.search(r'alt="[^"]{5,}"', tag)) and bool(re.search(r'(?:width|height)="\d+%?"', tag)),
                     '%s: the image %s has an alt text and a size' % (rel(path), src.group(1) if src else tag[:40]))
     guide = open(os.path.join(REPO, 'docs/03-web-page.md'), encoding='utf-8').read()
     shots = sorted(os.listdir(os.path.join(REPO, 'docs/images/web')))
@@ -275,7 +275,8 @@ def check_media(c, readme):
     files = sorted(os.listdir(videos_dir))
     videos = [n for n in files if n.endswith('.mp4')]
     c.check(len(videos) == 5, 'five videos of the guitar being played (%d)' % len(videos))
-    c.check(sorted(files) == sorted([v for v in videos] + [v[:-4] + '.jpg' for v in videos]), 'each video has a poster picture, and nothing else is in docs/videos')
+    c.check(sorted(files) == sorted([v for v in videos] + [v[:-4] + '.webp' for v in videos]),
+            'each video has an animated preview, and nothing else is in docs/videos')
     for n in videos:
         data = open(os.path.join(videos_dir, n), 'rb').read()
         boxes = mp4_boxes(data)
@@ -286,12 +287,14 @@ def check_media(c, readme):
         i = data.find(b'mvhd')
         c.check(i > 0 and struct.unpack('>II', data[i + 8:i + 16]) == (0, 0), 'video %s carries no creation date' % n)
         c.check(len(data) < 10000000, 'video %s is under 10 MB (%d bytes), the GitHub limit for an attached video' % (n, len(data)))
-        poster = n[:-4] + '.jpg'
-        c.check(readme.count('href="docs/videos/%s?raw=true"' % n) == 1 and readme.count('src="docs/videos/%s"' % poster) == 1,
-                'the README links the video %s once, with its poster' % n)
-        pdata = open(os.path.join(videos_dir, poster), 'rb').read()
-        c.check(set(jpeg_segments(pdata)) - JPEG_PLAIN == set() and len(pdata) < 200000,
-                'poster %s has no metadata and is small' % poster)
+        preview = n[:-4] + '.webp'
+        c.check(readme.count('href="docs/videos/%s?raw=true"' % n) == 1 and readme.count('src="docs/videos/%s"' % preview) == 1,
+                'the README links the video %s once, with its animated preview' % n)
+        pdata = open(os.path.join(videos_dir, preview), 'rb').read()
+        c.check(pdata[:4] == b'RIFF' and pdata[8:12] == b'WEBP' and b'ANIM' in pdata[:64] and b'ANMF' in pdata[:200],
+                'preview %s is an animated WebP' % preview)
+        c.check(b'EXIF' not in pdata and b'XMP ' not in pdata and b'ICCP' not in pdata and len(pdata) < 1000000,
+                'preview %s has no metadata and is under 1 MB' % preview)
     c.check(readme.count('<!-- videos:start -->') == 1 == readme.count('<!-- videos:end -->'),
             'the video block of the README is marked (the PDF edition replaces it by a sentence)')
     c.check(readme.index('<!-- videos:start -->') < readme.index('<details'), 'the videos are in the introduction, above the drawers')
